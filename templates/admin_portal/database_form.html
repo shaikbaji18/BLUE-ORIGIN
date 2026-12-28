@@ -1,0 +1,87 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}{% if is_edit %}Edit {{ model_info.name }} Record #{{ record.id }}{% else %}Add New {{ model_info.name }}{% endif %}{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center mb-4">
+  <div class="col-lg-10">
+    <div class="korlance-card">
+      
+      <div class="d-flex align-items-center justify-content-between pb-3 border-bottom mb-4">
+        <div>
+          <h2 class="h5 fw-bold text-dark mb-1">
+            <i class="{{ model_info.icon }} text-primary me-2"></i>
+            {% if is_edit %}
+              Edit {{ model_info.name }} (Record #{{ record.id }})
+            {% else %}
+              Add New Record &bull; {{ model_info.name }}
+            {% endif %}
+          </h2>
+          <div class="text-muted" style="font-size: 0.85rem;">
+            Fill in the attributes below and save changes to persist to the database.
+          </div>
+        </div>
+
+        <a href="{% url 'admin_dashboard:database_model' model_name %}" class="btn btn-sm btn-outline-secondary">
+          <i class="fa-solid fa-arrow-left me-1"></i> Back to {{ model_info.name }}
+        </a>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger mb-3">
+          {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="row g-3">
+          {% for field in form %}
+          <div class="col-md-6">
+            <div class="mb-2">
+              <label class="form-label fw-bold small text-dark" for="{{ field.id_for_label }}">
+                {{ field.label }} {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+              </label>
+              {{ field }}
+              {% if field.help_text %}
+              <div class="form-text" style="font-size: 0.75rem;">{{ field.help_text }}</div>
+              {% endif %}
+              {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+
+          <!-- Special Password Field if creating or editing an Admin User Account -->
+          {% if is_user_model %}
+          <div class="col-md-6">
+            <div class="mb-2">
+              <label class="form-label fw-bold small text-dark" for="user_password">
+                {% if is_edit %}Change Password (Optional){% else %}Account Password <span class="text-danger">*</span>{% endif %}
+              </label>
+              <input type="password" name="user_password" id="user_password" class="form-control" placeholder="{% if is_edit %}Leave blank to keep current password{% else %}Enter secure login password{% endif %}" {% if not is_edit %}required{% endif %}>
+              <div class="form-text" style="font-size: 0.75rem;">
+                Password is encrypted with PBKDF2 algorithm upon saving.
+              </div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+          <a href="{% url 'admin_dashboard:database_model' model_name %}" class="btn btn-outline-secondary px-4">
+            Cancel
+          </a>
+          <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm">
+            <i class="fa-solid fa-floppy-disk me-1"></i> {% if is_edit %}Save Changes{% else %}Create Record{% endif %}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Specialization Domains &amp; Enrollment Status{% endblock %}
+
+{% block admin_content %}
+<div class="korlance-card">
+
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-layer-group text-primary me-2"></i> All {{ domains|length|default:23 }} Official BLUE ORIGIN
+        Internship Domains
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Active technical &amp; management tracks available across the public catalog and offer portal
+      </span>
+    </div>
+    <div>
+      <span class="badge bg-success p-2 fs-6">{{ domains|length|default:23 }} / {{ domains|length|default:23 }} Domains
+        Active</span>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="korlance-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Domain Name</th>
+          <th>Slug Identifier</th>
+          <th class="text-center">Enrolled Students</th>
+          <th class="text-center">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in domains %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <strong>{{ d.name }}</strong>
+            <div class="text-muted" style="font-size: 0.75rem;">{{ d.description|truncatechars:70 }}</div>
+          </td>
+          <td><code style="font-size: 0.75rem;">{{ d.slug }}</code></td>
+          <td class="text-center fw-bold">{{ d.student_count }}</td>
+          <td class="text-center">
+            <span class="badge bg-success" style="font-size: 0.75rem;"><i class="fa-solid fa-check me-1"></i> Active</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

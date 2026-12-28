@@ -1,0 +1,104 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Email Delivery Logs{% endblock %}
+
+{% block admin_content %}
+<div class="korlance-card">
+  
+  <!-- Filter Bar -->
+  <form method="GET" action="{% url 'admin_dashboard:email_logs' %}" class="row g-3 align-items-center mb-4">
+    <div class="col-md-4">
+      <select name="type" class="form-select">
+        <option value="">All Email Types</option>
+        <option value="invitation" {% if selected_type == 'invitation' %}selected{% endif %}>Examination Invitation</option>
+        <option value="completion" {% if selected_type == 'completion' %}selected{% endif %}>Completion Confirmation</option>
+        <option value="admin_report" {% if selected_type == 'admin_report' %}selected{% endif %}>Consolidated Admin Report</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <select name="status" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="sent" {% if selected_status == 'sent' %}selected{% endif %}>Sent Successfully</option>
+        <option value="failed" {% if selected_status == 'failed' %}selected{% endif %}>Failed</option>
+        <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+      </select>
+    </div>
+
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn-korlance w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+      {% if selected_type or selected_status %}
+      <a href="{% url 'admin_dashboard:email_logs' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-xmark"></i></a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="korlance-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Timestamp</th>
+          <th>Recipient</th>
+          <th>Email Type</th>
+          <th>Subject</th>
+          <th class="text-center">Status</th>
+          <th>Details / Errors</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td style="font-size: 0.8rem; font-family: monospace;">{{ log.sent_at|date:"d M Y, H:i:s" }}</td>
+          <td>
+            <div class="fw-bold" style="font-size: 0.85rem;">{{ log.recipient_name|default:"Candidate" }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">{{ log.recipient_email }}</div>
+          </td>
+          <td>
+            <span class="badge bg-light text-dark border" style="font-size: 0.75rem;">
+              {{ log.get_email_type_display }}
+            </span>
+          </td>
+          <td style="max-width: 250px; font-size: 0.85rem;" class="text-truncate">
+            {{ log.subject }}
+          </td>
+          <td class="text-center">
+            {% if log.status == 'sent' %}
+              <span class="badge bg-success" style="font-size: 0.75rem;"><i class="fa-solid fa-check me-1"></i> Sent</span>
+            {% elif log.status == 'failed' %}
+              <span class="badge bg-danger" style="font-size: 0.75rem;"><i class="fa-solid fa-xmark me-1"></i> Failed</span>
+            {% else %}
+              <span class="badge bg-warning text-dark" style="font-size: 0.75rem;">Pending</span>
+            {% endif %}
+          </td>
+          <td style="max-width: 240px; font-size: 0.75rem;" class="text-muted text-truncate" title="{{ log.error_message }}">
+            {{ log.error_message|default:"Delivered without error." }}
+          </td>
+          <td class="text-center">
+            {% if log.status == 'failed' and log.student %}
+            <form method="POST" action="{% url 'admin_dashboard:email_logs' %}" style="display: inline;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="resend">
+              <input type="hidden" name="log_id" value="{{ log.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;" title="Retry sending email">
+                <i class="fa-solid fa-rotate-right me-1"></i> Retry
+              </button>
+            </form>
+            {% else %}
+            <span class="text-muted" style="font-size: 0.75rem;">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">No email delivery logs recorded yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

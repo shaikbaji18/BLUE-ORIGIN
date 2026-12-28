@@ -1,0 +1,554 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Internship Leads, Course Enrollments &amp; Payments{% endblock %}
+
+{% block extra_head %}
+<style>
+  .growth-stat-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .growth-stat-card:hover { transform: translateY(-2px); border-color: #CBD5E1; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+  .growth-stat-num { font-size: 1.55rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: #001650; }
+  .growth-stat-label { font-size: 0.78rem; color: #64748B; font-weight: 600; margin-top: 2px; }
+  .growth-stat-icon { width: 42px; height: 42px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .tab-pill-link {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #001650;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.5rem 1.1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .tab-pill-link.active, .tab-pill-link:hover {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+<!-- Animated KPI Row -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="growth-stat-card">
+      <div>
+        <div class="growth-stat-num" data-count="{{ total_leads }}">{{ total_leads }}</div>
+        <div class="growth-stat-label">Total Internship Leads ({{ new_leads }} New)</div>
+      </div>
+      <div class="growth-stat-icon" style="background: #F3E8FF; color: #7C3AED;">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="growth-stat-card">
+      <div>
+        <div class="growth-stat-num" data-count="{{ sheet_synced_leads }}">{{ sheet_synced_leads }}</div>
+        <div class="growth-stat-label">Synced to Google Sheets</div>
+      </div>
+      <div class="growth-stat-icon" style="background: #ECFDF5; color: #059669;">
+        <i class="fa-solid fa-table"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="growth-stat-card">
+      <div>
+        <div class="growth-stat-num" data-count="{{ paid_enrollments }}">{{ paid_enrollments }} <span class="text-muted fs-6">/ {{ total_enrollments }}</span></div>
+        <div class="growth-stat-label">Paid Course Enrollments</div>
+      </div>
+      <div class="growth-stat-icon" style="background: #EFF6FF; color: #2563EB;">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="growth-stat-card">
+      <div>
+        <div class="growth-stat-num text-success">&#8377;{{ total_revenue|floatformat:0 }}</div>
+        <div class="growth-stat-label">Verified Total Revenue</div>
+      </div>
+      <div class="growth-stat-icon" style="background: #ECFDF5; color: #10B981;">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header">
+        <h3 class="h6 fw-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-chart-column text-primary me-2"></i> Course Revenue Breakdown (&#8377;)
+        </h3>
+        <span class="badge bg-success-subtle text-success border border-success-subtle">Course Rev: &#8377;{{ course_revenue|floatformat:0 }}</span>
+      </div>
+      <div style="height: 220px; position: relative;">
+        <canvas id="courseRevenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header">
+        <h3 class="h6 fw-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-chart-pie text-info me-2"></i> Leads by Preferred Domain
+        </h3>
+        <span class="badge bg-light text-dark border">{{ total_leads }} Total</span>
+      </div>
+      <div style="height: 220px; position: relative;">
+        <canvas id="leadDomainChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation Tabs & Export Actions -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div class="d-flex flex-wrap gap-2">
+    <a href="?tab=leads" class="tab-pill-link {% if active_tab == 'leads' %}active{% endif %}">
+      <i class="fa-solid fa-address-book me-1"></i> Internship Leads ({{ leads_page.paginator.count }})
+    </a>
+    <a href="?tab=enrollments" class="tab-pill-link {% if active_tab == 'enrollments' %}active{% endif %}">
+      <i class="fa-solid fa-book-open me-1"></i> Course Enrollments ({{ enrollments_page.paginator.count }})
+    </a>
+    <a href="?tab=payments" class="tab-pill-link {% if active_tab == 'payments' %}active{% endif %}">
+      <i class="fa-solid fa-receipt me-1"></i> Course Payments ({{ payments_page.paginator.count }})
+    </a>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    {% if active_tab == 'leads' %}
+    <a href="{% url 'admin_dashboard:export_leads' 'csv' %}?q={{ q|urlencode }}&status={{ status_filter|urlencode }}&domain={{ domain_filter|urlencode }}&sort={{ sort|urlencode }}" class="btn btn-sm btn-outline-primary fw-bold">
+      <i class="fa-solid fa-file-csv me-1"></i> Export Leads CSV
+    </a>
+    <a href="{% url 'admin_dashboard:export_leads' 'xlsx' %}?q={{ q|urlencode }}&status={{ status_filter|urlencode }}&domain={{ domain_filter|urlencode }}&sort={{ sort|urlencode }}" class="btn btn-sm btn-success fw-bold">
+      <i class="fa-solid fa-file-excel me-1"></i> Export Leads Excel
+    </a>
+    {% elif active_tab == 'enrollments' %}
+    <a href="{% url 'admin_dashboard:export_enrollments' 'csv' %}?q={{ q|urlencode }}&status={{ status_filter|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}" class="btn btn-sm btn-outline-primary fw-bold">
+      <i class="fa-solid fa-file-csv me-1"></i> Export Enrollments CSV
+    </a>
+    <a href="{% url 'admin_dashboard:export_enrollments' 'xlsx' %}?q={{ q|urlencode }}&status={{ status_filter|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}" class="btn btn-sm btn-success fw-bold">
+      <i class="fa-solid fa-file-excel me-1"></i> Export Enrollments Excel
+    </a>
+    {% else %}
+    <a href="{% url 'admin_dashboard:export_payments' 'csv' %}?q={{ q|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}" class="btn btn-sm btn-outline-primary fw-bold">
+      <i class="fa-solid fa-file-csv me-1"></i> Export Payments CSV
+    </a>
+    <a href="{% url 'admin_dashboard:export_payments' 'xlsx' %}?q={{ q|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}" class="btn btn-sm btn-success fw-bold">
+      <i class="fa-solid fa-file-excel me-1"></i> Export Payments Excel
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Search / Filter / Sort Toolbar -->
+<div class="korlance-card mb-4">
+  <form method="GET" action="{% url 'admin_dashboard:leads_enrollments' %}" class="row g-2 align-items-end">
+    <input type="hidden" name="tab" value="{{ active_tab }}">
+    <div class="col-md-4">
+      <label class="form-label small fw-bold mb-1">Search Name / Email / Phone / USN / Order ID</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search...">
+    </div>
+    {% if active_tab == 'leads' %}
+    <div class="col-md-2">
+      <label class="form-label small fw-bold mb-1">Lead Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for val, label in lead_status_choices %}
+          {% if status_filter == val %}
+          <option value="{{ val }}" selected>{{ label }}</option>
+          {% else %}
+          <option value="{{ val }}">{{ label }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-bold mb-1">Domain</label>
+      <select name="domain" class="form-select form-select-sm">
+        <option value="">All Domains</option>
+        {% for dom in lead_domains %}
+          {% if domain_filter == dom %}
+          <option value="{{ dom }}" selected>{{ dom }}</option>
+          {% else %}
+          <option value="{{ dom }}">{{ dom }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+    {% else %}
+    <div class="col-md-2">
+      <label class="form-label small fw-bold mb-1">Payment Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for val, label in payment_status_choices %}
+          {% if status_filter == val %}
+          <option value="{{ val }}" selected>{{ label }}</option>
+          {% else %}
+          <option value="{{ val }}">{{ label }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-bold mb-1">Course</label>
+      <select name="course" class="form-select form-select-sm">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+          {% if course_filter == c.slug %}
+          <option value="{{ c.slug }}" selected>{{ c.title }}</option>
+          {% else %}
+          <option value="{{ c.slug }}">{{ c.title }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-md-2">
+      <label class="form-label small fw-bold mb-1">Sort By</label>
+      <select name="sort" class="form-select form-select-sm">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name (A-Z)</option>
+        {% if active_tab != 'leads' %}
+        <option value="amount_desc" {% if sort == 'amount_desc' %}selected{% endif %}>Amount High-Low</option>
+        <option value="amount_asc" {% if sort == 'amount_asc' %}selected{% endif %}>Amount Low-High</option>
+        {% endif %}
+      </select>
+    </div>
+    <div class="col-md-1 d-grid">
+      <button type="submit" class="btn-korlance btn-sm py-1">Filter</button>
+    </div>
+  </form>
+</div>
+
+<!-- Tab Table Content -->
+<div class="korlance-card">
+  {% if active_tab == 'leads' %}
+  <div class="table-responsive">
+    <table class="korlance-table align-middle">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Applicant</th>
+          <th>College / Branch / USN</th>
+          <th>Preferred Domain</th>
+          <th>Duration</th>
+          <th>Sheet Sync</th>
+          <th>Lead Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lead in leads_page %}
+        <tr>
+          <td class="small text-muted">{{ lead.created_at|date:"d M Y, h:i A" }}</td>
+          <td>
+            <div class="fw-bold">{{ lead.name }}</div>
+            <div class="small text-muted">{{ lead.email }} &bull; {{ lead.phone }}</div>
+            {% if lead.message %}
+            <div class="small text-secondary mt-1 fst-italic">"{{ lead.message|truncatechars:70 }}"</div>
+            {% endif %}
+          </td>
+          <td class="small">
+            <div>{{ lead.college }}</div>
+            <div class="text-muted">{{ lead.branch }} ({{ lead.year }}) &bull; <code>{{ lead.usn }}</code></div>
+          </td>
+          <td><span class="badge-domain">{{ lead.preferred_domain }}</span></td>
+          <td class="small">{{ lead.duration }}</td>
+          <td>
+            {% if lead.sheet_synced %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Synced</span>
+            {% else %}
+            <span class="badge bg-secondary-subtle text-secondary border" title="{{ lead.sheet_sync_note }}">Local Only</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{% url 'admin_dashboard:lead_status_update' lead.id %}" class="d-flex align-items-center gap-1 lead-status-form">
+              {% csrf_token %}
+              <select name="lead_status" class="form-select form-select-sm" style="min-width: 125px;">
+                {% for val, label in lead_status_choices %}
+                  {% if lead.lead_status == val %}
+                  <option value="{{ val }}" selected>{{ label }}</option>
+                  {% else %}
+                  <option value="{{ val }}">{{ label }}</option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">No internship leads matching filters.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% with page_obj=leads_page %}
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-3 d-flex justify-content-end gap-2">
+    {% if page_obj.has_previous %}
+    <a class="btn btn-sm btn-outline-secondary" href="?tab=leads&page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&status={{ status_filter|urlencode }}&domain={{ domain_filter|urlencode }}&sort={{ sort|urlencode }}">Prev</a>
+    {% endif %}
+    <span class="small align-self-center text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="btn btn-sm btn-outline-secondary" href="?tab=leads&page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&status={{ status_filter|urlencode }}&domain={{ domain_filter|urlencode }}&sort={{ sort|urlencode }}">Next</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% endwith %}
+
+  {% elif active_tab == 'enrollments' %}
+  <div class="table-responsive">
+    <table class="korlance-table align-middle">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Student Details</th>
+          <th>Course</th>
+          <th>Amount (&#8377;)</th>
+          <th>Order / Payment ID</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enr in enrollments_page %}
+        <tr>
+          <td class="small text-muted">{{ enr.created_at|date:"d M Y, h:i A" }}</td>
+          <td>
+            <div class="fw-bold">{{ enr.name }}</div>
+            <div class="small text-muted">{{ enr.email }} &bull; {{ enr.phone }}</div>
+            <div class="small text-muted">{{ enr.college }} {% if enr.usn %}({{ enr.usn }}){% endif %}</div>
+          </td>
+          <td><span class="badge-domain">{{ enr.course.title }}</span></td>
+          <td class="fw-bold">&#8377;{{ enr.amount|floatformat:0 }}</td>
+          <td class="small font-monospace">
+            <div>Order: {{ enr.razorpay_order_id|default:"-" }}</div>
+            <div>Pay: {{ enr.razorpay_payment_id|default:"-" }}</div>
+            {% if enr.razorpay_raw_payload.pending_utr and enr.status != 'paid' %}
+            <div class="text-primary fw-bold">Submitted UTR: {{ enr.razorpay_raw_payload.pending_utr }}</div>
+            {% endif %}
+            {% if enr.upi_screenshot %}
+            <div class="mt-1">
+              <a href="{{ enr.upi_screenshot.url }}" target="_blank" class="badge bg-info-subtle text-dark border border-info-subtle text-decoration-none">
+                <i class="fa-regular fa-image me-1"></i>View Screenshot
+              </a>
+            </div>
+            {% endif %}
+          </td>
+          <td>
+            {% if enr.status == 'paid' %}
+            <span class="badge bg-success">Paid</span>
+            <div class="mt-1">
+              <a href="{% url 'portal:course_receipt' enr.enrollment_token %}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 0.72rem;">Receipt</a>
+              <a href="{% url 'portal:course_receipt' enr.enrollment_token %}?format=pdf" class="btn btn-xs btn-outline-success py-0 px-2" style="font-size: 0.72rem;">PDF</a>
+            </div>
+            {% elif enr.status == 'failed' %}
+            <span class="badge bg-danger">Failed</span>
+            {% else %}
+            <span class="badge bg-warning text-dark">{{ enr.get_status_display }}</span>
+            {% if enr.razorpay_raw_payload.pending_utr or enr.upi_screenshot %}
+            <div class="d-flex flex-wrap gap-1 mt-2">
+              <form method="POST" action="{% url 'admin_dashboard:enrollment_upi_action' enr.id %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="decision" value="approve">
+                <button type="submit" class="btn btn-xs btn-success py-0 px-2 fw-bold" style="font-size: 0.72rem;">
+                  <i class="fa-solid fa-check me-1"></i>Approve
+                </button>
+              </form>
+              <form method="POST" action="{% url 'admin_dashboard:enrollment_upi_action' enr.id %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="decision" value="reject">
+                <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2 fw-bold" style="font-size: 0.72rem;">Reject</button>
+              </form>
+            </div>
+            {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center py-4 text-muted">No course enrollments recorded yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% with page_obj=enrollments_page %}
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-3 d-flex justify-content-end gap-2">
+    {% if page_obj.has_previous %}
+    <a class="btn btn-sm btn-outline-secondary" href="?tab=enrollments&page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&status={{ status_filter|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}">Prev</a>
+    {% endif %}
+    <span class="small align-self-center text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="btn btn-sm btn-outline-secondary" href="?tab=enrollments&page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&status={{ status_filter|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}">Next</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% endwith %}
+
+  {% else %}
+  <div class="table-responsive">
+    <table class="korlance-table align-middle">
+      <thead>
+        <tr>
+          <th>Payment Timestamp</th>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Order ID</th>
+          <th>Payment ID</th>
+          <th>Amount (&#8377;)</th>
+          <th>Verification</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pay in payments_page %}
+        <tr>
+          <td class="small text-muted">{% if pay.paid_at %}{{ pay.paid_at|date:"d M Y, h:i A" }}{% else %}{{ pay.created_at|date:"d M Y, h:i A" }}{% endif %}</td>
+          <td>
+            <div class="fw-bold">{{ pay.name }}</div>
+            <div class="small text-muted">{{ pay.email }}</div>
+          </td>
+          <td>{{ pay.course.title }}</td>
+          <td class="small font-monospace">{{ pay.razorpay_order_id|default:"-" }}</td>
+          <td class="small font-monospace">{{ pay.razorpay_payment_id|default:"-" }}</td>
+          <td class="fw-bold text-success">&#8377;{{ pay.amount|floatformat:0 }}</td>
+          <td>
+            {% if pay.status == 'paid' %}
+            <span class="badge bg-success"><i class="fa-solid fa-shield-check me-1"></i> HMAC Verified</span>
+            <div class="mt-1">
+              <a href="{% url 'portal:course_receipt' pay.enrollment_token %}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 0.72rem;">Receipt</a>
+              <a href="{% url 'portal:course_receipt' pay.enrollment_token %}?format=pdf" class="btn btn-xs btn-outline-success py-0 px-2" style="font-size: 0.72rem;">PDF</a>
+            </div>
+            {% else %}
+            <span class="badge bg-secondary">{{ pay.get_status_display }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">No Razorpay course payments yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% with page_obj=payments_page %}
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-3 d-flex justify-content-end gap-2">
+    {% if page_obj.has_previous %}
+    <a class="btn btn-sm btn-outline-secondary" href="?tab=payments&page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}">Prev</a>
+    {% endif %}
+    <span class="small align-self-center text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a class="btn btn-sm btn-outline-secondary" href="?tab=payments&page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&course={{ course_filter|urlencode }}&sort={{ sort|urlencode }}">Next</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% endwith %}
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+{{ course_rev_labels|json_script:"le-course-rev-labels" }}
+{{ course_rev_values|json_script:"le-course-rev-values" }}
+{{ lead_domain_labels|json_script:"le-lead-domain-labels" }}
+{{ lead_domain_values|json_script:"le-lead-domain-values" }}
+<script>
+  // Live AJAX status updates for Internship Leads (no page reload)
+  document.querySelectorAll('.lead-status-form').forEach(form => {
+    form.addEventListener('submit', async function (evt) {
+      evt.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const resp = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+          body: new FormData(form),
+          credentials: 'same-origin',
+        });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          if (window.KorlanceToast) window.KorlanceToast('Lead Updated', data.message, 'success');
+        } else {
+          if (window.KorlanceToast) window.KorlanceToast('Update Failed', (data && data.message) || 'Could not update lead status.', 'error');
+        }
+      } catch (e) {
+        if (window.KorlanceToast) window.KorlanceToast('Network Error', 'Failed to update lead status.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
+    });
+  });
+
+  // Chart.js Revenue & Lead Distribution Charts
+  const revCanvas = document.getElementById('courseRevenueChart');
+  if (revCanvas && typeof Chart !== 'undefined') {
+    new Chart(revCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: JSON.parse(document.getElementById('le-course-rev-labels').textContent),
+        datasets: [{
+          label: 'Course Revenue (INR)',
+          data: JSON.parse(document.getElementById('le-course-rev-values').textContent),
+          backgroundColor: '#2563EB',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+
+  const domCanvas = document.getElementById('leadDomainChart');
+  if (domCanvas && typeof Chart !== 'undefined') {
+    new Chart(domCanvas.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: JSON.parse(document.getElementById('le-lead-domain-labels').textContent),
+        datasets: [{
+          data: JSON.parse(document.getElementById('le-lead-domain-values').textContent),
+          backgroundColor: ['#2563EB', '#059669', '#D97706', '#0284C7', '#001650', '#DC2626', '#475569', '#94A3B8'],
+          borderWidth: 2,
+          borderColor: '#FFFFFF'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 } } } },
+        cutout: '62%'
+      }
+    });
+  }
+</script>
+{% endblock %}

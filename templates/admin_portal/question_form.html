@@ -1,0 +1,102 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}{{ action }} Question{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="korlance-card">
+      
+      <div class="korlance-card-header">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-pen-fancy me-2"></i> {{ action }} Multiple Choice Question
+        </h3>
+        <a href="{% url 'admin_dashboard:questions' %}" class="btn btn-sm btn-outline-secondary">
+          <i class="fa-solid fa-arrow-left me-1"></i> Back to Question Bank
+        </a>
+      </div>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="row mb-3">
+          <div class="col-md-8">
+            <label class="form-label" for="domain_id">Select Domain <span class="text-danger">*</span></label>
+            <select name="domain_id" id="domain_id" class="form-select" required>
+              {% for d in domains %}
+              <option value="{{ d.id }}" {% if question.domain_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label" for="difficulty">Difficulty Level <span class="text-danger">*</span></label>
+            <select name="difficulty" id="difficulty" class="form-select" required>
+              <option value="Easy" {% if question.difficulty == 'Easy' %}selected{% endif %}>Easy (15 / domain)</option>
+              <option value="Medium" {% if question.difficulty == 'Medium' %}selected{% endif %}>Medium (25 / domain)</option>
+              <option value="Hard" {% if question.difficulty == 'Hard' %}selected{% endif %}>Hard (10 / domain)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label" for="question_text">Question Stem / Prompt <span class="text-danger">*</span></label>
+          <textarea name="question_text" id="question_text" class="form-control" rows="3" placeholder="Enter clear, technically accurate question text..." required>{{ question.question_text }}</textarea>
+        </div>
+
+        <!-- 4 Options -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Option A <span class="text-danger">*</span></label>
+            <input type="text" name="option_a" class="form-control" value="{{ question.option_a }}" placeholder="Option A text" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Option B <span class="text-danger">*</span></label>
+            <input type="text" name="option_b" class="form-control" value="{{ question.option_b }}" placeholder="Option B text" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Option C <span class="text-danger">*</span></label>
+            <input type="text" name="option_c" class="form-control" value="{{ question.option_c }}" placeholder="Option C text" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Option D <span class="text-danger">*</span></label>
+            <input type="text" name="option_d" class="form-control" value="{{ question.option_d }}" placeholder="Option D text" required>
+          </div>
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="form-label">Correct Option Key <span class="text-danger">*</span></label>
+          <div class="d-flex gap-4">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="correct_option" id="optA" value="A" {% if question.correct_option == 'A' or not question %}checked{% endif %}>
+              <label class="form-check-label fw-bold" for="optA">Option A</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="correct_option" id="optB" value="B" {% if question.correct_option == 'B' %}checked{% endif %}>
+              <label class="form-check-label fw-bold" for="optB">Option B</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="correct_option" id="optC" value="C" {% if question.correct_option == 'C' %}checked{% endif %}>
+              <label class="form-check-label fw-bold" for="optC">Option C</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="correct_option" id="optD" value="D" {% if question.correct_option == 'D' %}checked{% endif %}>
+              <label class="form-check-label fw-bold" for="optD">Option D</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+          <a href="{% url 'admin_dashboard:questions' %}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn-korlance py-2 px-4">
+            <i class="fa-solid fa-save me-1"></i> Save Question
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+

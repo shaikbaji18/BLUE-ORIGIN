@@ -1,0 +1,383 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}System & SMTP Configuration{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="korlance-card">
+      
+      <div class="korlance-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+            <i class="fa-solid fa-envelope-circle-check text-primary me-2"></i> Corporate SMTP, SMS &amp; WhatsApp Settings
+          </h3>
+          <span class="text-muted" style="font-size: 0.8rem;">
+            Protected by your 6-digit Security Passcode &bull; Configure email, WhatsApp screenshot alerts &amp; SMS OTPs
+          </span>
+        </div>
+        <form method="POST" action="{% url 'admin_dashboard:database_pin_lock' %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-dark fw-semibold">
+            <i class="fa-solid fa-lock me-1"></i> Lock Settings &amp; DB
+          </button>
+        </form>
+      </div>
+
+      <!-- Gmail Configuration Guide Callout -->
+      <div class="alert alert-info border-0 shadow-sm mb-4" style="background: var(--light-lavender); color: var(--deep-purple); border-left: 4px solid var(--primary-purple) !important;">
+        <div class="d-flex gap-3 align-items-start">
+          <i class="fa-brands fa-google fs-2 text-primary mt-1"></i>
+          <div>
+            <div class="fw-bold mb-1" style="font-size: 0.95rem;">How to configure Gmail for Automated Assessment Emails:</div>
+            <ol class="mb-0 ps-3" style="font-size: 0.825rem; line-height: 1.6;">
+              <li><strong>SMTP Host:</strong> Keep as <code class="px-1 bg-white rounded">smtp.gmail.com</code> (Port: <code class="px-1 bg-white rounded">587</code>, TLS: Enabled). <em>Do not put your email address in the host field.</em></li>
+              <li><strong>SMTP Username:</strong> Enter your full Gmail address (e.g. <code class="px-1 bg-white rounded">blueoriginhr@gmail.com</code>).</li>
+              <li><strong>16-Character App Password:</strong> Google prohibits your normal account password for SMTP. You must generate a 16-character <strong>App Password</strong>:
+                <br>
+                Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" class="fw-bold text-decoration-underline" style="color: var(--deep-purple);"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>myaccount.google.com/apppasswords</a> (ensure 2-Step Verification is ON), select App name "BLUE ORIGIN Exam", and paste the 16 characters into the <strong>SMTP Password</strong> field below.
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <form method="POST" id="smtpSettingsForm">
+        {% csrf_token %}
+        <input type="hidden" name="action" id="formAction" value="save">
+
+        <!-- Administrator Email Setting -->
+        <div class="form-group mb-4 p-3 bg-light rounded border" style="border-color: var(--border-color) !important;">
+          <label class="form-label" for="admin_notification_email">
+            <i class="fa-solid fa-user-shield me-1 text-primary"></i> Primary Administrator Notification Email <span class="text-danger">*</span>
+          </label>
+          <input 
+            type="email" 
+            class="form-control" 
+            id="admin_notification_email" 
+            name="admin_notification_email" 
+            value="{{ ADMIN_NOTIFICATION_EMAIL }}" 
+            placeholder="e.g. blueoriginhr@gmail.com" 
+            required
+          >
+          <small class="text-muted" style="font-size: 0.775rem;">
+            All consolidated Excel reports and administrative security alerts are directed to this email address.
+          </small>
+        </div>
+
+        <!-- SMTP Server Configuration -->
+        <h4 class="h6 font-weight-bold mb-3" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-server me-1"></i> Outgoing SMTP Mail Server Details
+        </h4>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-8">
+            <label class="form-label" for="smtp_host">SMTP Host Server <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="smtp_host" name="smtp_host" value="{{ SMTP_HOST }}" placeholder="smtp.gmail.com" required>
+            <small class="text-muted" style="font-size: 0.75rem;">For Gmail, always use: <code>smtp.gmail.com</code></small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="smtp_port">SMTP Port <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="smtp_port" name="smtp_port" value="{{ SMTP_PORT }}" placeholder="587" required>
+            <small class="text-muted" style="font-size: 0.75rem;">Default TLS port: <code>587</code></small>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="smtp_user">Primary Recruitment Email (SMTP Username) <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" id="smtp_user" name="smtp_user" value="{{ SMTP_USER }}" placeholder="yourrecruitment@gmail.com" required>
+            <small class="text-muted" style="font-size: 0.74rem;">ALL outgoing exam, interview, payment, offer letter &amp; report emails send from this address.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="smtp_password">Google 16-Character App Password <span class="text-danger">*</span></label>
+            <input type="password" class="form-control" id="smtp_password" name="smtp_password" value="" autocomplete="new-password" placeholder="{% if HAS_SMTP_PASSWORD %}Configured (leave blank to keep current password){% else %}16 characters e.g. abcd efgh ijkl mnop{% endif %}">
+          </div>
+        </div>
+
+        <div class="form-check form-switch mb-3 p-2 ps-5 rounded border" style="background: #F5F3FF; border-color: #DDD6FE !important;">
+          <input class="form-check-input" type="checkbox" id="sync_primary_email" name="sync_primary_email" checked style="cursor: pointer;">
+          <label class="form-check-label small fw-bold" for="sync_primary_email" style="cursor: pointer; color: #002080;">
+            Use this exact email everywhere (auto-sync Sender Name, Admin Reports, Support Email &amp; UPI Bank-Alert Gmail)
+          </label>
+        </div>
+
+        <div class="form-group mb-3">
+          <label class="form-label" for="default_from_email">Default From Email / Sender Name</label>
+          <input type="text" class="form-control" id="default_from_email" name="default_from_email" value="{{ DEFAULT_FROM_EMAIL }}" placeholder="BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>">
+        </div>
+
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" id="smtp_use_tls" name="smtp_use_tls" {% if SMTP_USE_TLS %}checked{% endif %} style="cursor: pointer;">
+          <label class="form-check-label fw-bold" for="smtp_use_tls" style="cursor: pointer;">Enable TLS Encryption (Required for Gmail on Port 587)</label>
+        </div>
+
+        <!-- Auto-UPI & Gmail IMAP Verification Section -->
+        <h4 class="h6 font-weight-bold mb-3 pt-3 border-top" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-qrcode me-1"></i> Auto-UPI QR &amp; Gmail IMAP Verification
+        </h4>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label" for="upi_merchant_id">Merchant UPI ID</label>
+            <input type="text" class="form-control" id="upi_merchant_id" name="upi_merchant_id" value="{{ UPI_MERCHANT_ID }}" placeholder="yourid@ptyes">
+            <small class="text-muted" style="font-size: 0.75rem;">Used when Razorpay link is left blank.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="upi_gmail_user">Bank-Alert Gmail (IMAP)</label>
+            <input type="email" class="form-control" id="upi_gmail_user" name="upi_gmail_user" value="{{ UPI_GMAIL_USER }}" placeholder="blueoriginhr@gmail.com">
+            <small class="text-muted" style="font-size: 0.75rem;">Gmail receiving your bank credit alerts.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="upi_gmail_app_password">Gmail IMAP App Password</label>
+            <input type="password" class="form-control" id="upi_gmail_app_password" name="upi_gmail_app_password" value="" autocomplete="new-password" placeholder="{% if HAS_UPI_GMAIL_PASSWORD %}Configured (leave blank to keep){% else %}16-char Google App Password{% endif %}">
+            <small class="text-muted" style="font-size: 0.75rem;">Status: {% if HAS_UPI_GMAIL_PASSWORD %}<span class="text-success fw-bold">Configured</span>{% else %}<span class="text-danger fw-bold">Not Set</span>{% endif %}</small>
+          </div>
+        </div>
+
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="upi_is_merchant" name="upi_is_merchant" {% if UPI_IS_MERCHANT %}checked{% endif %} style="cursor: pointer;">
+          <label class="form-check-label small fw-bold" for="upi_is_merchant" style="cursor: pointer;">
+            Merchant / Business UPI ID (Turn ON only for Paytm/GPay/PhonePe Business to enable direct app redirect buttons; keep OFF for personal UPI IDs so mobile users scan QR cleanly)
+          </label>
+        </div>
+
+        <div class="mb-4 d-flex flex-wrap align-items-center gap-2">
+          <button type="button" id="btnTestUpiImap" class="btn btn-outline-success btn-sm fw-semibold" onclick="testUpiImap()">
+            <i class="fa-solid fa-plug-circle-check me-1"></i> Test Gmail IMAP Connection
+          </button>
+          <span id="upiImapResult" class="small fw-semibold"></span>
+        </div>
+
+        {% if request.user.is_superuser %}
+        <!-- Database Passcode & Recovery Mobile Section -->
+        <h4 class="h6 font-weight-bold mb-3 pt-3 border-top" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-shield-halved me-1"></i> Database Passcode Lock (iPhone PIN)
+        </h4>
+        <div class="row g-3 mb-4 align-items-end">
+          <div class="col-md-5">
+            <label class="form-label" for="db_recovery_mobile">Recovery Mobile Number</label>
+            <input type="tel" class="form-control" id="db_recovery_mobile" name="db_recovery_mobile" value="{{ DB_RECOVERY_MOBILE }}" placeholder="10-digit mobile">
+            <small class="text-muted" style="font-size: 0.75rem;">Required to request a Database PIN Reset OTP.</small>
+          </div>
+          <div class="col-md-7 d-flex flex-wrap align-items-center gap-2">
+            <span class="badge {% if HAS_DB_PIN %}bg-success-subtle text-success border border-success-subtle{% else %}bg-warning-subtle text-dark border border-warning-subtle{% endif %} px-3 py-2">
+              {% if HAS_DB_PIN %}6-Digit PIN Active{% else %}PIN Not Set Yet{% endif %}
+            </span>
+            <a href="{% url 'admin_dashboard:database_pin_gate' %}" class="btn btn-outline-primary btn-sm fw-semibold">
+              <i class="fa-solid fa-lock me-1"></i> {% if HAS_DB_PIN %}Unlock / Manage DB{% else %}Set Up 6-Digit PIN{% endif %}
+            </a>
+            <a href="{% url 'admin_dashboard:database_pin_reset' %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+              <i class="fa-solid fa-mobile-screen-button me-1"></i> Reset PIN via Mobile
+            </a>
+          </div>
+        </div>
+
+        <!-- WhatsApp Notifications & Screenshot Auto-Send (+91 9494422654) -->
+        <h4 class="h6 font-weight-bold mb-3 pt-3 border-top" style="color: var(--deep-purple);">
+          <i class="fa-brands fa-whatsapp me-1 text-success"></i> WhatsApp Payment Screenshots &amp; SMS OTP Gateways
+        </h4>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label" for="admin_whatsapp_number">Admin WhatsApp Number</label>
+            <input type="tel" class="form-control" id="admin_whatsapp_number" name="admin_whatsapp_number" value="{{ ADMIN_WHATSAPP_NUMBER }}" placeholder="919494422654">
+            <small class="text-muted" style="font-size: 0.75rem;">Receives auto-forwarded payment screenshots.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="whatsapp_phone_number_id">Meta Phone Number ID</label>
+            <input type="text" class="form-control" id="whatsapp_phone_number_id" name="whatsapp_phone_number_id" value="{{ WHATSAPP_PHONE_NUMBER_ID }}" placeholder="Meta Cloud Phone ID">
+            <small class="text-muted" style="font-size: 0.75rem;">Allowlisted on PythonAnywhere Free.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="whatsapp_cloud_token">Meta Cloud API Token</label>
+            <input type="password" class="form-control" id="whatsapp_cloud_token" name="whatsapp_cloud_token" value="" autocomplete="new-password" placeholder="{% if HAS_WHATSAPP_TOKEN %}Configured (leave blank to keep){% else %}Meta WhatsApp permanent token{% endif %}">
+            <small class="text-muted" style="font-size: 0.75rem;">Status: {% if HAS_WHATSAPP_TOKEN %}<span class="text-success fw-bold">Meta Auto-Push Active</span>{% else %}<span class="text-muted">Not Set</span>{% endif %}</small>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label" for="twilio_account_sid">Twilio Account SID</label>
+            <input type="text" class="form-control" id="twilio_account_sid" name="twilio_account_sid" value="{{ TWILIO_ACCOUNT_SID }}" placeholder="ACxxxxxxxxxxxxxxxx">
+            <small class="text-muted" style="font-size: 0.75rem;">Sends real SMS OTP + Twilio WhatsApp Sandbox.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="twilio_auth_token">Twilio Auth Token</label>
+            <input type="password" class="form-control" id="twilio_auth_token" name="twilio_auth_token" value="" autocomplete="new-password" placeholder="{% if HAS_TWILIO_TOKEN %}Configured (leave blank to keep){% else %}Twilio Auth Token{% endif %}">
+            <small class="text-muted" style="font-size: 0.75rem;">Status: {% if HAS_TWILIO_TOKEN %}<span class="text-success fw-bold">Configured</span>{% else %}<span class="text-muted">Not Set</span>{% endif %}</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="twilio_from_number">Twilio SMS From Number</label>
+            <input type="text" class="form-control" id="twilio_from_number" name="twilio_from_number" value="{{ TWILIO_FROM_NUMBER }}" placeholder="+1xxxxxxxxxx">
+            <small class="text-muted" style="font-size: 0.75rem;">Used for Passcode Reset SMS OTPs.</small>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="twilio_whatsapp_from">Twilio WhatsApp From (Sandbox)</label>
+            <input type="text" class="form-control" id="twilio_whatsapp_from" name="twilio_whatsapp_from" value="{{ TWILIO_WHATSAPP_FROM }}" placeholder="whatsapp:+14155238886">
+            <small class="text-muted" style="font-size: 0.75rem;">Alternative to Meta Cloud API (works free via Twilio Sandbox).</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="fast2sms_api_key">Fast2SMS API Key (Optional)</label>
+            <input type="password" class="form-control" id="fast2sms_api_key" name="fast2sms_api_key" value="" autocomplete="new-password" placeholder="{% if HAS_FAST2SMS_KEY %}Configured (leave blank to keep){% else %}Optional Fast2SMS key (paid hosting){% endif %}">
+          </div>
+        </div>
+
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="db_reset_sms_only" name="db_reset_sms_only" {% if DB_RESET_SMS_ONLY %}checked{% endif %} style="cursor: pointer;">
+          <label class="form-check-label small fw-bold" for="db_reset_sms_only" style="cursor: pointer;">
+            Strict SMS-Only Passcode Reset OTP (Turn ON only after testing Twilio SMS below so you never lock yourself out)
+          </label>
+        </div>
+
+        <div class="mb-4 d-flex flex-wrap align-items-center gap-2">
+          <button type="button" id="btnTestSmsOtp" class="btn btn-outline-primary btn-sm fw-semibold" onclick="testGatewayAction('test_sms_otp', 'btnTestSmsOtp', 'gatewayTestResult')">
+            <i class="fa-solid fa-comment-sms me-1"></i> Test SMS to {{ DB_RECOVERY_MOBILE }}
+          </button>
+          <button type="button" id="btnTestWaAlert" class="btn btn-outline-success btn-sm fw-semibold" onclick="testGatewayAction('test_whatsapp_alert', 'btnTestWaAlert', 'gatewayTestResult')">
+            <i class="fa-brands fa-whatsapp me-1"></i> Test WhatsApp Alert
+          </button>
+          <span id="gatewayTestResult" class="small fw-semibold"></span>
+        </div>
+        {% endif %}
+
+        <!-- Examination Parameters Section -->
+        <h4 class="h6 font-weight-bold mb-3 pt-3 border-top" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-sliders me-1"></i> Assessment Default Parameters
+        </h4>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label">Duration</label>
+            <input type="text" class="form-control" value="30 Minutes" disabled readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Total Questions</label>
+            <input type="text" class="form-control" value="30 MCQs" disabled readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Maximum Marks</label>
+            <input type="text" class="form-control" value="60 Marks (2 marks/Q)" disabled readonly>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
+          <!-- Test Email Box -->
+          <div class="d-flex align-items-center gap-2">
+            <input type="email" id="test_recipient_input" name="test_recipient" class="form-control form-control-sm" style="width: 230px;" value="{{ SMTP_USER|default:'blueoriginhr@gmail.com' }}" placeholder="Test recipient email">
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="sendTestEmail()">
+              <i class="fa-solid fa-paper-plane me-1"></i> Send Test Email
+            </button>
+          </div>
+
+          <button type="submit" class="btn-korlance py-2 px-4" onclick="document.getElementById('formAction').value='save'">
+            <i class="fa-solid fa-save me-1"></i> Save Configuration
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var smtpUserEl = document.getElementById('smtp_user');
+  var syncEl = document.getElementById('sync_primary_email');
+  var fromEl = document.getElementById('default_from_email');
+  var adminEl = document.getElementById('admin_notification_email');
+  var upiEl = document.getElementById('upi_gmail_user');
+  var testEl = document.getElementById('test_recipient_input');
+  function syncFieldsFromPrimary() {
+    if (!smtpUserEl || !syncEl || !syncEl.checked) return;
+    var em = (smtpUserEl.value || '').trim();
+    if (!em || em.indexOf('@') === -1) return;
+    var prefix = 'BLUE ORIGIN Recruitment';
+    if (fromEl && fromEl.value && fromEl.value.indexOf('<') !== -1) {
+      var curPrefix = fromEl.value.split('<')[0].trim();
+      if (curPrefix) prefix = curPrefix;
+    }
+    if (fromEl) fromEl.value = prefix + ' <' + em + '>';
+    if (adminEl) adminEl.value = em;
+    if (upiEl) upiEl.value = em;
+    if (testEl) testEl.value = em;
+  }
+  if (smtpUserEl) smtpUserEl.addEventListener('input', syncFieldsFromPrimary);
+  if (syncEl) syncEl.addEventListener('change', syncFieldsFromPrimary);
+});
+
+function sendTestEmail() {
+  const form = document.getElementById('smtpSettingsForm');
+  document.getElementById('formAction').value = 'test_email';
+  form.submit();
+}
+async function testUpiImap() {
+  const form = document.getElementById('smtpSettingsForm');
+  const btn = document.getElementById('btnTestUpiImap');
+  const resEl = document.getElementById('upiImapResult');
+  document.getElementById('formAction').value = 'test_upi_imap';
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Testing IMAP...';
+  resEl.className = 'small fw-semibold text-muted';
+  resEl.innerText = 'Connecting to imap.gmail.com...';
+
+  try {
+    const fd = new FormData(form);
+    const resp = await fetch(window.location.href, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+      body: fd
+    });
+    const data = await resp.json();
+    if (resp.ok && data.ok) {
+      resEl.className = 'small fw-bold text-success';
+      resEl.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i>' + data.message;
+    } else {
+      resEl.className = 'small fw-bold text-danger';
+      resEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-1"></i>' + (data.message || 'IMAP connection failed.');
+    }
+  } catch (err) {
+    resEl.className = 'small fw-bold text-danger';
+    resEl.innerText = 'Network error while testing Gmail IMAP.';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-plug-circle-check me-1"></i> Test Gmail IMAP Connection';
+  }
+}
+
+async function testGatewayAction(actionName, btnId, resId) {
+  const form = document.getElementById('smtpSettingsForm');
+  const btn = document.getElementById(btnId);
+  const resEl = document.getElementById(resId);
+  document.getElementById('formAction').value = actionName;
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+  resEl.className = 'small fw-semibold text-muted';
+  resEl.textContent = 'Sending test notification...';
+  try {
+    const fd = new FormData(form);
+    const resp = await fetch(window.location.href, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+      body: fd
+    });
+    const data = await resp.json();
+    resEl.className = (resp.ok && data.ok) ? 'small fw-bold text-success' : 'small fw-bold text-danger';
+    resEl.textContent = data.message || 'Test completed.';
+  } catch (err) {
+    resEl.className = 'small fw-bold text-danger';
+    resEl.textContent = 'Network error running test.';
+  } finally {
+    document.getElementById('formAction').value = 'save';
+    btn.disabled = false;
+    btn.innerHTML = origHtml;
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,1077 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Secure Checkout ₹{{ upi_amount }} | BLUE ORIGIN PVT LTD{% endblock %}
+
+{% block content %}
+<style>
+  .pg-shell {
+    min-height: 100dvh;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    padding: max(20px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pg-card {
+    width: 100%;
+    max-width: 960px;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    animation: pgCardSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes pgCardSlideIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .pg-left {
+    background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+    color: #f8fafc;
+    padding: clamp(22px, 4vw, 34px) clamp(18px, 3vw, 28px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pg-right {
+    background: #ffffff;
+    padding: clamp(20px, 3.5vw, 28px) clamp(16px, 3vw, 28px);
+    position: relative;
+  }
+  #leftPayableAmt {
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.1;
+  }
+  .pg-brand-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+  }
+  .pg-amount-box {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin: 22px 0;
+  }
+  .pg-method-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    scrollbar-width: none;
+  }
+  .pg-method-tabs::-webkit-scrollbar { display: none; }
+  .pg-method-btn {
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-height: 38px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pg-method-btn:active { transform: scale(0.97); }
+  .pg-method-btn:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+  }
+  .pg-method-btn.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #ffffff;
+  }
+  .pg-pane { display: none; opacity: 0; }
+  .pg-pane.active {
+    display: block;
+    animation: pgPaneFade 0.26s ease-out forwards;
+  }
+  @keyframes pgPaneFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pg-qr-frame {
+    position: relative;
+    display: inline-block;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    cursor: pointer;
+  }
+  .pg-qr-corner {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: #2563eb;
+    border-style: solid;
+    z-index: 3;
+  }
+  .pg-qr-tl { top: 8px; left: 8px; border-width: 3px 0 0 3px; border-top-left-radius: 6px; }
+  .pg-qr-tr { top: 8px; right: 8px; border-width: 3px 3px 0 0; border-top-right-radius: 6px; }
+  .pg-qr-bl { bottom: 8px; left: 8px; border-width: 0 0 3px 3px; border-bottom-left-radius: 6px; }
+  .pg-qr-br { bottom: 8px; right: 8px; border-width: 0 3px 3px 0; border-bottom-right-radius: 6px; }
+  .pg-qr-img {
+    width: 205px;
+    height: 205px;
+    display: block;
+    transition: filter 0.35s ease, transform 0.35s ease;
+  }
+  .pg-qr-img.blurred {
+    filter: blur(7px);
+    transform: scale(0.98);
+    user-select: none;
+    pointer-events: none;
+  }
+  .pg-qr-reveal-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 16px;
+    transition: opacity 0.25s ease;
+  }
+  .pg-qr-reveal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pg-app-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #334155;
+  }
+  .pg-upi-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .pg-live-bar {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .pg-timer-pill {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .pg-init-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(6px);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #f8fafc;
+    transition: opacity 0.4s ease;
+  }
+  .pg-init-overlay.fade-out { opacity: 0; pointer-events: none; }
+  .pg-dummy-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .pg-partial-choice {
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    background: #ffffff;
+    transition: all 0.2s ease;
+  }
+  .pg-partial-choice.selected {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  .pg-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .pg-modal-backdrop.show { display: flex; }
+  .pg-result-modal {
+    background: #ffffff;
+    border-radius: 18px;
+    max-width: 420px;
+    width: 100%;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: 0 28px 64px rgba(15, 23, 42, 0.28);
+    animation: pgPopIn 0.22s ease-out;
+  }
+  @keyframes pgPopIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .pg-coin-stage { perspective: 700px; width: 84px; height: 84px; margin: 0 auto 18px; }
+  .pg-coin-3d {
+    width: 84px; height: 84px; border-radius: 50%;
+    background: linear-gradient(145deg, #22c55e 0%, #16a34a 55%, #15803d 100%);
+    color: #ffffff; display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem;
+    box-shadow: 0 14px 32px rgba(22, 163, 74, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+    border: 4px solid #bbf7d0;
+    animation: pgCoinSpin 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes pgCoinSpin {
+    0% { transform: rotateY(0deg) scale(0.5); opacity: 0; }
+    50% { transform: rotateY(540deg) scale(1.12); opacity: 1; }
+    100% { transform: rotateY(720deg) scale(1); opacity: 1; }
+  }
+  .pg-circle-icon { width: 72px; height: 72px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .pg-circle-fail { background: #fee2e2; color: #dc2626; box-shadow: 0 0 0 10px rgba(220, 38, 38, 0.12); }
+
+  /* Responsive mobile & tablet tuning (Android, iPhone, iPad, Laptops) */
+  @media (max-width: 991.98px) {
+    .pg-amount-box { margin: 14px 0 10px; padding: 14px 16px; }
+    .pg-method-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }
+  }
+  @media (max-width: 575.98px) {
+    .pg-shell { padding: 12px 10px max(20px, env(safe-area-inset-bottom)); align-items: flex-start; }
+    .pg-card { border-radius: 14px; }
+    .pg-qr-img { width: min(195px, 64vw); height: min(195px, 64vw); }
+    .pg-upi-bar { flex-direction: column; align-items: stretch; text-align: center; }
+    .pg-upi-bar .text-start { text-align: center !important; }
+    .pg-upi-bar button { width: 100%; min-height: 40px; }
+    #upiUtrInput { font-size: 16px; min-height: 44px; }
+    #utrVerifyBtn { min-height: 44px; }
+    .pg-result-modal { padding: 24px 20px; border-radius: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pg-card, .pg-pane.active, .pg-coin-3d, .pg-result-modal { animation: none !important; transition: none !important; opacity: 1 !important; }
+  }
+</style>
+
+<div class="pg-init-overlay" id="pgInitOverlay">
+  <div class="spinner-border text-info mb-3" style="width: 2.6rem; height: 2.6rem;" role="status"></div>
+  <div class="fw-bold fs-5 mb-1">BLUE ORIGIN PVT LTD</div>
+  <div class="small text-white-50">Securing your payment session...</div>
+</div>
+
+<div class="pg-shell">
+  <div class="pg-card row g-0">
+    <!-- Left Order Summary Panel -->
+    <div class="col-lg-4 pg-left">
+      <div>
+        <div class="pg-brand-badge mb-4">
+          <i class="fa-solid fa-shield-check text-info"></i>
+          <span>BLUE ORIGIN PVT LTD</span>
+        </div>
+
+        <div class="small text-uppercase text-white-50 fw-semibold mb-1">Payable Now</div>
+        <div class="display-5 fw-bold text-white mb-1" id="leftPayableAmt">₹{{ upi_amount }}</div>
+        {% if amount_paid_so_far > 0 %}
+          <div class="small text-info fw-semibold mb-1">
+            Paid Earlier: ₹{{ amount_paid_so_far }} &middot; Remaining: ₹{{ remaining_amount }}
+          </div>
+        {% else %}
+          <div class="small text-white-50">
+            Original Fee: <span class="text-decoration-line-through">₹{{ offer.actual_price }}</span>
+            {% if offer.savings_amount > 0 %}
+              &middot; <span class="text-info fw-semibold">Saved ₹{{ offer.savings_amount }}</span>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if offer.partial_status == 'approved' %}
+          <span class="badge bg-success-subtle text-success mt-2">Partial Payment Approved (₹{{ offer.partial_requested_amount }})</span>
+        {% elif offer.partial_status == 'requested' %}
+          <span class="badge bg-warning-subtle text-warning mt-2">Partial Request Pending Admin Approval</span>
+        {% endif %}
+
+        <div class="pg-amount-box">
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-white-50">Candidate</span>
+            <span class="fw-semibold text-end">{{ student.full_name }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-white-50">Email</span>
+            <span class="text-end text-break" style="max-width: 175px;">{{ student.email }}</span>
+          </div>
+          <div class="d-flex justify-content-between small mb-2">
+            <span class="text-white-50">Program</span>
+            <span class="fw-semibold text-end">{{ domain.name }}</span>
+          </div>
+          <div class="d-flex justify-content-between small">
+            <span class="text-white-50">Order Ref</span>
+            <span class="font-monospace">{{ offer.offer_code|default:offer.offer_token|slice:":12" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-top border-white border-opacity-10">
+        <div class="d-flex align-items-center justify-content-between small text-white-50 mb-1">
+          <span><i class="fa-solid fa-lock me-1 text-info"></i>256-bit Secured</span>
+          <span><i class="fa-solid fa-bolt me-1 text-warning"></i>0% Fee</span>
+        </div>
+        <div class="small text-white-50">NPCI Unified Payments Interface (UPI)</div>
+      </div>
+    </div>
+
+    <!-- Right Payment Options Panel -->
+    <div class="col-lg-8 pg-right">
+      <div class="d-flex justify-content-between align-items-center pb-2 mb-3 flex-wrap gap-2">
+        <div>
+          <h5 class="fw-bold text-dark mb-0">Choose Payment Method</h5>
+          <div class="small text-muted">Fast &amp; secure checkout</div>
+        </div>
+        <span class="pg-timer-pill" id="pgSessionTimer">
+          <i class="fa-regular fa-clock me-1"></i>15:00
+        </span>
+      </div>
+
+      <!-- Razorpay-style Payment Method Tabs -->
+      <div class="pg-method-tabs">
+        <button type="button" class="pg-method-btn active" onclick="switchPgTab('upi', this)">
+          <i class="fa-solid fa-qrcode"></i> UPI / QR
+        </button>
+        <button type="button" class="pg-method-btn" onclick="switchPgTab('card', this)">
+          <i class="fa-regular fa-credit-card"></i> Card
+        </button>
+        <button type="button" class="pg-method-btn" onclick="switchPgTab('netbanking', this)">
+          <i class="fa-solid fa-building-columns"></i> Netbanking
+        </button>
+        <button type="button" class="pg-method-btn" onclick="switchPgTab('wallet', this)">
+          <i class="fa-solid fa-wallet"></i> Wallet
+        </button>
+        <button type="button" class="pg-method-btn" onclick="switchPgTab('emi', this)">
+          <i class="fa-solid fa-calendar-check"></i> EMI / Pay Later
+        </button>
+        <button type="button" class="pg-method-btn" onclick="switchPgTab('partial', this)">
+          <i class="fa-solid fa-coins"></i> Pay Partial
+        </button>
+      </div>
+
+      <!-- TAB 1: Active UPI / QR -->
+      <div id="pane-upi" class="pg-pane active">
+        <div class="text-center mb-3">
+          <div class="pg-qr-frame mb-2" onclick="revealQrCode()">
+            <span class="pg-qr-corner pg-qr-tl"></span>
+            <span class="pg-qr-corner pg-qr-tr"></span>
+            <span class="pg-qr-corner pg-qr-bl"></span>
+            <span class="pg-qr-corner pg-qr-br"></span>
+            <div class="pg-qr-reveal-overlay" id="pgQrOverlay">
+              <span class="btn btn-primary btn-sm fw-bold shadow-sm px-3 py-2 rounded-pill">
+                <i class="fa-solid fa-eye me-1"></i> Click to Show QR
+              </span>
+              <span class="small text-dark fw-semibold mt-1" style="font-size: 0.72rem;">Pay ₹<span class="qr-payable-amt">{{ upi_amount }}</span></span>
+            </div>
+            <img src="{{ qr_data_uri }}" alt="UPI QR Code" id="pgQrImage" class="pg-qr-img blurred">
+          </div>
+          <div class="d-inline-flex align-items-center justify-content-center flex-wrap gap-2 px-3 py-1 rounded-pill border bg-light small mb-2" style="font-size: 0.74rem;">
+            <span class="text-muted"><i class="fa-solid fa-shield-halved text-success me-1"></i>Dynamic QR Ref: <strong id="qrRefCodeBadge" class="font-monospace text-dark">{{ qr_tr_code }}</strong></span>
+            <span class="text-muted">&bull;</span>
+            <span class="text-muted">Rotates in <strong id="qrRotateTimer" class="text-primary font-monospace">05:00</strong></span>
+            <button type="button" id="refreshQrBtn" class="btn btn-link btn-sm p-0 fw-semibold text-decoration-none" style="font-size: 0.74rem;" onclick="refreshDynamicQr(true)">
+              <i class="fa-solid fa-rotate me-1"></i>New QR
+            </button>
+          </div>
+
+          <!-- Supported-app badges (always shown on Desktop, and on Mobile when using Personal UPI ID) -->
+          <div class="{% if upi_is_merchant %}d-none d-lg-flex{% else %}d-flex{% endif %} justify-content-center flex-wrap gap-2 mb-3">
+            <span class="pg-app-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#5f259f"/><text x="12" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Arial,sans-serif">Pe</text></svg>
+              PhonePe
+            </span>
+            <span class="pg-app-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffffff" stroke="#cbd5e1"/><text x="12" y="16" text-anchor="middle" fill="#4285F4" font-size="12" font-weight="800" font-family="Arial,sans-serif">G</text></svg>
+              GPay
+            </span>
+            <span class="pg-app-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="4" fill="#00BAF2"/><text x="12" y="15.5" text-anchor="middle" fill="#002970" font-size="8.5" font-weight="800" font-family="Arial,sans-serif">Pay</text></svg>
+              Paytm
+            </span>
+            <span class="pg-app-pill">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="2" width="22" height="20" rx="5" fill="#0F766E"/><path d="M9 6l6 6-6 6" stroke="#F97316" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              BHIM
+            </span>
+          </div>
+
+          {% if upi_is_merchant %}
+          <!-- Mobile: large clickable app buttons (enabled only for Business/Merchant UPI IDs) -->
+          <div class="d-lg-none row g-2 mb-3 text-start">
+            <div class="col-6">
+              <a href="{{ upi_app_links.phonepe }}" class="btn btn-outline-dark btn-sm w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 upi-app-btn" data-app="phonepe" style="border-color: #5f259f; color: #5f259f; min-height: 44px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#5f259f"/><text x="12" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="Arial,sans-serif">Pe</text></svg>
+                PhonePe
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="{{ upi_app_links.gpay }}" class="btn btn-outline-dark btn-sm w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 upi-app-btn" data-app="gpay" style="border-color: #1a73e8; color: #1a73e8; min-height: 44px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffffff" stroke="#cbd5e1"/><text x="12" y="16" text-anchor="middle" fill="#4285F4" font-size="12" font-weight="800" font-family="Arial,sans-serif">G</text></svg>
+                GPay
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="{{ upi_app_links.paytm }}" class="btn btn-outline-dark btn-sm w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 upi-app-btn" data-app="paytm" style="border-color: #00baf2; color: #0077a3; min-height: 44px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="4" fill="#00BAF2"/><text x="12" y="15.5" text-anchor="middle" fill="#002970" font-size="8.5" font-weight="800" font-family="Arial,sans-serif">Pay</text></svg>
+                Paytm
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="{{ upi_app_links.bhim }}" class="btn btn-outline-dark btn-sm w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 upi-app-btn" data-app="bhim" style="border-color: #0f766e; color: #0f766e; min-height: 44px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="2" width="22" height="20" rx="5" fill="#0F766E"/><path d="M9 6l6 6-6 6" stroke="#F97316" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                BHIM / Other
+              </a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="pg-upi-bar mb-3">
+          <div class="text-start">
+            <div class="text-muted" style="font-size: 0.72rem;">Payable UPI ID</div>
+            <div class="fw-bold text-dark font-monospace" id="merchantUpiId">{{ upi_id }}</div>
+          </div>
+          <button type="button" id="copyUpiBtn" class="btn btn-sm btn-outline-primary fw-semibold" onclick="copyMerchantUpi()">
+            <i class="fa-regular fa-copy me-1"></i>Copy ID
+          </button>
+        </div>
+
+        <div class="mb-3 d-lg-none">
+          <div class="d-grid gap-2 mb-2">
+            <a id="saveQrDownloadBtn" href="{{ qr_data_uri }}" download="BLUE_ORIGIN_UPI_QR_{{ qr_tr_code }}.png" class="btn btn-primary btn-lg fw-bold" style="background: #2563eb; border-color: #2563eb;">
+              <i class="fa-solid fa-download me-2"></i>Save QR to Gallery &amp; Scan (₹<span class="qr-payable-amt">{{ upi_amount }}</span>)
+            </a>
+          </div>
+          <div class="bg-light border rounded-3 p-2 small text-start text-muted" style="font-size: 0.74rem;">
+            <strong class="text-dark">How to pay in 10 seconds (avoids app redirect errors):</strong><br>
+            1. Tap <strong>Click to Show QR</strong> above &amp; tap <strong>Save QR</strong> (or take a screenshot).<br>
+            2. Open your <strong>GPay / PhonePe / Paytm / BHIM</strong> app → tap <strong>Scan QR</strong> → pick from Gallery.<br>
+            3. After paying, paste the <strong>12-digit UTR</strong> below for instant verification.
+          </div>
+        </div>
+        <div class="d-none d-lg-block text-center small text-muted mb-3">
+          <i class="fa-solid fa-qrcode me-1 text-primary"></i>Scan this QR code using <strong>GPay, PhonePe, Paytm, or any UPI app</strong> on your phone.
+        </div>
+
+        <div id="upiPollStatus" class="pg-live-bar d-flex align-items-center justify-content-center gap-2 mb-3">
+          <span class="spinner-border spinner-border-sm text-primary" role="status"></span>
+          <span>Listening for confirmation... Checking every 3s</span>
+        </div>
+
+        <div class="border-top pt-3">
+          <div class="small fw-semibold text-secondary mb-2">
+            <i class="fa-solid fa-receipt me-1"></i>Paid? Enter 12-digit UTR &amp; upload payment screenshot for fast verification:
+          </div>
+          <form id="utrVerifyForm" enctype="multipart/form-data" onsubmit="submitUtrVerify(event)">
+            {% csrf_token %}
+            <input type="hidden" name="qr_token" id="upiQrToken" value="{{ qr_token }}">
+            <div class="mb-2">
+              <label for="upiScreenshotInput" class="form-label small text-muted mb-1">
+                <i class="fa-regular fa-image me-1"></i>Payment Screenshot (PNG / JPG / WEBP, recommended)
+              </label>
+              <input type="file" id="upiScreenshotInput" name="upi_screenshot" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm" onchange="previewUpiScreenshot(this)">
+              <div id="upiScreenshotPreviewWrap" class="mt-2 {% if not offer.upi_screenshot %}d-none{% endif %}">
+                <img id="upiScreenshotPreviewImg" src="{% if offer.upi_screenshot %}{{ offer.upi_screenshot.url }}{% endif %}" alt="Screenshot preview" style="max-height: 110px; border-radius: 8px; border: 1px solid #cbd5e1; object-fit: contain;">
+              </div>
+            </div>
+            <div class="input-group input-group-sm">
+              <input type="text" id="upiUtrInput" name="upi_utr" maxlength="12" pattern="[0-9]{12}" value="{{ offer.upi_utr }}" class="form-control" placeholder="12-digit UPI Ref / UTR (e.g. 412345678901)" required>
+              <button type="submit" id="utrVerifyBtn" class="btn btn-dark fw-semibold px-3">Submit &amp; Verify</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 2: Card (Dummy Realistic Preview) -->
+      <div id="pane-card" class="pg-pane">
+        <div class="pg-dummy-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0">Credit / Debit Card</h6>
+            <span class="small text-muted">Visa &middot; Mastercard &middot; RuPay</span>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small text-muted mb-1">Card Number</label>
+            <input type="text" class="form-control form-control-sm" placeholder="4532 XXXX XXXX 1234" disabled>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><input type="text" class="form-control form-control-sm" placeholder="MM / YY" disabled></div>
+            <div class="col-6"><input type="text" class="form-control form-control-sm" placeholder="CVV" disabled></div>
+          </div>
+          <button type="button" class="btn btn-primary w-100 fw-bold" onclick="showUpdatingNotice('Credit / Debit Card')">
+            Pay ₹{{ upi_amount }}
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 3: Netbanking (Dummy Realistic Preview) -->
+      <div id="pane-netbanking" class="pg-pane">
+        <div class="pg-dummy-card">
+          <h6 class="fw-bold mb-3">Popular Banks</h6>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="showUpdatingNotice('Netbanking')">SBI Bank</button></div>
+            <div class="col-6"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="showUpdatingNotice('Netbanking')">HDFC Bank</button></div>
+            <div class="col-6"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="showUpdatingNotice('Netbanking')">ICICI Bank</button></div>
+            <div class="col-6"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="showUpdatingNotice('Netbanking')">Axis / Kotak</button></div>
+          </div>
+          <button type="button" class="btn btn-primary w-100 fw-bold" onclick="showUpdatingNotice('Netbanking')">
+            Proceed with Netbanking
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 4: Wallet (Dummy Realistic Preview) -->
+      <div id="pane-wallet" class="pg-pane">
+        <div class="pg-dummy-card">
+          <h6 class="fw-bold mb-3">Select Wallet</h6>
+          <div class="d-grid gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm text-start" onclick="showUpdatingNotice('Wallet')"><i class="fa-solid fa-wallet me-2"></i>Paytm Wallet</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm text-start" onclick="showUpdatingNotice('Wallet')"><i class="fa-brands fa-amazon me-2"></i>Amazon Pay</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm text-start" onclick="showUpdatingNotice('Wallet')"><i class="fa-solid fa-bolt me-2"></i>Freecharge / Mobikwik</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: EMI / Pay Later (Dummy Realistic Preview) -->
+      <div id="pane-emi" class="pg-pane">
+        <div class="pg-dummy-card">
+          <h6 class="fw-bold mb-2">No-Cost EMI &amp; Pay Later</h6>
+          <p class="small text-muted mb-3">Split your fee into easy monthly installments with leading banks.</p>
+          <button type="button" class="btn btn-primary w-100 fw-bold" onclick="showUpdatingNotice('EMI / Pay Later')">
+            Check EMI Options
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 6: Pay Partial (₹500 / ₹1000 Real Request Workflow) -->
+      <div id="pane-partial" class="pg-pane">
+        <div class="pg-dummy-card">
+          <h6 class="fw-bold mb-1">Request Partial Payment</h6>
+          <p class="small text-muted mb-3">
+            Reserve your seat by paying a partial installment now. Our Admin team will approve it and your QR amount updates automatically. <strong>Offer Letter is released after full payment.</strong>
+          </p>
+
+          {% if offer.partial_status == 'requested' %}
+            <div class="alert alert-warning small fw-semibold mb-0">
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Your partial payment request for <strong>₹{{ offer.partial_requested_amount }}</strong> is waiting for Admin approval. Keep this page open!
+            </div>
+          {% elif offer.partial_status == 'approved' %}
+            <div class="alert alert-success small fw-semibold mb-2">
+              <i class="fa-solid fa-circle-check me-1"></i>
+              Approved! Pay <strong>₹{{ upi_amount }}</strong> now in the <strong>UPI / QR</strong> tab.
+            </div>
+            <button type="button" class="btn btn-success btn-sm fw-bold" onclick="switchPgTab('upi', document.querySelector('.pg-method-btn'))">
+              Go to UPI / QR to Pay ₹{{ upi_amount }} &rarr;
+            </button>
+          {% else %}
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <div class="pg-partial-choice {% if can_partial_500 %}selected{% else %}opacity-50{% endif %}" id="optPartial500" {% if can_partial_500 %}onclick="selectPartialAmount(500)"{% else %}style="cursor: not-allowed;"{% endif %}>
+                  <div class="fw-bold fs-5 text-dark">₹500</div>
+                  <div class="small text-muted">{% if can_partial_500 %}Pay ₹500 now{% else %}Fee must exceed ₹500{% endif %}</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="pg-partial-choice {% if not can_partial_500 and can_partial_1000 %}selected{% elif not can_partial_1000 %}opacity-50{% endif %}" id="optPartial1000" {% if can_partial_1000 %}onclick="selectPartialAmount(1000)"{% else %}style="cursor: not-allowed;"{% endif %}>
+                  <div class="fw-bold fs-5 text-dark">₹1,000</div>
+                  <div class="small text-muted">{% if can_partial_1000 %}Pay ₹1,000 now{% else %}Fee must exceed ₹1,000{% endif %}</div>
+                </div>
+              </div>
+            </div>
+            {% if not can_partial_500 and not can_partial_1000 %}
+              <div class="alert alert-info small py-2 mb-2">
+                Current fee (<strong>₹{{ remaining_amount }}</strong>) is below ₹500, so partial request is disabled for this test amount. Please pay ₹{{ remaining_amount }} via UPI / QR.
+              </div>
+            {% endif %}
+            <div id="partialReqMsg" class="small mb-2"></div>
+            <button type="button" id="partialReqBtn" class="btn btn-primary w-100 fw-bold" {% if can_partial_500 or can_partial_1000 %}onclick="requestPartialApproval()"{% else %}disabled{% endif %}>
+              Request Admin Approval
+            </button>
+          {% endif %}
+        </div>
+      </div>
+
+      <div id="pgUpdatingToast" class="alert alert-info small fw-semibold mt-3 mb-0 py-2 d-none"></div>
+
+      <div class="mt-3 text-center">
+        <a href="{% url 'payments:candidate_offer' offer.offer_token %}" class="small text-muted text-decoration-none">
+          &larr; Cancel &amp; Return to Offer Details
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3D Coin Success Popup -->
+<div class="pg-modal-backdrop" id="pgSuccessModal">
+  <div class="pg-result-modal">
+    <div class="pg-coin-stage"><div class="pg-coin-3d"><i class="fa-solid fa-check"></i></div></div>
+    <h4 class="fw-bold text-success mb-1" id="pgSuccessTitle">Payment Successful!</h4>
+    <p class="text-muted small mb-3">
+      We received <strong>₹{{ upi_amount }}</strong> for <strong>BLUE ORIGIN PVT LTD</strong>.<br>
+      <span id="pgSuccessUtr" class="font-monospace text-dark"></span>
+    </p>
+    <div class="alert alert-success py-2 small fw-semibold mb-3">
+      <span class="spinner-border spinner-border-sm me-1"></span>Preparing your Blue Origin Welcome Portal...
+    </div>
+    <button type="button" class="btn btn-success w-100 fw-bold" onclick="finishSuccessRedirect()">Continue &rarr;</button>
+  </div>
+</div>
+
+<!-- Failure / Not Confirmed Popup -->
+<div class="pg-modal-backdrop" id="pgFailModal">
+  <div class="pg-result-modal">
+    <div class="pg-circle-icon pg-circle-fail"><i class="fa-solid fa-xmark fa-2x"></i></div>
+    <h4 class="fw-bold text-danger mb-1">Payment Not Confirmed</h4>
+    <p class="text-muted small mb-3" id="pgFailReason">
+      Payment was not received yet. If money was not deducted, you can re-initiate the payment.
+    </p>
+    <div class="d-grid gap-2">
+      <button type="button" class="btn btn-primary fw-bold" onclick="window.location.reload()">
+        <i class="fa-solid fa-rotate-right me-1"></i> Re-initiate Payment
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="document.getElementById('pgFailModal').classList.remove('show')">
+        Keep Waiting &amp; Auto-Check
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATUS_URL = "{% url 'payments:candidate_upi_status' offer.offer_token %}";
+const REFRESH_QR_URL = "{% url 'payments:candidate_upi_refresh' offer.offer_token %}";
+const PARTIAL_URL = "{% url 'payments:candidate_request_partial' offer.offer_token %}";
+const WELCOME_URL = "{% url 'payments:candidate_welcome' offer.offer_token %}";
+const INIT_PARTIAL_STATUS = "{{ offer.partial_status }}";
+let currentPartialStatus = INIT_PARTIAL_STATUS;
+let selectedPartial = {% if can_partial_500 %}500{% elif can_partial_1000 %}1000{% else %}0{% endif %};
+let secondsLeft = 15 * 60;
+let qrSecondsLeft = {{ qr_expires_in|default:300 }};
+let qrRefreshing = false;
+let stopped = false;
+
+function switchPgTab(tabName, btnEl) {
+  document.querySelectorAll('.pg-method-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.pg-pane').forEach(p => p.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const pane = document.getElementById('pane-' + tabName);
+  if (pane) pane.classList.add('active');
+  document.getElementById('pgUpdatingToast').classList.add('d-none');
+}
+
+function showUpdatingNotice(methodName) {
+  const box = document.getElementById('pgUpdatingToast');
+  box.className = 'alert alert-info small fw-semibold mt-3 mb-0 py-2';
+  box.innerHTML = '<i class="fa-solid fa-wrench me-1"></i> We are currently updating <strong>' + methodName + '</strong>. Thank you for your patience — please use <strong>UPI / QR</strong> to complete your payment.';
+}
+
+function selectPartialAmount(amt) {
+  selectedPartial = amt;
+  const b5 = document.getElementById('optPartial500');
+  const b10 = document.getElementById('optPartial1000');
+  if (b5) b5.classList.toggle('selected', amt === 500);
+  if (b10) b10.classList.toggle('selected', amt === 1000);
+}
+
+async function requestPartialApproval() {
+  if (!selectedPartial) return;
+  const btn = document.getElementById('partialReqBtn');
+  const msg = document.getElementById('partialReqMsg');
+  const csrfToken = document.querySelector('#utrVerifyForm [name="csrfmiddlewaretoken"]').value;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Sending...';
+  try {
+    const resp = await fetch(PARTIAL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+      body: JSON.stringify({ amount: selectedPartial })
+    });
+    const data = await resp.json();
+    if (resp.ok && data.ok) {
+      currentPartialStatus = 'requested';
+      msg.className = 'alert alert-warning small fw-semibold mb-2';
+      msg.innerText = data.message;
+      btn.style.display = 'none';
+    } else {
+      msg.className = 'alert alert-danger small mb-2';
+      msg.innerText = data.error || 'Could not submit request.';
+      btn.disabled = false;
+      btn.innerText = 'Request Admin Approval';
+    }
+  } catch (e) {
+    btn.disabled = false;
+    btn.innerText = 'Request Admin Approval';
+  }
+}
+
+function copyMerchantUpi() {
+  const txt = document.getElementById("merchantUpiId").innerText.trim();
+  const btn = document.getElementById("copyUpiBtn");
+  navigator.clipboard.writeText(txt).then(() => {
+    btn.innerHTML = '<i class="fa-solid fa-check me-1"></i>Copied!';
+    setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy me-1"></i>Copy ID'; }, 2000);
+  });
+}
+
+function bindUpiAppLinks(rawUpi) {
+  const queryPart = rawUpi && rawUpi.includes("?") ? rawUpi.split("?")[1] : "";
+  const isAndroid = /Android/i.test(navigator.userAgent || "");
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  const androidPackages = {
+    phonepe: "com.phonepe.app",
+    gpay: "com.google.android.apps.nbu.paisa.user",
+    paytm: "net.one97.paytm",
+    bhim: "in.org.npci.upiapp"
+  };
+  const iosSchemes = {
+    phonepe: "phonepe://pay?",
+    gpay: "gpay://upi/pay?",
+    paytm: "paytmmp://pay?",
+    bhim: "upi://pay?"
+  };
+  document.querySelectorAll(".upi-app-btn").forEach(function(el) {
+    const app = el.getAttribute("data-app");
+    if (!isMobile || !queryPart) {
+      if (!el.dataset.boundDesktop) {
+        el.dataset.boundDesktop = "1";
+        el.addEventListener("click", function(e) {
+          e.preventDefault();
+          revealQrCode();
+        });
+      }
+      return;
+    }
+    if (isAndroid && androidPackages[app]) {
+      el.setAttribute("href", "intent://pay?" + queryPart + "#Intent;scheme=upi;package=" + androidPackages[app] + ";end");
+    } else if (iosSchemes[app]) {
+      el.setAttribute("href", iosSchemes[app] + queryPart);
+    }
+  });
+}
+
+function updateQrCountdownDisplay() {
+  const el = document.getElementById("qrRotateTimer");
+  if (!el) return;
+  const s = Math.max(0, qrSecondsLeft);
+  const mins = String(Math.floor(s / 60)).padStart(2, '0');
+  const secs = String(s % 60).padStart(2, '0');
+  el.textContent = mins + ':' + secs;
+}
+
+function applyFreshQrPayload(qr) {
+  if (!qr) return;
+  const img = document.getElementById("pgQrImage");
+  if (img && qr.qr_data_uri) img.src = qr.qr_data_uri;
+  const saveBtn = document.getElementById("saveQrDownloadBtn");
+  if (saveBtn && qr.qr_data_uri) {
+    saveBtn.href = qr.qr_data_uri;
+    if (qr.tr_code) saveBtn.setAttribute("download", "BLUE_ORIGIN_UPI_QR_" + qr.tr_code + ".png");
+  }
+  const tokInput = document.getElementById("upiQrToken");
+  if (tokInput && qr.qr_token) tokInput.value = qr.qr_token;
+  const refEl = document.getElementById("qrRefCodeBadge");
+  if (refEl && qr.tr_code) refEl.textContent = qr.tr_code;
+  if (qr.upi_uri) bindUpiAppLinks(qr.upi_uri);
+  qrSecondsLeft = Number(qr.expires_in) || 300;
+  updateQrCountdownDisplay();
+}
+
+async function refreshDynamicQr(isManual) {
+  if (stopped || qrRefreshing) return;
+  qrRefreshing = true;
+  const btn = document.getElementById("refreshQrBtn");
+  const csrfEl = document.querySelector('#utrVerifyForm [name="csrfmiddlewaretoken"]');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+  }
+  try {
+    const fd = new FormData();
+    fd.append("force", "1");
+    const resp = await fetch(REFRESH_QR_URL, {
+      method: "POST",
+      headers: csrfEl ? { "X-CSRFToken": csrfEl.value, "Accept": "application/json" } : { "Accept": "application/json" },
+      body: fd
+    });
+    const data = await resp.json();
+    if (resp.ok && data.ok) {
+      applyFreshQrPayload(data);
+    } else if (data && data.paid && data.redirect_url) {
+      window.location.replace(data.redirect_url);
+    }
+  } catch (err) {
+  } finally {
+    qrRefreshing = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-rotate me-1"></i>New QR';
+    }
+  }
+}
+
+function revealQrCode() {
+  if (qrSecondsLeft <= 0) refreshDynamicQr(true);
+  const img = document.getElementById("pgQrImage");
+  const overlay = document.getElementById("pgQrOverlay");
+  if (img) img.classList.remove("blurred");
+  if (overlay) overlay.classList.add("hidden");
+}
+
+function showSuccessPopup(utr, redirectUrl, isPartial) {
+  stopped = true;
+  if (isPartial) {
+    document.getElementById("pgSuccessTitle").innerText = "Partial Payment Successful!";
+  }
+  if (utr) document.getElementById("pgSuccessUtr").innerText = "UPI Ref / UTR: " + utr;
+  document.getElementById("pgSuccessModal").classList.add("show");
+  setTimeout(() => { window.location.replace(redirectUrl || WELCOME_URL); }, 2200);
+}
+
+function finishSuccessRedirect() { window.location.replace(WELCOME_URL); }
+
+function showFailPopup(reasonText) {
+  if (reasonText) document.getElementById("pgFailReason").innerText = reasonText;
+  document.getElementById("pgFailModal").classList.add("show");
+}
+
+window.addEventListener("pageshow", function(event) {
+  if (event.persisted) window.location.reload();
+});
+
+window.addEventListener("DOMContentLoaded", function() {
+  bindUpiAppLinks("{{ upi_uri|escapejs }}");
+  updateQrCountdownDisplay();
+
+  const initOverlay = document.getElementById("pgInitOverlay");
+  if (initOverlay) {
+    setTimeout(() => {
+      initOverlay.classList.add("fade-out");
+      setTimeout(() => { initOverlay.style.display = "none"; }, 200);
+    }, 120);
+  }
+});
+
+function previewUpiScreenshot(inputEl) {
+  const wrap = document.getElementById("upiScreenshotPreviewWrap");
+  const img = document.getElementById("upiScreenshotPreviewImg");
+  if (!inputEl || !inputEl.files || !inputEl.files[0] || !wrap || !img) return;
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    img.src = ev.target.result;
+    wrap.classList.remove("d-none");
+  };
+  reader.readAsDataURL(inputEl.files[0]);
+}
+
+async function submitUtrVerify(ev) {
+  ev.preventDefault();
+  const input = document.getElementById("upiUtrInput");
+  const shotInput = document.getElementById("upiScreenshotInput");
+  const btn = document.getElementById("utrVerifyBtn");
+  const utrVal = (input.value || "").replace(/\D/g, "");
+  if (utrVal.length !== 12) {
+    showFailPopup("Please enter a valid 12-digit UPI UTR / Reference number.");
+    return;
+  }
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Submitting...';
+  const formEl = document.getElementById("utrVerifyForm");
+  const fd = new FormData(formEl);
+  fd.set("upi_utr", utrVal);
+  try {
+    const resp = await fetch(STATUS_URL, {
+      method: "POST",
+      headers: { "Accept": "application/json" },
+      body: fd
+    });
+    const data = await resp.json();
+    const banner = document.getElementById("upiPollStatus");
+    if (resp.ok && data.paid) {
+      showSuccessPopup(data.upi_utr || utrVal, data.redirect_url, false);
+    } else if (resp.ok && data.partial_paid) {
+      showSuccessPopup(data.upi_utr || utrVal, data.redirect_url, true);
+    } else if (resp.ok) {
+      const hasShot = !!(shotInput && shotInput.files && shotInput.files.length) || !!data.screenshot_url;
+      banner.className = "alert alert-warning d-flex flex-column align-items-center justify-content-center gap-2 py-2 small fw-semibold mb-3";
+      banner.textContent = "";
+      const row = document.createElement("div");
+      row.className = "d-flex align-items-center justify-content-center gap-2";
+      const sp = document.createElement("span");
+      sp.className = "spinner-border spinner-border-sm text-warning";
+      const txt = document.createElement("span");
+      txt.textContent = "Submitted UTR " + utrVal + (hasShot ? " + Screenshot" : "") + " — waiting for Admin approval...";
+      row.append(sp, txt);
+      banner.appendChild(row);
+      if (data.whatsapp_share_url) {
+        const waBtn = document.createElement("a");
+        waBtn.href = data.whatsapp_share_url;
+        waBtn.target = "_blank";
+        waBtn.rel = "noopener";
+        waBtn.className = "btn btn-success btn-sm fw-bold rounded-pill px-3";
+        const waIcon = document.createElement("i");
+        waIcon.className = "fa-brands fa-whatsapp me-1";
+        waBtn.append(waIcon, " Send Screenshot on WhatsApp (" + String(data.whatsapp_display || "+91 9494422654") + ")");
+        banner.appendChild(waBtn);
+      }
+    } else {
+      if (data && data.fresh_qr) applyFreshQrPayload(data.fresh_qr);
+      showFailPopup((data && data.error) || "Please enter a valid 12-digit UPI UTR / Reference number.");
+    }
+  } catch (err) {
+    showFailPopup("Network error while checking payment. Please try again.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "Submit & Verify";
+  }
+}
+
+(function() {
+  const timerEl = document.getElementById("pgSessionTimer");
+  setInterval(() => {
+    if (stopped) return;
+    if (secondsLeft <= 0) {
+      stopped = true;
+      showFailPopup("Checkout session timed out (15:00). Click Re-initiate Payment to start fresh.");
+      return;
+    }
+    secondsLeft -= 1;
+    const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const secs = String(secondsLeft % 60).padStart(2, '0');
+    timerEl.innerHTML = '<i class="fa-regular fa-clock me-1"></i>' + mins + ':' + secs;
+
+    if (qrSecondsLeft > 0) {
+      qrSecondsLeft -= 1;
+      updateQrCountdownDisplay();
+      if (qrSecondsLeft <= 0) {
+        refreshDynamicQr(false);
+      }
+    }
+  }, 1000);
+
+function updatePayableAmountDisplay(newAmtStr) {
+  if (!newAmtStr) return;
+  const leftEl = document.getElementById("leftPayableAmt");
+  if (leftEl) leftEl.textContent = "₹" + newAmtStr;
+  document.querySelectorAll(".qr-payable-amt").forEach(function (el) {
+    el.textContent = newAmtStr;
+  });
+}
+
+async function switchToApprovedPartialQr(newAmtStr) {
+  updatePayableAmountDisplay(newAmtStr);
+  await refreshDynamicQr(false);
+  const upiTabBtn = document.querySelector(".pg-method-btn");
+  switchPgTab("upi", upiTabBtn);
+  revealQrCode();
+  const panePartial = document.getElementById("pane-partial");
+  if (panePartial) {
+    const card = panePartial.querySelector(".pg-dummy-card");
+    if (card) {
+      card.innerHTML = '';
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert alert-success small fw-semibold mb-2';
+      alertDiv.textContent = 'Approved! Pay ₹' + newAmtStr + ' now in the UPI / QR tab.';
+      const goBtn = document.createElement('button');
+      goBtn.type = 'button';
+      goBtn.className = 'btn btn-success btn-sm fw-bold';
+      goBtn.textContent = 'Go to UPI / QR to Pay ₹' + newAmtStr;
+      goBtn.onclick = function() { switchPgTab('upi', document.querySelector('.pg-method-btn')); };
+      card.append(alertDiv, goBtn);
+    }
+  }
+  const pollBar = document.getElementById("upiPollStatus");
+  if (pollBar) {
+    pollBar.className = "alert alert-success d-flex align-items-center justify-content-center gap-2 py-2 small fw-semibold mb-3";
+    pollBar.textContent = "Admin approved ₹" + newAmtStr + " partial payment! Scan the updated QR above to pay now.";
+  }
+}
+
+async function checkPaymentStatus() {
+    if (stopped) return;
+    try {
+      const resp = await fetch(STATUS_URL, { headers: { "Accept": "application/json" } });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data.paid) {
+        showSuccessPopup(data.upi_utr, data.redirect_url, false);
+      } else if (data.partial_paid) {
+        showSuccessPopup(data.upi_utr, data.redirect_url, true);
+      } else if (data.rejected) {
+        stopped = true;
+        showFailPopup("Payment for UTR " + (data.rejected_utr || "") + " was not received. Please check your UPI app or click Re-initiate Payment.");
+      } else if (currentPartialStatus === 'requested' && data.partial_status === 'approved') {
+        currentPartialStatus = 'approved';
+        await switchToApprovedPartialQr(data.current_payable);
+      } else if (currentPartialStatus === 'requested' && data.partial_status === 'rejected') {
+        currentPartialStatus = 'rejected';
+        updatePayableAmountDisplay(data.current_payable);
+        const pMsg = document.getElementById('partialReqMsg');
+        const pBtn = document.getElementById('partialReqBtn');
+        if (pMsg) {
+          pMsg.className = 'alert alert-danger small fw-semibold mb-2';
+          pMsg.textContent = 'Partial payment request was declined by Admin. Please complete ₹' + data.current_payable + ' via UPI / QR.';
+        }
+        if (pBtn) {
+          pBtn.style.display = '';
+          pBtn.disabled = false;
+          pBtn.textContent = 'Request Admin Approval';
+        }
+      } else if (data.qr_expired && !qrRefreshing) {
+        refreshDynamicQr(false);
+      }
+    } catch (err) {}
+  }
+
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden) checkPaymentStatus();
+  });
+
+  setInterval(checkPaymentStatus, 3000);
+})();
+</script>
+{% endblock %}

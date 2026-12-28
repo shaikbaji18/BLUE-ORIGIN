@@ -1,0 +1,160 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Database Management &amp; CRUD Operations{% endblock %}
+
+{% block admin_content %}
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="korlance-card">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom mb-3">
+        <div>
+          <h2 class="h5 fw-bold text-dark mb-1">
+            <i class="{{ model_info.icon }} text-primary me-2"></i> {{ model_info.name }}
+          </h2>
+          <div class="text-muted" style="font-size: 0.85rem;">
+            Full CRUD operations: Create, Read, Update, and Delete entries in the live PostgreSQL / SQLite database.
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <a href="{% url 'admin_dashboard:database_pin_reset' %}" class="btn btn-sm btn-outline-secondary fw-semibold" style="font-size: 0.8rem;">
+            <i class="fa-solid fa-key me-1"></i> Reset PIN
+          </a>
+          <form method="POST" action="{% url 'admin_dashboard:database_pin_lock' %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-dark fw-semibold" style="font-size: 0.8rem;">
+              <i class="fa-solid fa-lock me-1"></i> Lock DB
+            </button>
+          </form>
+          <a href="{% url 'admin_dashboard:database_create' model_name %}" class="btn btn-sm btn-primary fw-bold shadow-sm" style="font-size: 0.825rem; padding: 0.45rem 0.95rem;">
+            <i class="fa-solid fa-plus me-1"></i> + Add New {{ model_info.name|slice:":-1" }}
+          </a>
+        </div>
+      </div>
+
+      <!-- Model Selector Navigation Pills -->
+      <div class="d-flex flex-wrap gap-2 mb-4 p-2 bg-light rounded-3 border">
+        {% for tab in model_tabs %}
+        <a href="{% url 'admin_dashboard:database_model' tab.key %}"
+           class="btn btn-sm {% if tab.is_active %}btn-dark text-white shadow-sm fw-bold{% else %}btn-outline-secondary{% endif %}"
+           style="font-size: 0.775rem;">
+          <i class="{{ tab.icon }} me-1"></i> {{ tab.name }}
+          <span class="badge {% if tab.is_active %}bg-primary text-white{% else %}bg-secondary text-white{% endif %} ms-1" style="font-size: 0.68rem;">
+            {{ tab.count }}
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+
+      <!-- Search & Record Count Bar -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+        <form method="GET" action="{% url 'admin_dashboard:database_model' model_name %}" class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 480px;">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white"><i class="fa-solid fa-search text-muted"></i></span>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search in {{ model_info.name }}...">
+            <button type="submit" class="btn btn-primary fw-semibold">Search</button>
+            {% if q %}
+            <a href="{% url 'admin_dashboard:database_model' model_name %}" class="btn btn-outline-secondary">
+              <i class="fa-solid fa-xmark"></i>
+            </a>
+            {% endif %}
+          </div>
+        </form>
+
+        <div class="text-muted small">
+          Showing <strong>{{ page_obj.start_index|default:0 }}</strong> to <strong>{{ page_obj.end_index|default:0 }}</strong> of <strong>{{ total_records }}</strong> records
+        </div>
+      </div>
+
+      <!-- Records Table -->
+      <div class="table-responsive">
+        <table class="korlance-table align-middle">
+          <thead>
+            <tr>
+              {% for f in fields %}
+              <th style="white-space: nowrap !important; text-transform: capitalize;">
+                {{ f|cut:"_" }}
+              </th>
+              {% endfor %}
+              <th class="text-center" style="white-space: nowrap !important; width: 140px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr>
+              {% for cell in r.cells %}
+              <td style="white-space: nowrap !important; font-size: 0.85rem;">
+                {% if cell.is_bool %}
+                  {% if cell.val %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-check"></i> True</span>
+                  {% else %}
+                    <span class="badge bg-light text-muted border"><i class="fa-solid fa-xmark"></i> False</span>
+                  {% endif %}
+                {% elif cell.is_file %}
+                  {% if cell.file_url %}
+                    <a href="{{ cell.file_url }}" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+                      <img src="{{ cell.file_url }}" alt="Payment Screenshot" style="width: 42px; height: 34px; object-fit: cover; border-radius: 5px; border: 1px solid #CBD5E1;">
+                      <span class="badge bg-info-subtle text-dark border border-info-subtle"><i class="fa-regular fa-image me-1"></i>View Screenshot</span>
+                    </a>
+                  {% else %}
+                    <span class="text-muted">-</span>
+                  {% endif %}
+                {% elif cell.is_date %}
+                  {{ cell.val|date:"d M Y, H:i" }}
+                {% elif cell.field == 'email' %}
+                  <a href="mailto:{{ cell.val }}" class="email-link" style="white-space: nowrap !important; word-break: keep-all !important;">
+                    <i class="fa-regular fa-envelope me-1 text-muted"></i>{{ cell.val }}
+                  </a>
+                {% elif cell.field == 'question_text' %}
+                  <span title="{{ cell.val }}">{{ cell.val|truncatechars:45 }}</span>
+                {% else %}
+                  {{ cell.val|default:"-" }}
+                {% endif %}
+              </td>
+              {% endfor %}
+              <td class="text-center" style="white-space: nowrap !important;">
+                <div class="d-inline-flex gap-1">
+                  <!-- Edit Button -->
+                  <a href="{% url 'admin_dashboard:database_edit' model_name r.id %}" class="btn btn-sm btn-outline-primary" style="font-size: 0.75rem; padding: 0.25rem 0.55rem;" title="Edit Record #{{ r.id }}">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit
+                  </a>
+                  <!-- Delete Button -->
+                  <a href="{% url 'admin_dashboard:database_delete' model_name r.id %}" class="btn btn-sm btn-outline-danger" style="font-size: 0.75rem; padding: 0.25rem 0.55rem;" title="Delete Record #{{ r.id }}">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="{{ fields|length|add:1 }}" class="text-center py-5 text-muted">
+                <i class="fa-regular fa-folder-open fa-2x mb-2 d-block text-muted"></i>
+                No records found in <strong>{{ model_info.name }}</strong>{% if q %} matching "{{ q }}"{% endif %}.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if page_obj.has_other_pages %}
+      <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+        <div class="text-muted small">
+          Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </div>
+        <div class="btn-group btn-group-sm">
+          {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-outline-secondary">&laquo; Previous</a>
+          {% endif %}
+          {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}" class="btn btn-outline-secondary">Next &raquo;</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

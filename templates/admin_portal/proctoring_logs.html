@@ -1,0 +1,132 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Proctoring Incident Management{% endblock %}
+
+{% block admin_content %}
+<div class="korlance-card">
+  
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-shield-halved text-danger me-2"></i> Real-Time Proctoring Audit Log
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Browser visibility changes, tab switches, face absences, audio alerts, and dev tools violations
+      </span>
+    </div>
+    <div>
+      <span class="badge bg-danger p-2 fs-6">{{ total_incidents }} Incidents Flagged</span>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <form method="GET" action="{% url 'admin_dashboard:proctoring_logs' %}" class="row g-3 align-items-center mb-4">
+    <div class="col-md-4">
+      <select name="type" class="form-select">
+        <option value="">All Incident Types</option>
+        <option value="tab_switch" {% if selected_type == 'tab_switch' %}selected{% endif %}>Tab Switch / Browser Change</option>
+        <option value="window_blur" {% if selected_type == 'window_blur' %}selected{% endif %}>Window Focus Lost / Minimized</option>
+        <option value="face_not_detected" {% if selected_type == 'face_not_detected' %}selected{% endif %}>Candidate Face Not Visible</option>
+        <option value="noise_detected" {% if selected_type == 'noise_detected' %}selected{% endif %}>Suspicious Audio Detected</option>
+        <option value="fullscreen_exit" {% if selected_type == 'fullscreen_exit' %}selected{% endif %}>Fullscreen Exited</option>
+        <option value="dev_tools" {% if selected_type == 'dev_tools' %}selected{% endif %}>Developer Tools Opened</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <select name="severity" class="form-select">
+        <option value="">All Severities</option>
+        <option value="high" {% if selected_severity == 'high' %}selected{% endif %}>High Severity</option>
+        <option value="medium" {% if selected_severity == 'medium' %}selected{% endif %}>Medium Severity</option>
+        <option value="low" {% if selected_severity == 'low' %}selected{% endif %}>Low Severity</option>
+      </select>
+    </div>
+
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn-korlance w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+      {% if selected_type or selected_severity %}
+      <a href="{% url 'admin_dashboard:proctoring_logs' %}" class="btn btn-outline-secondary"><i class="fa-solid fa-xmark"></i></a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="korlance-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Candidate</th>
+          <th>Incident Type</th>
+          <th>Severity</th>
+          <th>Details</th>
+          <th class="text-center">Status</th>
+          <th class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td style="font-size: 0.8rem; font-family: monospace;">{{ log.timestamp|date:"d M Y, H:i:s" }}</td>
+          <td>
+            <div class="fw-bold" style="font-size: 0.85rem;">{{ log.student.full_name }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;"><i class="fa-solid fa-building-columns me-1"></i>{{ log.student.college_name|default:"-" }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">{{ log.student.email }}</div>
+          </td>
+          <td><strong>{{ log.get_incident_type_display }}</strong></td>
+          <td>
+            {% if log.severity == 'high' %}
+              <span class="badge bg-danger">HIGH</span>
+            {% elif log.severity == 'medium' %}
+              <span class="badge bg-warning text-dark">MED</span>
+            {% else %}
+              <span class="badge bg-secondary">LOW</span>
+            {% endif %}
+          </td>
+          <td style="max-width: 250px; font-size: 0.825rem;" class="text-muted">{{ log.details }}</td>
+          <td class="text-center">
+            {% if log.reviewed %}
+              <span class="badge bg-success"><i class="fa-solid fa-check"></i> Reviewed</span>
+            {% else %}
+              <span class="badge bg-danger">Unreviewed</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <div class="d-inline-flex gap-1 align-items-center">
+              {% if not log.reviewed %}
+              <form method="POST" action="{% url 'admin_dashboard:proctoring_logs' %}" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="log_id" value="{{ log.id }}">
+                <button type="submit" name="mark_reviewed" value="1" class="btn btn-sm btn-outline-success" title="Mark as Reviewed">
+                  <i class="fa-solid fa-check"></i> Resolve
+                </button>
+              </form>
+              {% else %}
+              <span class="text-muted" style="font-size: 0.75rem;">Resolved</span>
+              {% endif %}
+
+              <!-- Re-test Button for Proctoring Incident Management -->
+              <form method="POST" action="{% url 'admin_dashboard:grant_retest' log.student.id %}" class="d-inline"
+                    onsubmit="return confirm('Grant Re-Test to candidate {{ log.student.full_name }}? This will reset their previous test attempt and allow them to take the exam again.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-bold" title="Grant Re-Test to candidate">
+                  <i class="fa-solid fa-rotate-right me-1"></i> Re-test
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i class="fa-solid fa-shield-check text-success fs-2 d-block mb-2"></i>
+            No suspicious activities or proctoring incidents logged.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
+

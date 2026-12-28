@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Successfully Completed{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+
+      <div class="korlance-card text-center p-4 p-md-5">
+        
+        <!-- Header Brand -->
+        <div class="mb-4">
+          <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="max-height: 52px; margin-bottom: 20px;">
+          
+          <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px; background-color: #ECFDF5; border-radius: 50%; color: #10B981; font-size: 2.5rem; border: 2px solid #A7F3D0;">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+
+          <h1 class="h3 font-weight-bold mb-2" style="color: var(--deep-purple);">
+            You Have Successfully Completed the Exam!
+          </h1>
+          <p class="text-muted" style="font-size: 1rem; line-height: 1.6;">
+            Your examination responses have been securely submitted and verified by the assessment system.
+          </p>
+        </div>
+
+        <!-- Next Steps Message Box -->
+        <div class="p-4 rounded-3 text-center mb-4" style="background: linear-gradient(135deg, #F8F5FE 0%, #FFFFFF 100%); border: 2px solid #D8B4FE;">
+          <div class="h5 font-weight-bold mb-2" style="color: #400C92;">
+            If you are selected for the next round, our team will let you know.
+          </div>
+          <div class="text-muted" style="font-size: 0.95rem;">
+            A confirmation receipt has also been dispatched to <strong>{{ student.email }}</strong>.
+          </div>
+          <div class="fw-bold mt-3" style="color: var(--primary-purple); font-size: 1.1rem;">
+            Thank you so much!
+          </div>
+        </div>
+
+        <!-- Submission Details Summary -->
+        <div class="p-3 bg-light rounded border text-start mb-4" style="font-size: 0.9rem;">
+          <div class="d-flex justify-content-between py-1 border-bottom">
+            <span class="text-muted">Candidate Name:</span>
+            <strong class="text-dark">{{ student.full_name }}</strong>
+          </div>
+          <div class="d-flex justify-content-between py-1 border-bottom">
+            <span class="text-muted">Assessed Domain:</span>
+            <strong class="text-dark">{{ domain.name }}</strong>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Submission Timestamp:</span>
+            <span class="text-dark">{{ result.created_at|date:"d M Y, h:i A" }}</span>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="d-flex justify-content-center">
+          <a href="{% url 'home' %}" class="btn-korlance py-2 px-5 fw-bold">
+            <i class="fa-solid fa-arrow-left me-2"></i> Return to Home
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Prevent returning to live exam session; moving backward reaches exam application page
+  history.pushState(null, null, location.href);
+  window.onpopstate = function () {
+    window.location.replace("{% url 'home' %}");
+  };
+</script>
+{% endblock %}

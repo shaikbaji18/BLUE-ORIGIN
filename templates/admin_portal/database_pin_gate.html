@@ -1,0 +1,261 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Security Passcode Lock{% endblock %}
+
+{% block admin_content %}
+<style>
+  .pin-shell {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 10px;
+  }
+  .pin-card {
+    width: 100%;
+    max-width: 400px;
+    border-radius: 26px;
+    background: linear-gradient(165deg, #0f172a 0%, #1e1b4b 58%, #312e81 100%);
+    color: #f8fafc;
+    padding: 34px 26px 28px;
+    box-shadow: 0 28px 65px rgba(15, 23, 42, 0.35);
+    border: 1px solid rgba(196, 181, 253, 0.22);
+    text-align: center;
+  }
+  .pin-lock-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 1.3rem;
+    color: #c4b5fd;
+  }
+  .pin-holes-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px 0 20px;
+  }
+  .pin-hole {
+    width: 44px;
+    height: 50px;
+    border-radius: 14px;
+    border: 2px solid rgba(248, 250, 252, 0.28);
+    background: rgba(15, 23, 42, 0.55);
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+    caret-color: #c4b5fd;
+  }
+  .pin-hole:focus {
+    border-color: #c4b5fd;
+    box-shadow: 0 0 0 3px rgba(196, 181, 253, 0.28);
+    transform: translateY(-1px);
+  }
+  .pin-hole.is-filled {
+    border-color: #ffffff;
+    background: rgba(139, 92, 246, 0.28);
+  }
+  @keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+  .pin-shake { animation: pinShake 0.36s ease; }
+</style>
+
+<div class="pin-shell">
+  <div class="pin-card">
+    <div class="pin-lock-icon">
+      <i class="fa-solid {% if mode == 'reset' %}fa-comment-sms{% else %}fa-lock{% endif %}"></i>
+    </div>
+
+    {% if error_msg %}
+      <div class="alert alert-danger py-2 px-3 small fw-semibold text-start mb-3" style="border-radius: 12px;">
+        <i class="fa-solid fa-circle-exclamation me-1"></i> {{ error_msg }}
+      </div>
+    {% endif %}
+    {% if info_msg %}
+      <div class="alert alert-info py-2 px-3 small fw-semibold text-start mb-3" style="border-radius: 12px;">
+        <i class="fa-solid fa-circle-check me-1"></i> {{ info_msg }}
+      </div>
+    {% endif %}
+
+    {% if mode == 'setup' %}
+      <h4 class="fw-bold mb-1">Set Up Security Passcode</h4>
+      <p class="small text-white-50 mb-3">Create a 6-digit PIN to lock Database Management &amp; System/SMTP Settings.</p>
+
+      <form method="POST" action="{% url 'admin_dashboard:database_pin_gate' %}" id="pinSetupForm">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div class="text-start mb-2">
+          <label class="form-label small text-white-50 fw-semibold">New 6-Digit Passcode</label>
+          <input type="hidden" name="pin" id="setupPinHidden">
+          <div class="pin-holes-row my-2" data-hole-group="setupPinHidden">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off" autofocus>
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+          </div>
+        </div>
+        <div class="text-start mb-4">
+          <label class="form-label small text-white-50 fw-semibold">Confirm 6-Digit Passcode</label>
+          <input type="hidden" name="confirm_pin" id="setupConfirmHidden">
+          <div class="pin-holes-row my-2" data-hole-group="setupConfirmHidden">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-light w-100 fw-bold py-2 rounded-pill">
+          Save &amp; Unlock &rarr;
+        </button>
+      </form>
+
+    {% elif mode == 'reset' %}
+      <h4 class="fw-bold mb-1">Reset Security Passcode</h4>
+      {% if reset_step == 'verify_otp' %}
+        <p class="small text-white-50 mb-3">Verified mobile <strong>{{ masked_mobile }}</strong>. Enter the 6-digit Reset OTP &amp; new passcode.</p>
+        <form method="POST" action="{% url 'admin_dashboard:database_pin_reset' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="confirm_reset_pin">
+          <div class="text-start mb-2">
+            <label class="form-label small text-white-50 fw-semibold">6-Digit Reset OTP</label>
+            <input type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" name="otp_code" class="form-control text-center fw-bold" style="letter-spacing: 6px;" placeholder="••••••" required autofocus>
+          </div>
+          <div class="text-start mb-2">
+            <label class="form-label small text-white-50 fw-semibold">New 6-Digit Passcode</label>
+            <input type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" name="new_pin" class="form-control text-center fw-bold" style="letter-spacing: 8px;" placeholder="••••••" required>
+          </div>
+          <div class="text-start mb-3">
+            <label class="form-label small text-white-50 fw-semibold">Confirm New Passcode</label>
+            <input type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" name="confirm_pin" class="form-control text-center fw-bold" style="letter-spacing: 8px;" placeholder="••••••" required>
+          </div>
+          <button type="submit" class="btn btn-light w-100 fw-bold py-2 rounded-pill mb-2">
+            Reset Passcode &amp; Unlock
+          </button>
+        </form>
+      {% else %}
+        <p class="small text-white-50 mb-3">Verify your registered mobile number (<strong>{{ masked_mobile }}</strong>) to receive a 6-digit Reset OTP in your Admin email.</p>
+        <form method="POST" action="{% url 'admin_dashboard:database_pin_reset' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="send_reset_otp">
+          <div class="text-start mb-3">
+            <label class="form-label small text-white-50 fw-semibold">Registered Recovery Mobile</label>
+            <input type="tel" inputmode="numeric" maxlength="15" name="recovery_mobile" class="form-control form-control-lg text-center fw-bold" placeholder="10-digit mobile number" required autofocus>
+          </div>
+          <button type="submit" class="btn btn-light w-100 fw-bold py-2 rounded-pill mb-2">
+            <i class="fa-solid fa-envelope-circle-check me-1"></i> Verify Mobile &amp; Email OTP
+          </button>
+        </form>
+      {% endif %}
+      <a href="{% url 'admin_dashboard:database_pin_gate' %}" class="small text-white-50 text-decoration-none d-inline-block mt-2">
+        &larr; Back to Passcode
+      </a>
+
+    {% else %}
+      <h4 class="fw-bold mb-1">Enter Security Passcode</h4>
+      <p class="small text-white-50 mb-0">Required for Database Management &amp; System/SMTP Settings</p>
+
+      <form method="POST" action="{% url 'admin_dashboard:database_pin_gate' %}" id="pinUnlockForm">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <input type="hidden" name="pin" id="unlockPinHidden">
+
+        <div class="pin-holes-row {% if error_msg %}pin-shake{% endif %}" data-hole-group="unlockPinHidden" data-auto-submit="1">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off" autofocus>
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+          <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="pin-hole" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn btn-light w-100 fw-bold py-2 rounded-pill mb-3">
+          <i class="fa-solid fa-unlock me-1"></i> Unlock
+        </button>
+      </form>
+
+      <a href="{% url 'admin_dashboard:database_pin_reset' %}" class="btn btn-outline-info btn-sm rounded-pill px-3 fw-semibold">
+        <i class="fa-solid fa-key me-1"></i> Reset Passcode ({{ masked_mobile }})
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-hole-group]').forEach(group => {
+    const hiddenId = group.getAttribute('data-hole-group');
+    const hiddenInput = document.getElementById(hiddenId);
+    const autoSubmit = group.getAttribute('data-auto-submit') === '1';
+    const holes = Array.from(group.querySelectorAll('.pin-hole'));
+
+    function syncValue(shouldSubmit) {
+      const val = holes.map(h => (h.value || '').replace(/\D/g, '').slice(0, 1)).join('');
+      if (hiddenInput) hiddenInput.value = val;
+      holes.forEach(h => h.classList.toggle('is-filled', !!h.value));
+      if (shouldSubmit && autoSubmit && val.length === holes.length) {
+        const form = group.closest('form');
+        if (form) form.submit();
+      }
+    }
+
+    holes.forEach((hole, idx) => {
+      hole.addEventListener('input', () => {
+        const digits = (hole.value || '').replace(/\D/g, '');
+        if (!digits) {
+          hole.value = '';
+          syncValue(false);
+          return;
+        }
+        if (digits.length > 1) {
+          for (let i = 0; i < holes.length && idx + i < holes.length; i++) {
+            holes[idx + i].value = digits[i] || '';
+          }
+          const nextIdx = Math.min(holes.length - 1, idx + digits.length);
+          holes[nextIdx].focus();
+        } else {
+          hole.value = digits;
+          if (idx + 1 < holes.length) holes[idx + 1].focus();
+        }
+        syncValue(true);
+      });
+
+      hole.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !hole.value && idx > 0) {
+          holes[idx - 1].value = '';
+          holes[idx - 1].focus();
+          syncValue(false);
+        }
+      });
+
+      hole.addEventListener('paste', (e) => {
+        const pasted = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\D/g, '');
+        if (!pasted) return;
+        e.preventDefault();
+        for (let i = 0; i < holes.length; i++) {
+          holes[i].value = pasted[i] || '';
+        }
+        holes[Math.min(holes.length - 1, pasted.length)].focus();
+        syncValue(true);
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}

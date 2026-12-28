@@ -1,0 +1,264 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block page_title %}Send Interview Individual (Round 2){% endblock %}
+
+{% block admin_content %}
+<div class="korlance-card mb-4">
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-video text-primary me-2"></i> Send Direct Individual Round 2 Interview Invitation
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Pick an existing candidate to auto-fill details or enter candidate details manually along with the Google Meet link and 15-minute interview slot.
+      </span>
+    </div>
+    <a href="{% url 'admin_dashboard:invitations' %}?tab=round2" class="btn btn-sm btn-outline-primary fw-bold">
+      <i class="fa-solid fa-layer-group me-1"></i> Round 2 Batch Invitations
+    </a>
+  </div>
+
+  <!-- Optional Quick Auto-Fill from Existing Candidate Roster -->
+  <div class="p-3 rounded mb-4" style="background: #F8FAFC; border: 1px dashed #CBD5E1;">
+    <label for="candidateAutofill" class="form-label fw-semibold mb-1" style="font-size: 0.82rem; color: #001650;">
+      <i class="fa-solid fa-magnifying-glass me-1 text-primary"></i> Quick Auto-Fill from Candidate List (Optional)
+    </label>
+    <select id="candidateAutofill" class="form-select form-select-sm border-primary">
+      <option value="">-- Select an existing candidate to auto-fill, or type manually below --</option>
+      {% for c in candidates %}
+      <option
+        value="{{ c.id }}"
+        data-name="{{ c.full_name }}"
+        data-email="{{ c.email }}"
+        data-mobile="{{ c.mobile_number }}"
+        data-college="{{ c.college_name }}"
+        data-domain-id="{{ c.domain_id }}"
+        data-interviewer="{{ c.round2_interviewer|default:c.assigned_interviewer }}"
+        data-meet="{{ c.interview_meeting_link|default:'https://meet.google.com/kor-lance-tech' }}"
+      >
+        {{ c.full_name }} ({{ c.email }}) — {{ c.domain.name }}{% if c.round2_sent %} [Round 2 Already Sent]{% endif %}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <form method="POST" action="{% url 'admin_dashboard:send_interview_individual' %}" id="individualInterviewForm" data-async-mail="true">
+    {% csrf_token %}
+
+    <!-- Section 1: Candidate Information -->
+    <h6 class="fw-semibold mb-3" style="font-size: 0.85rem; color: #2563EB;">
+      <i class="fa-solid fa-user-graduate me-1"></i> 1. Candidate Details
+    </h6>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <label class="form-label fw-bold small mb-1" for="fullNameInput">Candidate Full Name <span class="text-danger">*</span></label>
+        <input type="text" id="fullNameInput" name="full_name" class="form-control form-control-sm" value="{{ form_data.full_name }}" placeholder="e.g. Ananya Sharma" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold small mb-1" for="emailInput">Candidate Email ID <span class="text-danger">*</span></label>
+        <input type="email" id="emailInput" name="email" class="form-control form-control-sm" value="{{ form_data.email }}" placeholder="candidate@example.com" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold small mb-1" for="domainSelect">Domain / Stream <span class="text-danger">*</span></label>
+        <select id="domainSelect" name="domain_id" class="form-select form-select-sm" required>
+          <option value="">-- Select Domain ({{ domains|length|default:23 }}) --</option>
+          {% for d in domains %}
+            {% if d.id == form_data.domain_id %}
+            <option value="{{ d.id }}" data-interview-type="{{ d.interview_type }}" selected>{{ d.name }} ({{ d.interview_type }})</option>
+            {% else %}
+            <option value="{{ d.id }}" data-interview-type="{{ d.interview_type }}">{{ d.name }} ({{ d.interview_type }})</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-bold small mb-1" for="mobileInput">Mobile Number <span class="text-muted">(Optional)</span></label>
+        <input type="text" id="mobileInput" name="mobile_number" class="form-control form-control-sm" value="{{ form_data.mobile_number }}" placeholder="10-digit mobile number">
+      </div>
+      <div class="col-md-5">
+        <label class="form-label fw-bold small mb-1" for="collegeInput">College / University <span class="text-muted">(Optional)</span></label>
+        <input type="text" id="collegeInput" name="college_name" class="form-control form-control-sm" value="{{ form_data.college_name }}" placeholder="e.g. SRM University, LPU">
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <div class="w-100 p-2 rounded text-center" style="background: #EFF6FF; border: 1px solid #BFDBFE;">
+          <div class="text-muted" style="font-size: 0.68rem;">Interview Mode</div>
+          <div id="interviewTypeBadge" class="fw-semibold" style="font-size: 0.82rem; color: #1D4ED8;">Technical / Personal Interview</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Google Meet & 15-Minute Slot Module -->
+    <h6 class="fw-semibold mb-3" style="font-size: 0.85rem; color: #2563EB;">
+      <i class="fa-solid fa-calendar-check me-1"></i> 2. Round 2 Interview Schedule &amp; Meet Link
+    </h6>
+    <div class="card p-3 mb-4 border shadow-none" style="background: #F8FAFC; border-color: #E2E8F0 !important; border-radius: 10px;">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);" for="meetingLinkInput">
+            <i class="fa-solid fa-video me-1 text-primary"></i> Google Meet Link <span class="text-danger">*</span>
+          </label>
+          <input type="url" id="meetingLinkInput" name="meeting_link" class="form-control form-control-sm" value="{{ form_data.meeting_link }}" placeholder="https://meet.google.com/..." required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);" for="interviewerSelect">
+            <i class="fa-solid fa-user-tie me-1 text-primary"></i> Assigned Interviewer
+          </label>
+          <select id="interviewerSelect" name="interviewer_name" class="form-select form-select-sm fw-bold border-primary">
+            <option value="">-- Select Interviewer --</option>
+            {% for name in interviewer_choices %}
+              {% if name == form_data.interviewer_name %}
+              <option value="{{ name }}" selected>{{ name }}</option>
+              {% else %}
+              <option value="{{ name }}">{{ name }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);" for="dateInput">
+            <i class="fa-regular fa-calendar-days me-1 text-primary"></i> Interview Date <span class="text-danger">*</span>
+          </label>
+          <input type="date" id="dateInput" name="interview_date" class="form-control form-control-sm" value="{{ form_data.interview_date }}" required>
+        </div>
+        <div class="col-md-1">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);" for="startTimeInput">
+            <i class="fa-regular fa-clock me-1 text-primary"></i> Start
+          </label>
+          <input type="time" id="startTimeInput" name="start_time" class="form-control form-control-sm" value="{{ form_data.start_time }}" required>
+        </div>
+        <div class="col-md-2">
+          <div class="p-2 rounded text-center bg-white border border-primary-subtle">
+            <div class="text-muted" style="font-size: 0.68rem;">15-Min Slot Sent</div>
+            <div id="slotPreview" class="fw-bold text-primary" style="font-size: 0.78rem;">10:00 AM - 10:15 AM IST</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="submit" class="btn-korlance px-4 py-2 fw-bold">
+        <i class="fa-solid fa-paper-plane me-2"></i> Send Round 2 Individual Interview Mail
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Recent Round 2 Interview Dispatches -->
+<div class="korlance-card">
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> Recent Round 2 Interview Invitations Sent
+      </h3>
+      <span class="text-muted" style="font-size: 0.78rem;">Latest individual and batch Round 2 interview schedules dispatched</span>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="korlance-table align-middle">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Email</th>
+          <th>Domain</th>
+          <th>Date &amp; 15-Min Slot</th>
+          <th>Interviewer</th>
+          <th>Meet Link</th>
+          <th>Sent At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in recent_dispatches %}
+        <tr>
+          <td><strong>{{ item.full_name }}</strong></td>
+          <td>{{ item.email }}</td>
+          <td><span class="badge-domain">{{ item.domain.name }}</span></td>
+          <td>
+            <div class="fw-bold" style="font-size: 0.8rem;">{{ item.interview_date|date:"d M Y"|default:"-" }}</div>
+            <div class="text-primary fw-semibold" style="font-size: 0.75rem;">{{ item.interview_time_slot|default:"-" }}</div>
+          </td>
+          <td>{{ item.round2_interviewer|default:item.assigned_interviewer|default:"-" }}</td>
+          <td>
+            {% if item.interview_meeting_link %}
+              <a href="{{ item.interview_meeting_link }}" target="_blank" rel="noopener" class="small text-decoration-none">{{ item.interview_meeting_link|truncatechars:35 }}</a>
+            {% else %}
+              <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small">{{ item.round2_sent_at|date:"d M, h:i A"|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">No Round 2 interview invitations dispatched yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const autofill = document.getElementById('candidateAutofill');
+    const fullNameInput = document.getElementById('fullNameInput');
+    const emailInput = document.getElementById('emailInput');
+    const mobileInput = document.getElementById('mobileInput');
+    const collegeInput = document.getElementById('collegeInput');
+    const domainSelect = document.getElementById('domainSelect');
+    const interviewerSelect = document.getElementById('interviewerSelect');
+    const meetingLinkInput = document.getElementById('meetingLinkInput');
+    const interviewTypeBadge = document.getElementById('interviewTypeBadge');
+    const startTimeInput = document.getElementById('startTimeInput');
+    const slotPreview = document.getElementById('slotPreview');
+
+    function updateInterviewType() {
+      const opt = domainSelect && domainSelect.options[domainSelect.selectedIndex];
+      const itype = opt ? opt.getAttribute('data-interview-type') : '';
+      if (interviewTypeBadge) {
+        interviewTypeBadge.textContent = itype || 'Technical / Personal Interview';
+      }
+    }
+
+    function formatTime12(hours, mins) {
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const h12 = hours % 12 || 12;
+      return `${String(h12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${ampm}`;
+    }
+
+    function updateSlotPreview() {
+      if (!startTimeInput || !slotPreview || !startTimeInput.value) return;
+      const parts = startTimeInput.value.split(':');
+      if (parts.length !== 2) return;
+      const startH = parseInt(parts[0], 10);
+      const startM = parseInt(parts[1], 10);
+      if (Number.isNaN(startH) || Number.isNaN(startM)) return;
+      const totalEndMins = (startH * 60 + startM + 15) % (24 * 60);
+      const endH = Math.floor(totalEndMins / 60);
+      const endM = totalEndMins % 60;
+      slotPreview.textContent = `${formatTime12(startH, startM)} - ${formatTime12(endH, endM)} IST`;
+    }
+
+    if (autofill) {
+      autofill.addEventListener('change', function() {
+        const opt = this.options[this.selectedIndex];
+        if (!opt || !opt.value) return;
+        fullNameInput.value = opt.getAttribute('data-name') || '';
+        emailInput.value = opt.getAttribute('data-email') || '';
+        mobileInput.value = opt.getAttribute('data-mobile') || '';
+        collegeInput.value = opt.getAttribute('data-college') || '';
+        const domId = opt.getAttribute('data-domain-id') || '';
+        if (domId) domainSelect.value = domId;
+        const intr = opt.getAttribute('data-interviewer') || '';
+        if (intr) interviewerSelect.value = intr;
+        const meet = opt.getAttribute('data-meet') || '';
+        if (meet) meetingLinkInput.value = meet;
+        updateInterviewType();
+      });
+    }
+
+    if (domainSelect) domainSelect.addEventListener('change', updateInterviewType);
+    if (startTimeInput) startTimeInput.addEventListener('input', updateSlotPreview);
+    updateInterviewType();
+    updateSlotPreview();
+  })();
+</script>
+{% endblock %}

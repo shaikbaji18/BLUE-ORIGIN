@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Program Enrollment | {{ COMPANY_NAME }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/korlance_3d.css?v=6.0">
+  <style>
+    /* Minimal, Eye-Catching Custom Searchable Dropdown (Zero Duration Shown) */
+    .k-program-dropdown {
+      position: relative;
+    }
+    .k-program-trigger {
+      width: 100%;
+      text-align: left;
+      padding: 0.95rem 1.15rem;
+      border-radius: 12px;
+      background: rgba(19, 12, 36, 0.92);
+      border: 1px solid rgba(220, 231, 245, 0.26);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 22, 80, 0.42);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .k-program-trigger:hover, .k-program-trigger.is-open {
+      border-color: #18B0F8;
+      background: rgba(27, 17, 50, 0.96);
+      box-shadow: 0 0 0 3px rgba(24, 176, 248, 0.22), 0 14px 32px rgba(0, 22, 80, 0.5);
+    }
+    .k-program-trigger .k-caret {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .k-program-trigger.is-open .k-caret {
+      transform: rotate(180deg);
+    }
+    .k-program-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      border-radius: 14px;
+      background: rgba(13, 8, 26, 0.98);
+      border: 1px solid rgba(220, 231, 245, 0.24);
+      box-shadow: 0 22px 54px rgba(3, 1, 10, 0.8);
+      backdrop-filter: blur(22px);
+      padding: 0.75rem;
+      display: none;
+    }
+    .k-program-menu.is-open {
+      display: block;
+      animation: kDropReveal 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes kDropReveal {
+      from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .k-program-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 0.5rem;
+      padding-right: 4px;
+    }
+    .k-program-list::-webkit-scrollbar { width: 5px; }
+    .k-program-list::-webkit-scrollbar-thumb { background: rgba(24, 176, 248, 0.55); border-radius: 999px; }
+    .k-program-option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #E2E8F0;
+      border-radius: 10px;
+      padding: 0.68rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .k-program-option:hover {
+      background: rgba(24, 176, 248, 0.16);
+      color: #FFFFFF;
+    }
+    .k-program-option.is-selected {
+      background: rgba(0, 112, 248, 0.28);
+      border-color: rgba(220, 231, 245, 0.42);
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+<body class="korlance-world-body">
+  <canvas id="worldCanvas" aria-hidden="true"></canvas>
+  <div class="k-world-rays"></div>
+  <div class="k-grain-overlay"></div>
+  <div class="k-ios-player-pill d-none d-md-inline-flex">
+    <button type="button" id="bgMotionToggleBtn" class="btn btn-sm rounded-circle text-white d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: #0070F8; border: 1px solid rgba(220, 231, 245, 0.35);" aria-label="Pause background 3D motion">
+      <i class="fa-solid fa-pause"></i>
+    </button>
+  </div>
+
+  <!-- Floating Header -->
+  <header class="k-world-header">
+    <div class="d-flex align-items-center justify-content-between">
+      <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-3 text-decoration-none">
+        <span class="bg-white rounded-3 px-2 py-1 d-inline-flex align-items-center">
+          <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="height: 28px; object-fit: contain;">
+        </span>
+      </a>
+      <a href="{% url 'home' %}" class="k-ghost-btn py-2 px-3" style="font-size: 0.85rem;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+      </a>
+    </div>
+  </header>
+
+  <main class="container py-5 position-relative" style="z-index: 5; padding-top: 7.5rem !important; max-width: 860px;">
+    <div class="text-center mb-4">
+      <div class="k-eyebrow mb-3" style="background: rgba(0, 112, 248, 0.22); border: 1px solid rgba(220, 231, 245, 0.35); color: #DCE7F5;">Program Enrollment Request</div>
+      <h1 class="display-5 fw-bold font-display k-text-gradient mb-2">Enroll in Your Program</h1>
+      <p style="color: rgba(249, 249, 251, 0.72);">Select Program &rarr; Student Details &rarr; Submit Request (Online Payments Opening Soon)</p>
+    </div>
+
+    <div class="k-dark-card p-4 p-md-5">
+      <!-- 1. Minimal Eye-Catching Searchable Program Dropdown (No Duration Mentioned) -->
+      <div class="mb-4">
+        <label class="form-label small fw-bold text-uppercase mb-2" style="color: #DCE7F5; letter-spacing: 0.1em;">
+          1. Choose Program / Domain
+        </label>
+        <div class="k-program-dropdown" id="programDropdownWrap">
+          <button type="button" id="courseDropdownTrigger" class="k-program-trigger" aria-expanded="false">
+            <div class="d-flex align-items-center gap-3 text-truncate">
+              <span class="k-course-icon-pill flex-shrink-0" style="width: 42px; height: 42px; font-size: 1rem;">
+                <i id="triggerCourseIcon" class="fa-solid {% if selected_course %}{{ selected_course.icon_class|default:'fa-cube' }}{% else %}fa-cube{% endif %}"></i>
+              </span>
+              <div class="text-truncate">
+                <div class="fw-bold text-white text-truncate" id="triggerCourseTitle" style="font-size: 1.02rem;">
+                  {% if selected_course %}{{ selected_course.title }}{% else %}Select a Program{% endif %}
+                </div>
+                <div class="small text-truncate" id="triggerCourseTagline" style="color: #DCE7F5; font-size: 0.78rem;">
+                  {% if selected_course %}{{ selected_course.badge_text|default:"Industry Track" }}{% endif %}
+                </div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-down k-caret" style="color: #DCE7F5;"></i>
+          </button>
+
+          <div id="courseDropdownMenu" class="k-program-menu">
+            <input type="text" id="courseSearchInput" class="form-control form-control-sm k-dark-input" placeholder="Search 23 domains..." autocomplete="off">
+            <div class="k-program-list" id="coursePickerList">
+              {% for course in courses %}
+              <button type="button"
+                class="k-program-option {% if selected_course and course.id == selected_course.id %}is-selected{% endif %}"
+                data-course-id="{{ course.id }}"
+                data-course-title="{{ course.title }}"
+                data-course-badge="{{ course.badge_text|default:'Industry Track' }}"
+                data-course-icon="{{ course.icon_class|default:'fa-cube' }}"
+                data-course-original-price="{{ course.original_price|floatformat:0|default:'7999' }}"
+                data-course-price="{{ course.price|floatformat:0 }}">
+                <div class="d-flex align-items-center gap-2 text-truncate">
+                  <i class="fa-solid {{ course.icon_class|default:'fa-cube' }}" style="color: #DCE7F5; width: 18px;"></i>
+                  <span class="fw-semibold text-truncate">{{ course.title }}</span>
+                </div>
+                <span class="badge rounded-pill flex-shrink-0" style="background: rgba(24, 176, 248, 0.22); color: #DCE7F5; font-size: 0.68rem;">{{ course.badge_text|default:"Track" }}</span>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checkout Summary Box (Actual Price ₹7,999 + Variation by Requirements & College Collaborations) -->
+      <div class="p-3 px-4 rounded-4 mb-4" style="background: linear-gradient(135deg, rgba(0, 32, 128, 0.45), rgba(0, 112, 248, 0.28)); border: 1px solid rgba(220, 231, 245, 0.35);">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <div class="small" style="color: #DCE7F5;">Checkout Program</div>
+            <div class="fw-bold text-white fs-5" id="summaryCourseTitle">{% if selected_course %}{{ selected_course.title }}{% endif %}</div>
+          </div>
+          <div class="text-md-end">
+            <div class="small" style="color: #DCE7F5;">
+              Actual Fee: <span class="text-decoration-line-through text-white-50 fw-semibold" id="summaryActualPrice">&#8377;{% if selected_course %}{{ selected_course.original_price|floatformat:0|default:"7999" }}{% else %}7999{% endif %}</span>
+              &bull; Payable Program Fee
+            </div>
+            <div class="h3 fw-bold text-success font-display mb-0" id="summaryCoursePrice">&#8377;{% if selected_course %}{{ selected_course.price|floatformat:0 }}{% endif %}</div>
+          </div>
+        </div>
+        <div class="small mt-2 pt-2 border-top" style="border-color: rgba(220, 231, 245, 0.2) !important; color: rgba(249, 249, 251, 0.78); font-size: 0.78rem;">
+          <i class="fa-solid fa-circle-info me-1" style="color: #DCE7F5;"></i>
+          Actual internship price is <strong>&#8377;7,999</strong> (varies depending on program requirements and college collaborations).
+          <strong>50%</strong> is paid by BLUE ORIGIN Pvt Ltd and <strong>50%</strong> is your refundable payable share; the remaining balance is debited in your <strong>first month's stipend (&#8377;15,000/-)</strong>.
+          Get a <strong>PPO (Pre-Placement Offer) with our 32+ collaborated companies</strong> and receive <strong>direct referrals from those companies</strong>.
+          Official <strong>Offer Letter</strong> is issued after payment and slot completion.
+          <a href="mailto:{{ support_email }}?subject=Blue Origin%20Payment%20%26%20Tools%20Query" class="text-white text-decoration-underline ms-1">Have doubts? Raise a query anytime</a>.
+        </div>
+      </div>
+
+      <!-- Domain Enterprise Paid Tools (5 Shown + All 10 Expandable, Synced with Dropdown) -->
+      <div class="p-3 px-4 rounded-3 mb-4" style="background: rgba(15, 10, 30, 0.75); border: 1px solid rgba(220, 231, 245, 0.22);">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <div class="fw-semibold text-white small">Trending Market Enterprise Paid Tools (<span id="toolsDomainLabel">{{ selected_tools.domain_short }}</span>)</div>
+            <div class="text-white-50" style="font-size: 0.75rem;">5 trending industry tools (rarely taught in college) with rough Monthly &amp; Yearly subscriptions out of 10 domain tools</div>
+          </div>
+          <span class="badge rounded-2" style="background: rgba(16, 185, 129, 0.16); color: #6EE7B7;" id="toolsValueTotals">
+            5 Tools: &#8377;{{ selected_tools.featured_monthly_total }}/mo &bull; &#8377;{{ selected_tools.featured_yearly_total }}/yr
+          </span>
+        </div>
+        <div class="table-responsive mb-2">
+          <table class="table table-dark table-sm align-middle mb-0" style="font-size: 0.78rem; --bs-table-bg: transparent;">
+            <thead>
+              <tr class="text-white-50 border-bottom" style="border-color: rgba(196,181,253,0.18) !important;">
+                <th>Tool</th>
+                <th>Enterprise Usage</th>
+                <th class="text-end">Monthly</th>
+                <th class="text-end">Yearly</th>
+              </tr>
+            </thead>
+            <tbody id="enrollFeaturedToolsBody">
+              {% for t in selected_tools.tools_featured_5 %}
+              <tr>
+                <td class="fw-semibold text-white">{{ t.name }}</td>
+                <td class="text-white-50">{{ t.use_case }}</td>
+                <td class="text-end">&#8377;{{ t.monthly_inr }}</td>
+                <td class="text-end" style="color: #DCE7F5;">&#8377;{{ t.yearly_inr }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top" style="border-color: rgba(220, 231, 245, 0.14) !important;">
+          <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" style="font-size: 0.74rem;" data-bs-toggle="collapse" data-bs-target="#enrollAll10ToolsCollapse">
+            View All 10 Domain Paid Tools
+          </button>
+          <div class="d-flex align-items-center gap-2">
+            <span class="bg-white rounded-2 p-1 d-inline-flex align-items-center"><img src="/static/img/aicte_logo.png" alt="AICTE" style="height: 24px; object-fit: contain;"></span>
+            <span class="bg-white rounded-2 p-1 d-inline-flex align-items-center"><img src="/static/img/msme_logo.svg" alt="MSME" style="height: 24px; object-fit: contain;"></span>
+            <span class="bg-white rounded-2 p-1 d-inline-flex align-items-center"><img src="/static/img/vtu_logo.png" alt="VTU" style="height: 24px; object-fit: contain;"></span>
+          </div>
+        </div>
+        <div class="collapse mt-2" id="enrollAll10ToolsCollapse">
+          <div class="table-responsive rounded-2 p-2" style="background: rgba(255,255,255,0.04);">
+            <table class="table table-dark table-sm table-borderless align-middle mb-0" style="font-size: 0.75rem; --bs-table-bg: transparent;">
+              <tbody id="enrollAll10ToolsBody">
+                {% for t in selected_tools.tools_all_10 %}
+                <tr>
+                  <td>{{ t.index }}. {{ t.name }}</td>
+                  <td class="text-white-50">{{ t.use_case }}</td>
+                  <td class="text-end">&#8377;{{ t.monthly_inr }}/mo</td>
+                  <td class="text-end" style="color: #DCE7F5;">&#8377;{{ t.yearly_inr }}/yr</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Student Details & Enrollment Registration -->
+      <form id="courseEnrollForm" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="course_id" id="selectedCourseId" value="{% if selected_course %}{{ selected_course.id }}{% endif %}">
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-white-50">Full Name *</label>
+            <input type="text" name="full_name" class="form-control k-dark-input" placeholder="e.g. Rohan Kumar" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-white-50">Email Address *</label>
+            <input type="email" name="email" class="form-control k-dark-input" placeholder="rohan@example.com" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-white-50">Mobile Number *</label>
+            <input type="tel" name="phone" class="form-control k-dark-input" placeholder="10-digit number" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-white-50">College / University *</label>
+            <input type="text" name="college_name" class="form-control k-dark-input" placeholder="College name" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-white-50">Branch</label>
+            <input type="text" name="branch" class="form-control k-dark-input" placeholder="CSE / ECE">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold text-white-50">Year</label>
+            <select name="year_of_study" class="form-select k-dark-select">
+              <option value="">Select</option>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year / Final">4th Year / Final</option>
+              <option value="Graduate">Graduate</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-3 p-3 rounded-3 small" style="background: rgba(0, 112, 248, 0.16); border: 1px solid rgba(220, 231, 245, 0.28); color: #DCE7F5;">
+          <i class="fa-solid fa-circle-info me-1"></i>
+          <strong>Online Payments Opening Soon:</strong> We will accept direct payments on this enrollment page in the future. Submit your details below to register your interest — our admissions team will email your official offer &amp; payment link directly after evaluation.
+        </div>
+
+        <div id="enrollErrorBox" class="alert alert-danger mt-3 d-none py-2 small"></div>
+        <div id="enrollSuccessBox" class="alert alert-success mt-3 d-none py-3 small"></div>
+
+        <div class="mt-4 d-grid">
+          <button type="submit" id="proceedPayBtn" class="k-cta-btn">
+            <i class="fa-solid fa-paper-plane"></i> Submit Enrollment Request (Payments Opening Soon)
+          </button>
+        </div>
+        <div class="text-center small mt-2" style="color: rgba(249, 249, 251, 0.58);">
+          No payment charged here &bull; Official Offer &amp; Payment Link sent by Admin via email
+        </div>
+      </form>
+    </div>
+  </main>
+
+  {{ course_tools_list|json_script:"enroll-tools-map" }}
+  <script>
+    (function () {
+      const mapEl = document.getElementById('enroll-tools-map');
+      const toolsList = mapEl ? JSON.parse(mapEl.textContent) : [];
+      const toolsMap = Object.fromEntries(toolsList.map(item => [String(item.course_id), item]));
+      window.updateEnrollToolsPanel = function (courseId) {
+        const bundle = toolsMap[String(courseId)];
+        if (!bundle) return;
+        const lbl = document.getElementById('toolsDomainLabel');
+        const tot = document.getElementById('toolsValueTotals');
+        const tbody5 = document.getElementById('enrollFeaturedToolsBody');
+        const tbody10 = document.getElementById('enrollAll10ToolsBody');
+        if (lbl) lbl.textContent = bundle.domain_short || '';
+        if (tot) tot.textContent = `5 Tools: \u20B9${bundle.featured_monthly_total}/mo \u2022 \u20B9${bundle.featured_yearly_total}/yr`;
+        if (tbody5) {
+          tbody5.textContent = '';
+          (bundle.tools_featured_5 || []).forEach(t => {
+            const tr = document.createElement('tr');
+            const c1 = document.createElement('td'); c1.className = 'fw-semibold text-white'; c1.textContent = t.name;
+            const c2 = document.createElement('td'); c2.className = 'text-white-50'; c2.textContent = t.use_case;
+            const c3 = document.createElement('td'); c3.className = 'text-end'; c3.textContent = `\u20B9${t.monthly_inr}`;
+            const c4 = document.createElement('td'); c4.className = 'text-end'; c4.style.color = '#DCE7F5'; c4.textContent = `\u20B9${t.yearly_inr}`;
+            tr.append(c1, c2, c3, c4);
+            tbody5.appendChild(tr);
+          });
+        }
+        if (tbody10) {
+          tbody10.textContent = '';
+          (bundle.tools_all_10 || []).forEach(t => {
+            const tr = document.createElement('tr');
+            const c1 = document.createElement('td'); c1.textContent = `${t.index}. ${t.name}`;
+            const c2 = document.createElement('td'); c2.className = 'text-white-50'; c2.textContent = t.use_case;
+            const c3 = document.createElement('td'); c3.className = 'text-end'; c3.textContent = `\u20B9${t.monthly_inr}/mo`;
+            const c4 = document.createElement('td'); c4.className = 'text-end'; c4.style.color = '#DCE7F5'; c4.textContent = `\u20B9${t.yearly_inr}/yr`;
+            tr.append(c1, c2, c3, c4);
+            tbody10.appendChild(tr);
+          });
+        }
+      };
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="/static/js/korlance_hero3d.js?v=5.0" defer></script>
+  <script src="/static/js/korlance_async_mail.js?v=5.0"></script>
+  <script src="/static/js/korlance_transitions.js?v=5.0"></script>
+  <script>
+    (function () {
+      const wrap = document.getElementById('programDropdownWrap');
+      const trigger = document.getElementById('courseDropdownTrigger');
+      const menu = document.getElementById('courseDropdownMenu');
+      const searchInput = document.getElementById('courseSearchInput');
+      const options = document.querySelectorAll('.k-program-option');
+
+      const hiddenId = document.getElementById('selectedCourseId');
+      const trigTitle = document.getElementById('triggerCourseTitle');
+      const trigTag = document.getElementById('triggerCourseTagline');
+      const trigIcon = document.getElementById('triggerCourseIcon');
+      const sumTitle = document.getElementById('summaryCourseTitle');
+      const sumActual = document.getElementById('summaryActualPrice');
+      const sumPrice = document.getElementById('summaryCoursePrice');
+
+      function closeDropdown() {
+        menu.classList.remove('is-open');
+        trigger.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+
+      trigger.addEventListener('click', function () {
+        const opening = !menu.classList.contains('is-open');
+        menu.classList.toggle('is-open', opening);
+        trigger.classList.toggle('is-open', opening);
+        trigger.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening) {
+          searchInput.value = '';
+          options.forEach(o => { o.style.display = ''; });
+          setTimeout(() => searchInput.focus(), 40);
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (wrap && !wrap.contains(e.target)) closeDropdown();
+      });
+
+      searchInput.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        options.forEach(opt => {
+          const t = (opt.dataset.courseTitle || '').toLowerCase();
+          opt.style.display = (!q || t.includes(q)) ? '' : 'none';
+        });
+      });
+
+      options.forEach(opt => {
+        opt.addEventListener('click', function () {
+          options.forEach(o => o.classList.remove('is-selected'));
+          opt.classList.add('is-selected');
+          hiddenId.value = opt.dataset.courseId;
+          trigTitle.textContent = opt.dataset.courseTitle;
+          trigTag.textContent = opt.dataset.courseBadge;
+          trigIcon.className = 'fa-solid ' + (opt.dataset.courseIcon || 'fa-cube');
+          sumTitle.textContent = opt.dataset.courseTitle;
+          if (sumActual) sumActual.innerHTML = '&#8377;' + (opt.dataset.courseOriginalPrice || '7999');
+          sumPrice.innerHTML = '&#8377;' + opt.dataset.coursePrice;
+          if (window.updateEnrollToolsPanel) window.updateEnrollToolsPanel(opt.dataset.courseId);
+          closeDropdown();
+        });
+      });
+
+      const form = document.getElementById('courseEnrollForm');
+      const errBox = document.getElementById('enrollErrorBox');
+      const okBox = document.getElementById('enrollSuccessBox');
+      const payBtn = document.getElementById('proceedPayBtn');
+
+      function getCookie(name) {
+        const m = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+        return m ? decodeURIComponent(m[2]) : '';
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errBox.classList.add('d-none');
+        okBox.classList.add('d-none');
+
+        const origHtml = payBtn.innerHTML;
+        payBtn.disabled = true;
+        payBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Submitting Enrollment...';
+
+        try {
+          const resp = await fetch("{% url 'portal:create_enrollment_order' %}", {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new FormData(form),
+            credentials: 'same-origin',
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            errBox.textContent = (data && data.message) || 'Could not save enrollment request.';
+            errBox.classList.remove('d-none');
+            return;
+          }
+
+          if (window.Blue OriginFlyPlane) window.Blue OriginFlyPlane(payBtn);
+          if (window.Blue OriginToast) window.Blue OriginToast('Enrollment Saved', data.message, 'success');
+          okBox.textContent = '';
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'fw-bold mb-1';
+          titleDiv.innerHTML = '<i class="fa-solid fa-circle-check me-1"></i> ';
+          titleDiv.appendChild(document.createTextNode(String(data.message || '')));
+          const subDiv = document.createElement('div');
+          subDiv.className = 'small opacity-75';
+          subDiv.textContent = 'We will accept direct payments on this page in the future. Meanwhile, check your email for official updates from BLUE ORIGIN.';
+          okBox.append(titleDiv, subDiv);
+          okBox.classList.remove('d-none');
+          form.reset();
+        } catch (err) {
+          errBox.textContent = 'Network error submitting enrollment request.';
+          errBox.classList.remove('d-none');
+        } finally {
+          payBtn.disabled = false;
+          payBtn.innerHTML = origHtml;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

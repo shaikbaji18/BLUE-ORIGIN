@@ -1,0 +1,129 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Question Bank Management (1,000 MCQs){% endblock %}
+
+{% block admin_content %}
+<div class="korlance-card">
+
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-database text-primary me-2"></i> Question Bank Repository (1,150 Domain Questions)
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Each of the 23 domains contains 50 verified domain-specific questions
+      </span>
+    </div>
+
+    <div>
+      <a href="{% url 'admin_dashboard:question_add' %}" class="btn-korlance"
+        style="font-size: 0.85rem; padding: 0.4rem 1rem;">
+        <i class="fa-solid fa-plus me-1"></i> Add New Question
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter by Domain & Difficulty -->
+  <form method="GET" action="{% url 'admin_dashboard:questions' %}" class="row g-3 align-items-center mb-4">
+    <div class="col-md-5">
+      <select name="domain" class="form-select">
+        <option value="">All Domains (23 Domains)</option>
+        {% for d in domains %}
+          {% if selected_domain == d.slug %}
+          <option value="{{ d.slug }}" selected>{{ d.name }} ({{ d.q_count }} Qs)</option>
+          {% else %}
+          <option value="{{ d.slug }}">{{ d.name }} ({{ d.q_count }} Qs)</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <select name="diff" class="form-select">
+        <option value="">All Difficulties</option>
+        <option value="Easy" {% if selected_diff == 'Easy' %}selected{% endif %}>Easy (15 per domain)</option>
+        <option value="Medium" {% if selected_diff == 'Medium' %}selected{% endif %}>Medium (25 per domain)</option>
+        <option value="Hard" {% if selected_diff == 'Hard' %}selected{% endif %}>Hard (10 per domain)</option>
+      </select>
+    </div>
+
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn-korlance w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+      {% if selected_domain or selected_diff %}
+      <a href="{% url 'admin_dashboard:questions' %}" class="btn btn-outline-secondary"><i
+          class="fa-solid fa-xmark"></i></a>
+      {% endif %}
+    </div>
+
+    <div class="col-md-2 text-end">
+      <span class="text-muted" style="font-size: 0.85rem;">Total Found: <strong>{{ total_count }}</strong></span>
+    </div>
+  </form>
+
+  <!-- Questions Table -->
+  <div class="table-responsive">
+    <table class="korlance-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;">#</th>
+          <th>Domain</th>
+          <th>Difficulty</th>
+          <th>Question Text</th>
+          <th>Options Preview</th>
+          <th class="text-center">Correct</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q in questions %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>
+            <span class="badge-domain" style="font-size: 0.725rem; padding: 2px 8px;">
+              {{ q.domain.name|truncatechars:22 }}
+            </span>
+          </td>
+          <td>
+            <span class="badge-difficulty-{{ q.difficulty|lower }}" style="font-size: 0.7rem;">
+              {{ q.difficulty }}
+            </span>
+          </td>
+          <td style="max-width: 320px;">
+            <div style="font-size: 0.85rem; line-height: 1.4; font-weight: 500;">{{ q.question_text }}</div>
+          </td>
+          <td style="font-size: 0.775rem; color: #555; max-width: 280px;">
+            <div><strong>A:</strong> {{ q.option_a|truncatechars:35 }}</div>
+            <div><strong>B:</strong> {{ q.option_b|truncatechars:35 }}</div>
+            <div><strong>C:</strong> {{ q.option_c|truncatechars:35 }}</div>
+            <div><strong>D:</strong> {{ q.option_d|truncatechars:35 }}</div>
+          </td>
+          <td class="text-center">
+            <span class="badge bg-success fs-6">Option {{ q.correct_option }}</span>
+          </td>
+          <td class="text-center">
+            <div class="d-flex justify-content-center gap-1">
+              <a href="{% url 'admin_dashboard:question_edit' q.id %}" class="btn btn-sm btn-outline-primary"
+                title="Edit">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </a>
+              <form method="POST" action="{% url 'admin_dashboard:question_delete' q.id %}" class="d-inline"
+                onsubmit="return confirm('Are you sure you want to delete this question?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">No questions found matching criteria.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

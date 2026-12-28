@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Today's Exam Attempted Candidates List – BLUE ORIGIN</title>
+  <style>
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #F4F8FF; margin: 0; padding: 0; }
+    .email-container { max-width: 620px; margin: 24px auto; background: #FFFFFF; border-radius: 12px; border: 1px solid #DCE7F5; overflow: hidden; box-shadow: 0 4px 15px rgba(82, 19, 179, 0.08); }
+    .email-header { background: linear-gradient(135deg, #001650 0%, #002080 100%); padding: 22px 28px; text-align: center; border-bottom: 3px solid #002080; }
+    .logo-img { max-height: 44px; width: auto; display: block; margin: 0 auto; }
+    .header-tagline { color: #DCE7F5; font-size: 10px; font-weight: 700; letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; }
+    .email-body { padding: 32px; color: #172B4D; line-height: 1.6; }
+    .greeting { font-size: 18px; font-weight: 700; color: #001650; margin-bottom: 16px; }
+    .report-card { background: #F4F8FF; border-left: 4px solid #002080; padding: 18px 20px; border-radius: 0 8px 8px 0; margin: 20px 0; font-size: 14px; }
+    .email-footer { background: #F4F8FF; border-top: 1px solid #DCE7F5; padding: 24px; text-align: center; font-size: 12px; color: #777184; }
+    .footer-tagline { font-weight: 700; color: #002080; letter-spacing: 1px; margin-top: 6px; }
+    .stat-badge { display: inline-block; background-color: #F4F8FF; color: #002080; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 13px; margin-top: 8px; border: 1px solid #DCE7F5; }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="email-header">
+      <img src="cid:korlance_logo" alt="BLUE ORIGIN" class="logo-img" />
+      <div class="header-tagline">BUILD TODAY, LEAD TOMORROW.</div>
+    </div>
+    <div class="email-body">
+      <div class="greeting">KORLANCE – {{ report_title|default:"Daily Exam Attempt Summary" }}</div>
+      <p>Dear Assessment Team / Management,</p>
+      <p>Please find attached the official Excel report containing the candidate examination assessment records for <strong>{{ period_label|default:today_str }}</strong>.</p>
+
+      <div class="report-card">
+        <div><strong>Report Name:</strong> {{ report_title|default:"Today's Examination Attempted Candidates List" }}</div>
+        <div><strong>Assessment Period / Date:</strong> {{ period_label|default:today_str }}</div>
+        <div><strong>Total Candidates Attempted:</strong> <span class="stat-badge">{{ attempt_count }} Candidates</span></div>
+        <div><strong>Generated On:</strong> {{ generated_at|date:"d M Y, h:i:s A" }}</div>
+        <div><strong>File Format:</strong> Microsoft Excel Spreadsheet (.xlsx)</div>
+      </div>
+
+      <p>The attached Excel workbook includes:</p>
+      <ul>
+        <li>Candidate Legal Full Name</li>
+        <li>Candidate Mobile Number & Email ID</li>
+        <li>Specialized Domain Evaluated</li>
+        <li>Current Status (Completed / In Progress)</li>
+        <li>Attempt Timestamps</li>
+        <li>Total Marks Obtained (/60) & Percentage</li>
+        <li>Performance Category (Category 1, 2, or 3)</li>
+        <li>Proctoring Incident Count & Logs</li>
+      </ul>
+
+      <p style="margin-top: 28px;"><strong>Best Regards,</strong><br>
+      BLUE ORIGIN Executive Assessment Portal<br>
+      <strong>BLUE ORIGIN PRIVATE LIMITED</strong></p>
+    </div>
+    <div class="email-footer">
+      &copy; {{ year }} BLUE ORIGIN PRIVATE LIMITED. All Rights Reserved.<br>
+      <div class="footer-tagline">BUILD TODAY, LEAD TOMORROW.</div>
+    </div>
+  </div>
+</body>
+</html>

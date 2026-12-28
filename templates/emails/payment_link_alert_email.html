@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Korlance Payment Link Health Alert</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #172B4D; color: #F9F9FB; padding: 24px 12px; }
+    .card { max-width: 640px; margin: 0 auto; background: #140D26; border: 1px solid #0070F8; border-radius: 16px; overflow: hidden; }
+    .hdr { background: linear-gradient(135deg, #002080, #0070F8); padding: 20px 24px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { padding: 8px 10px; border: 1px solid #2D1B54; text-align: left; }
+    th { background: #1F123A; color: #DCE7F5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hdr">
+      <img src="cid:korlance_logo" alt="BLUE ORIGIN" style="max-height: 36px; display: block; margin: 0 auto 8px;">
+      <div style="font-weight: 700; font-size: 16px; color: #FFFFFF;">
+        {% if broken_items %}Payment Link Health Issue Alert{% else %}Daily Payment Link Health Verified{% endif %}
+      </div>
+    </div>
+    <div style="padding: 22px 24px; line-height: 1.55;">
+      <p style="margin-top: 0;">Automated verification ran at <strong>{{ checked_at|date:"d M Y, h:i A" }} IST</strong> (Trigger: <code>{{ triggered_by }}</code>).</p>
+      <p>Checked <strong>{{ total_checked }}</strong> link(s). Issues found: <strong>{{ broken_items|length }}</strong>.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Link Source</th>
+            <th>URL</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in results %}
+          <tr>
+            <td>{{ item.label }}</td>
+            <td style="word-break: break-all;">{{ item.url }}</td>
+            <td style="color: {% if item.is_healthy %}#34D399{% else %}#F87171{% endif %}; font-weight: bold;">{{ item.detail }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p style="font-size: 12px; color: #DCE7F5; margin-top: 18px;">
+        Notified Recipients: {{ recipients|join:", " }}
+      </p>
+    </div>
+  </div>
+</body>
+</html>

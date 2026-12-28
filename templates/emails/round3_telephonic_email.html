@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Round 3 Telephonic Interview Invitation – BLUE ORIGIN</title>
+</head>
+<body style="margin:0;padding:24px 12px;background-color:#F3F4F8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1F2937;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#FFFFFF;border-radius:14px;border:1px solid #E5E7EB;overflow:hidden;">
+    <tr>
+      <td style="background-color:#2D0A5E;background-image:linear-gradient(135deg,#001650 0%,#3B0F7A 55%,#002080 100%);padding:24px 26px 20px;text-align:center;border-bottom:3px solid #0070F8;">
+        <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:26px;font-weight:800;letter-spacing:7px;color:#FFFFFF;line-height:1.15;">
+          KORL<span style="color:#18B0F8;">A</span>NCE
+        </div>
+        <div style="margin-top:8px;font-size:10px;font-weight:700;letter-spacing:2.2px;color:#F3E8FF;text-transform:uppercase;">
+          <span style="color:#18B0F8;">&#8212;&#8212;</span>&nbsp;&nbsp;BUILD TODAY. LEAD TOMORROW.&nbsp;&nbsp;<span style="color:#18B0F8;">&#8212;&#8212;</span>
+        </div>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="padding:28px 26px;line-height:1.6;font-size:14.5px;">
+        <div style="font-size:19px;font-weight:700;color:#002080;margin-bottom:10px;">Dear {{ student.full_name }},</div>
+
+        <div style="background-color:#EEF2FF;border-left:4px solid #0070F8;padding:12px 16px;border-radius:6px;margin:14px 0;font-size:13.5px;color:#312E81;">
+          <strong>Final Round Qualified:</strong> Having cleared Round 1 and Round 2 ({{ interview_type }}) for <strong>{{ student.domain.name }}</strong>, you are scheduled for your <strong>Round 3 Telephonic Interview</strong>.
+        </div>
+
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:18px 0;border:1px solid #E5E7EB;font-size:13px;">
+          <thead>
+            <tr>
+              <th style="background-color:#002080;color:#FFFFFF;padding:10px 12px;text-align:left;">Round</th>
+              <th style="background-color:#002080;color:#FFFFFF;padding:10px 12px;text-align:left;">Stage</th>
+              <th style="background-color:#002080;color:#FFFFFF;padding:10px 12px;text-align:right;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background-color:#F0FDF4;">
+              <td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;"><strong>Round 1</strong></td>
+              <td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;">Online Assessment (30 MCQs)</td>
+              <td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;text-align:right;color:#065F46;font-weight:700;">&#10003; Cleared</td>
+            </tr>
+            <tr style="background-color:#F0FDF4;">
+              <td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;"><strong>Round 2</strong></td>
+              <td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;">{{ interview_type }}</td>
+              <td style="padding:9px 12px;border-bottom:1px solid #E5E7EB;text-align:right;color:#065F46;font-weight:700;">&#10003; Cleared</td>
+            </tr>
+            <tr style="background-color:#FFFBEB;">
+              <td style="padding:9px 12px;color:#0070F8;"><strong>Round 3</strong></td>
+              <td style="padding:9px 12px;color:#0070F8;"><strong>Telephonic Interview (Final)</strong></td>
+              <td style="padding:9px 12px;text-align:right;color:#B45309;font-weight:700;">Scheduled</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="background-color:#F4F8FF;border:2px solid #0070F8;border-radius:10px;padding:16px 18px;margin:18px 0;">
+          <div style="font-size:12px;font-weight:800;color:#002080;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">
+            Telephonic Interview Call Details
+          </div>
+          <div style="font-size:13.5px;margin-bottom:6px;"><strong>Date:</strong> {{ interview_date|default:"Upcoming" }}</div>
+          <div style="font-size:13.5px;margin-bottom:6px;"><strong>Call Window:</strong> <span style="background-color:#0070F8;color:#FFFFFF;font-weight:700;padding:2px 9px;border-radius:4px;">{{ time_slot }} (15 Mins)</span></div>
+          {% if interviewer_name %}
+          <div style="font-size:13.5px;margin-bottom:6px;"><strong>Interviewer:</strong> {{ interviewer_name }}</div>
+          {% endif %}
+          <div style="font-size:13.5px;margin-bottom:6px;"><strong>Calling Number:</strong> +91 {{ student.mobile_number }}</div>
+          <div style="font-size:13px;color:#065F46;background-color:#ECFDF5;padding:8px 12px;border-radius:6px;margin-top:8px;">
+            Our team will call your registered mobile number directly — no meeting link or app is required.
+          </div>
+        </div>
+
+        <div style="background-color:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:12px 16px;margin:16px 0;font-size:13px;color:#92400E;">
+          <strong>Note:</strong> Please keep your phone reachable with good network reception 5 minutes prior to your call slot.
+        </div>
+
+        <p style="margin:20px 0 0;font-size:13.5px;color:#374151;">
+          Warm regards,<br>
+          <strong>BLUE ORIGIN Recruitment Team</strong><br>
+          <span style="color:#6B7280;font-size:12.5px;">BLUE ORIGIN PRIVATE LIMITED{% if support_email %} &middot; {{ support_email }}{% endif %}</span>
+        </p>
+      </td>
+    </tr>
+
+    <tr>
+      <td style="background-color:#F9FAFB;border-top:1px solid #E5E7EB;padding:16px 24px;text-align:center;font-size:11.5px;color:#6B7280;">
+        &copy; {{ year }} BLUE ORIGIN PRIVATE LIMITED &middot; BUILD TODAY, LEAD TOMORROW.
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

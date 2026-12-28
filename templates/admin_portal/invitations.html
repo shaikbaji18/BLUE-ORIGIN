@@ -1,0 +1,657 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Corporate Recruitment & Interview Dispatcher{% endblock %}
+
+{% block admin_content %}
+<style>
+  .round-tab-btn {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #001650;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .round-tab-btn:hover, .round-tab-btn.active {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+  }
+</style>
+
+<!-- Round Navigation Tabs -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="?tab=round1" class="round-tab-btn {% if active_tab == 'round1' %}active{% endif %}">
+    <i class="fa-solid fa-file-signature me-1"></i> Round 1: Online Assessment ({{ pending_count }})
+  </a>
+  <a href="?tab=round2" class="round-tab-btn {% if active_tab == 'round2' %}active{% endif %}">
+    <i class="fa-solid fa-user-tie me-1"></i> Round 2: Tech / Personal Interview ({{ completed_count }})
+  </a>
+  <a href="?tab=round3" class="round-tab-btn {% if active_tab == 'round3' %}active{% endif %}">
+    <i class="fa-solid fa-phone me-1"></i> Round 3: Telephonic Interview ({{ completed_count }})
+  </a>
+</div>
+
+{% if active_tab == 'round1' %}
+<!-- ==================== Round 1: Online Assessment Invitations ==================== -->
+<div class="korlance-card mb-4">
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-paper-plane text-primary me-2"></i> Round 1: Online Assessment Invitations
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Sends branded HTML email with secure exam access token and locked domain link
+      </span>
+    </div>
+    <div class="d-flex gap-2">
+      <span class="badge bg-warning text-dark p-2 fs-6">Pending: {{ pending_count }}</span>
+      <span class="badge bg-success p-2 fs-6">Delivered: {{ sent_count }}</span>
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'admin_dashboard:invitations' %}?tab=round1" id="batchInviteForm" data-async-mail="true">
+    {% csrf_token %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <input type="checkbox" id="selectAllCheckbox" style="cursor: pointer; width: 18px; height: 18px;">
+        <label for="selectAllCheckbox" class="fw-bold text-dark" style="cursor: pointer; font-size: 0.875rem;">Select All Pending Candidates</label>
+      </div>
+
+      <button type="submit" name="action" value="send_batch" class="btn-korlance" onclick="return confirm('Confirm sending Round 1 examination invitations to all selected candidates?');">
+        <i class="fa-solid fa-paper-plane me-1"></i> Dispatch Round 1 Invitations
+      </button>
+    </div>
+
+    <!-- Pending Candidates Table -->
+    <div class="table-responsive">
+      <table class="korlance-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Select</th>
+            <th>Candidate Name</th>
+            <th>College / Institution</th>
+            <th>Email ID</th>
+            <th>Mobile Number</th>
+            <th>Assigned Domain</th>
+            <th class="text-center">Exam Token Link</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in pending_students %}
+          <tr>
+            <td>
+              <input type="checkbox" name="selected_students" value="{{ s.id }}" class="student-select-cb" style="cursor: pointer; width: 16px; height: 16px;">
+            </td>
+            <td style="white-space: nowrap !important;">
+              {% include 'admin_portal/_inv_candidate_cell.html' with s=s round_num=1 %}
+            </td>
+            <td><span class="text-dark" style="font-size: 0.825rem;">{{ s.college_name|default:"-" }}</span></td>
+            <td style="white-space: nowrap !important; min-width: 175px;">
+              <a href="mailto:{{ s.email }}" class="email-link" style="white-space: nowrap !important; word-break: keep-all !important;"><i class="fa-regular fa-envelope me-1 text-muted"></i>{{ s.email }}</a>
+              {% if s.email_failure_reason %}
+                <div class="mt-1" style="white-space: normal; max-width: 190px;">
+                  <span class="badge bg-danger text-white text-wrap" style="font-size: 0.68rem; font-weight: 600; padding: 2px 6px;" title="{{ s.email_failure_reason }}">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> {% if s.is_wrong_email %}Wrong Email Address{% else %}{{ s.email_failure_reason|truncatechars:30 }}{% endif %}
+                  </span>
+                </div>
+              {% endif %}
+            </td>
+            <td style="white-space: nowrap;">{{ s.mobile_number }}</td>
+            <td><span class="badge-domain">{{ s.domain.name }}</span></td>
+            <td class="text-center">
+              <code style="font-size: 0.75rem;">/exam/invite/{{ s.invitation_token|truncatechars:14 }}</code>
+            </td>
+            <td class="text-center">
+              <!-- Admin Delete Button -->
+              <button type="submit" name="action" value="delete_student_{{ s.id }}" class="btn btn-sm btn-outline-danger" title="Delete Candidate Entry" onclick="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">
+              <i class="fa-solid fa-check-circle text-success fs-3 d-block mb-1"></i>
+              All registered candidates have already received their Round 1 examination invitations!
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+
+<!-- Sent History -->
+<div class="korlance-card">
+  <div class="korlance-card-header">
+    <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+      <i class="fa-solid fa-clock-rotate-left me-2"></i> Sent Round 1 History ({{ sent_count }})
+    </h3>
+    <a href="{% url 'admin_dashboard:email_logs' %}?type=invitation" class="btn-korlance-outline" style="font-size: 0.775rem; padding: 0.3rem 0.7rem;">
+      View Detailed Logs
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="korlance-table">
+      <thead>
+        <tr>
+          <th>Candidate Name</th>
+          <th>College / Institution</th>
+          <th>Email ID</th>
+          <th>Domain</th>
+          <th>Dispatched At</th>
+          <th class="text-center">Delivery Status</th>
+          <th class="text-center">Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sent_students|slice:":30" %}
+        <tr>
+          <td style="white-space: nowrap !important;">
+            {% include 'admin_portal/_inv_candidate_cell.html' with s=s round_num=1 %}
+          </td>
+          <td><span class="text-dark" style="font-size: 0.825rem;">{{ s.college_name|default:"-" }}</span></td>
+          <td style="white-space: nowrap;"><a href="mailto:{{ s.email }}" class="email-link"><i class="fa-regular fa-envelope me-1 text-muted"></i>{{ s.email }}</a></td>
+          <td>{{ s.domain.name }}</td>
+          <td style="font-size: 0.825rem;">{{ s.invitation_sent_at|date:"d M Y, h:i A" }}</td>
+          <td class="text-center">
+            <span class="text-success"><i class="fa-solid fa-circle-check"></i> Dispatched</span>
+          </td>
+          <td class="text-center">
+            <form method="POST" action="{% url 'admin_dashboard:student_delete' s.id %}" class="d-inline"
+                  onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Candidate Entry">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center py-3 text-muted">No invitations dispatched yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% elif active_tab == 'round2' %}
+<!-- ==================== Round 2: Technical / Personal Interview Invitations ==================== -->
+<div class="korlance-card mb-4">
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-user-tie text-primary me-2"></i> Round 2: Technical / Personal Interview Invitations
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Automated classification: Technical Interview for technical domains, Personal Interview (PI) for non-technical domains. Includes 3-round progress table and candidate category.
+      </span>
+    </div>
+    <span class="badge bg-primary fs-6 p-2">Candidates Ready: {{ completed_count }}</span>
+  </div>
+
+  <form method="POST" action="{% url 'admin_dashboard:invitations' %}?tab=round2" id="round2Form" data-async-mail="true">
+    {% csrf_token %}
+
+    <!-- Google Meet & 15-Minute Slot Scheduling Setup Card -->
+    <div class="card p-3 mb-3 border shadow-none" style="background: #F8FAFC; border-color: #E2E8F0 !important; border-radius: 10px;">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-4">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);">
+            <i class="fa-solid fa-video me-1 text-primary"></i> Google Meet / Video Conference Link
+          </label>
+          <input type="url" name="meeting_link" class="form-control form-control-sm" value="https://meet.google.com/kor-lance-tech" placeholder="https://meet.google.com/..." required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);">
+            <i class="fa-solid fa-user-tie me-1 text-primary"></i> Assigned Interviewer (Admin)
+          </label>
+          <select name="interviewer_name" class="form-select form-select-sm fw-bold border-primary">
+            <option value="" selected>-- Keep Assigned / Select Interviewer --</option>
+            {% for name in interviewer_choices %}
+              <option value="{{ name }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);">
+            <i class="fa-regular fa-calendar-days me-1 text-primary"></i> Interview Date
+          </label>
+          <input type="date" name="interview_date" class="form-control form-control-sm" value="{{ default_r2_date }}" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.8rem; color: var(--deep-purple);">
+            <i class="fa-regular fa-clock me-1 text-primary"></i> Start Time
+          </label>
+          <input type="time" name="start_time" class="form-control form-control-sm" value="10:00" required>
+        </div>
+        <div class="col-md-1 text-md-end pt-3">
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle p-2 text-wrap" style="font-size: 0.72rem;">
+            <i class="fa-solid fa-stopwatch me-1"></i> 15-Min Slots
+          </span>
+        </div>
+      </div>
+      <div class="text-muted mt-2" style="font-size: 0.775rem;">
+        <i class="fa-solid fa-circle-info text-primary me-1"></i>
+        Each shortlisted candidate automatically receives an individual <strong>15-minute slot</strong> along with the Google Meet link and assigned interviewer name.
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <input type="checkbox" id="selectAllR2" style="cursor: pointer; width: 18px; height: 18px;">
+        <label for="selectAllR2" class="fw-bold text-dark" style="cursor: pointer; font-size: 0.875rem;">Select All Shortlisted Candidates</label>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="action" value="download_round2_excel" class="btn btn-outline-primary fw-bold" title="Download Round 2 Interview Day Sheet (.xlsx)">
+          <i class="fa-solid fa-file-excel text-success me-1"></i> Download Round 2 Interview Sheet (.xlsx)
+        </button>
+        <button type="submit" name="action" value="download_round2_selected" class="btn btn-outline-dark fw-bold" title="Export only selected candidates as Excel">
+          <i class="fa-solid fa-list-check me-1"></i> Export Selected Candidates (.xlsx)
+        </button>
+        <button type="submit" name="action" value="send_round2_batch" class="btn btn-primary fw-bold" onclick="return confirm('Confirm sending Round 2 interview invitations to all selected candidates?');">
+          <i class="fa-solid fa-user-tie me-1"></i> Dispatch Batch Round 2 Invitations
+        </button>
+        <button type="submit" name="action" value="resend_round2_batch" class="btn btn-outline-secondary fw-bold" onclick="return confirm('Resend Round 2 interview invitations to the selected candidates using the Google Meet link and schedule above?');" title="Paste the Meet link, select candidates via checkboxes, and click to resend Round 2 invitations">
+          <i class="fa-solid fa-rotate-right me-1"></i> Resend 2nd Round (Selected)
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="korlance-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Select</th>
+            <th>Candidate Name</th>
+            <th>College / Institution</th>
+            <th>Email ID</th>
+            <th>Chosen Domain</th>
+            <th>Interview Type</th>
+            <th class="text-center">Score</th>
+            <th class="text-center">Category</th>
+            <th class="text-center">Send R2 Email</th>
+            <th class="text-center">Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in completed_students %}
+          {% with res=s.results.all|first %}
+          <tr>
+            <td>
+              <input type="checkbox" name="selected_students" value="{{ s.id }}" class="r2-select-cb" style="cursor: pointer; width: 16px; height: 16px;">
+            </td>
+            <td style="white-space: nowrap !important;">
+              {% include 'admin_portal/_inv_candidate_cell.html' with s=s round_num=2 %}
+            </td>
+            <td><span class="text-dark" style="font-size: 0.825rem;">{{ s.college_name|default:"-" }}</span></td>
+            <td style="white-space: nowrap !important; min-width: 175px;">
+              <a href="mailto:{{ s.email }}" class="email-link" style="white-space: nowrap !important; word-break: keep-all !important;"><i class="fa-regular fa-envelope me-1 text-muted"></i>{{ s.email }}</a>
+              {% if s.email_failure_reason %}
+                <div class="mt-1" style="white-space: normal; max-width: 190px;">
+                  <span class="badge bg-danger text-white text-wrap" style="font-size: 0.68rem; font-weight: 600; padding: 2px 6px;" title="{{ s.email_failure_reason }}">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> {% if s.is_wrong_email %}Wrong Email Address{% else %}{{ s.email_failure_reason|truncatechars:30 }}{% endif %}
+                  </span>
+                </div>
+              {% endif %}
+            </td>
+            <td><span class="badge-domain">{{ s.domain.name }}</span></td>
+            <td>
+              {% if s.domain.is_technical %}
+                <span class="badge bg-primary fw-bold">Technical Interview</span>
+              {% else %}
+                <span class="badge bg-info text-dark fw-bold">Personal Interview (PI)</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <strong style="color: var(--primary-purple);">{{ res.total_marks_obtained }}/60</strong>
+            </td>
+            <td class="text-center">
+              {% if res.category_code == 1 %}
+                <span class="badge bg-success">Category 1 - Excellent</span>
+              {% elif res.category_code == 2 %}
+                <span class="badge bg-primary">Category 2 - Good</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Category 3 - Needs Improvement</span>
+              {% endif %}
+            </td>
+            <td class="text-center" style="white-space: nowrap;">
+              {% if s.round2_sent %}
+                <div class="d-inline-flex align-items-center justify-content-center gap-1 flex-nowrap">
+                  <button type="button" class="btn btn-sm btn-secondary disabled" disabled style="font-size: 0.74rem; white-space: nowrap;" title="Round 2 Invitation Sent on {{ s.round2_sent_at|date:'d M Y, h:i A' }}">
+                    <i class="fa-solid fa-check me-1"></i> Already Sent
+                  </button>
+                  <button type="submit" name="action" value="resend_round2_single_{{ s.id }}" class="btn btn-sm btn-outline-primary fw-bold" style="font-size: 0.74rem; white-space: nowrap;" title="Resend 2nd Round invitation using the Meet link and schedule above" onclick="return confirm('Resend Round 2 ({{ s.domain.interview_type }}) invitation email to {{ s.full_name }} ({{ s.email }}) using the Google Meet link and schedule above?');">
+                    <i class="fa-solid fa-rotate-right me-1"></i> Resend 2nd Round
+                  </button>
+                </div>
+              {% else %}
+                <button type="submit" name="action" value="send_round2_single_{{ s.id }}" class="btn btn-sm btn-outline-primary fw-bold" style="font-size: 0.775rem; white-space: nowrap;" onclick="return confirm('Send Round 2 ({{ s.domain.interview_type }}) invitation email to {{ s.full_name }} with the scheduled meeting details?');">
+                  <i class="fa-solid fa-paper-plane me-1"></i> Send Invite
+                </button>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <button type="submit" name="action" value="delete_student_{{ s.id }}" class="btn btn-sm btn-outline-danger" title="Delete Candidate Entry" onclick="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr>
+            <td colspan="10" class="text-center py-4 text-muted">
+              No completed candidates found yet. Candidates will appear here as soon as they complete Round 1.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+
+{% elif active_tab == 'round3' %}
+<!-- ==================== Round 3: Telephonic Interview Invitations ==================== -->
+<div class="korlance-card mb-4">
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-phone text-warning me-2"></i> Round 3: Telephonic Interview (Final Discussion)
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Final recruitment discussion: role alignment, compensation, and joining confirmation. Direct phone call list day-wise.
+      </span>
+    </div>
+    <span class="badge bg-warning text-dark fs-6 p-2">Total Candidates Ready: {{ completed_count }}</span>
+  </div>
+
+  <form method="POST" action="{% url 'admin_dashboard:invitations' %}?tab=round3" id="round3Form" data-async-mail="true">
+    {% csrf_token %}
+    <!-- Day-Wise Telephonic & Interview Schedule Card with Interviewer Selection -->
+    <div class="card p-3 mb-3 border-0 shadow-sm" style="background: linear-gradient(135deg, #FFFDF5 0%, #FFFFFF 100%); border: 2px solid #FCD34D !important; border-radius: 12px;">
+      <div class="row g-3 align-items-center">
+        
+        <!-- Google Meet / Conference Link -->
+        <div class="col-md-4">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.85rem; color: #92400E;">
+            <i class="fa-solid fa-video text-warning me-1"></i> Google Meet / Call Details Link
+          </label>
+          <input type="url" name="meeting_link" class="form-control form-control-sm border-warning" value="https://meet.google.com/kor-lance-final" placeholder="https://meet.google.com/..." required>
+        </div>
+
+        <!-- Assigned Interviewer Dropdown -->
+        <div class="col-md-3">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.85rem; color: #92400E;">
+            <i class="fa-solid fa-user-tie text-warning me-1"></i> Assigned Interviewer (Admin)
+          </label>
+          <select name="interviewer_name" class="form-select form-select-sm fw-bold border-warning" required>
+            <option value="" disabled selected>-- Select Interviewer Person --</option>
+            {% for name in interviewer_choices %}
+              <option value="{{ name }}">{{ name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Calendar Date Picker -->
+        <div class="col-md-3">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.85rem; color: #92400E;">
+            <i class="fa-solid fa-calendar-days text-warning me-1"></i> Interview Date
+          </label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-warning text-dark border-warning fw-bold">
+              <i class="fa-regular fa-calendar"></i>
+            </span>
+            <input type="date" id="r3InterviewDate" name="interview_date" class="form-control fw-bold text-dark border-warning" value="{{ default_r3_date }}" required onchange="updateR3DayCount()">
+          </div>
+          <div class="d-flex gap-1 mt-1">
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.7rem;" onclick="setR3Date(0)">Today</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.7rem;" onclick="setR3Date(1)">Tomorrow</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.7rem;" onclick="setR3Date(2)">+2d</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.7rem;" onclick="setR3Date(3)">+3d</button>
+          </div>
+        </div>
+
+        <!-- Start Time -->
+        <div class="col-md-2">
+          <label class="form-label fw-bold mb-1" style="font-size: 0.85rem; color: #92400E;">
+            <i class="fa-regular fa-clock text-warning me-1"></i> Start Time
+          </label>
+          <input type="time" name="start_time" class="form-control form-control-sm border-warning" value="14:00" required>
+        </div>
+
+      </div>
+
+      <!-- Quick date-filter & candidate count helper strip -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top border-warning-subtle text-muted" style="font-size: 0.785rem;">
+        <div>
+          <i class="fa-solid fa-circle-check text-success me-1"></i>
+          Select an interviewer and date above to dispatch batch Round 3 invitations or collect day-wise roster.
+        </div>
+        <div class="d-flex gap-2 mt-1 mt-md-0">
+          <button type="button" class="btn btn-xs btn-outline-warning text-dark py-0 px-2 fw-semibold" onclick="filterBySelectedDate()">
+            <i class="fa-solid fa-filter me-1"></i> Filter Table to Date
+          </button>
+          <button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2" onclick="showAllRows()">
+            <i class="fa-solid fa-rotate-left me-1"></i> Show All ({{ completed_count }})
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Candidate Selection & Batch Actions Strip -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <input type="checkbox" id="selectAllR3" style="cursor: pointer; width: 18px; height: 18px;">
+        <label for="selectAllR3" class="fw-bold text-dark" style="cursor: pointer; font-size: 0.875rem;">Select All Candidates</label>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" name="action" value="send_round3_batch" class="btn btn-warning fw-bold text-dark shadow-sm" onclick="return confirm('Confirm sending Round 3 telephonic interview invitations to all selected candidates?');">
+          <i class="fa-solid fa-phone-volume me-1"></i> Dispatch Batch Round 3 Invitations
+        </button>
+        <button type="submit" name="action" value="download_telephonic_excel" class="btn btn-outline-warning text-dark fw-bold" title="Collect day-wise Round 3 telephonic interview Excel roster">
+          <i class="fa-solid fa-file-excel text-success me-1"></i> Collect Day-Wise List (.xlsx)
+        </button>
+        <button type="submit" name="action" value="download_telephonic_selected" class="btn btn-outline-dark fw-bold">
+          <i class="fa-solid fa-list-check me-1"></i> Export Selected (.xlsx)
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="korlance-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">Select</th>
+            <th>Candidate Name</th>
+            <th>College / Institution</th>
+            <th>Phone Number</th>
+            <th>Email ID</th>
+            <th>Domain</th>
+            <th class="text-center">Score</th>
+            <th class="text-center">Category</th>
+            <th class="text-center">Interview Date</th>
+            <th class="text-center">Telephonic Calling Status</th>
+            <th class="text-center">Send R3 Email</th>
+            <th class="text-center">Delete</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in completed_students %}
+          {% with res=s.results.all|first %}
+          <tr class="r3-student-row" data-interview-date="{{ s.interview_date|date:'Y-m-d'|default:'' }}">
+            <td>
+              <input type="checkbox" name="selected_students" value="{{ s.id }}" class="r3-select-cb" style="cursor: pointer; width: 16px; height: 16px;">
+            </td>
+            <td style="white-space: nowrap !important;">
+              {% include 'admin_portal/_inv_candidate_cell.html' with s=s round_num=3 %}
+            </td>
+            <td><span class="text-dark" style="font-size: 0.825rem;">{{ s.college_name|default:"-" }}</span></td>
+            <td style="white-space: nowrap;">
+              <span class="badge bg-light text-dark border px-2 py-1 font-monospace" style="font-size: 0.825rem;">
+                <i class="fa-solid fa-phone text-success me-1"></i>+91 {{ s.mobile_number }}
+              </span>
+            </td>
+            <td style="white-space: nowrap !important; min-width: 175px;">
+              <a href="mailto:{{ s.email }}" class="email-link" style="white-space: nowrap !important; word-break: keep-all !important;"><i class="fa-regular fa-envelope me-1 text-muted"></i>{{ s.email }}</a>
+              {% if s.email_failure_reason %}
+                <div class="mt-1" style="white-space: normal; max-width: 190px;">
+                  <span class="badge bg-danger text-white text-wrap" style="font-size: 0.68rem; font-weight: 600; padding: 2px 6px;" title="{{ s.email_failure_reason }}">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i> {% if s.is_wrong_email %}Wrong Email Address{% else %}{{ s.email_failure_reason|truncatechars:30 }}{% endif %}
+                  </span>
+                </div>
+              {% endif %}
+            </td>
+            <td><span class="badge-domain">{{ s.domain.name }}</span></td>
+            <td class="text-center">
+              <strong style="color: var(--primary-purple);">{{ res.total_marks_obtained }}/60</strong>
+            </td>
+            <td class="text-center">
+              {% if res.category_code == 1 %}
+                <span class="badge bg-success">Category 1 - Excellent</span>
+              {% elif res.category_code == 2 %}
+                <span class="badge bg-primary">Category 2 - Good</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Category 3 - Needs Improvement</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              {% if s.interview_date %}
+                <span class="badge bg-light text-dark border border-warning px-2 py-1 font-monospace" style="font-size: 0.8rem;">
+                  <i class="fa-regular fa-calendar text-warning me-1"></i>{{ s.interview_date|date:"d-M-Y" }}
+                </span>
+              {% else %}
+                <span class="badge bg-light text-muted border px-2 py-1" style="font-size: 0.775rem;">Not Set</span>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              <span class="badge bg-warning-subtle text-dark border border-warning" style="font-size: 0.775rem;">
+                <i class="fa-solid fa-phone-volume me-1 text-warning"></i> Ready for Call
+              </span>
+            </td>
+            <td class="text-center">
+              <button type="submit" name="action" value="send_round3_single_{{ s.id }}" class="btn btn-sm btn-outline-warning text-dark fw-bold px-2 py-1" style="font-size: 0.75rem;" title="Send Round 3 Telephonic Interview Email to this candidate">
+                <i class="fa-solid fa-paper-plane me-1"></i> Send R3
+              </button>
+            </td>
+            <td class="text-center">
+              <button type="submit" name="action" value="delete_student_{{ s.id }}" class="btn btn-sm btn-outline-danger" title="Delete Candidate Entry" onclick="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr>
+            <td colspan="12" class="text-center py-4 text-muted">
+              No candidates eligible for Round 3 found yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+{% endif %}
+
+<!-- Standalone Picked / Not Picked Toggle Form (avoids nested forms inside batch forms) -->
+<form id="invTogglePickedForm" method="POST" style="display: none;">
+  {% csrf_token %}
+  <input type="hidden" name="picked_status" id="invPickedStatusInput">
+</form>
+
+{% endblock %}
+
+{% block admin_scripts %}
+<script>
+  function submitInvPickedToggle(studentId, statusVal) {
+    const form = document.getElementById('invTogglePickedForm');
+    const input = document.getElementById('invPickedStatusInput');
+    if (form && input) {
+      form.action = "{% url 'admin_dashboard:toggle_picked' 0 %}".replace('/0/', '/' + studentId + '/');
+      input.value = statusVal;
+      form.submit();
+    }
+  }
+  // Delegated Select-All handlers (stay active cleanly across instant soft-refresh swaps)
+  document.addEventListener('change', function(e) {
+    const t = e.target;
+    if (!t) return;
+    if (t.id === 'selectAllCheckbox') {
+      document.querySelectorAll('.student-select-cb').forEach(cb => cb.checked = t.checked);
+    } else if (t.id === 'selectAllR2') {
+      document.querySelectorAll('.r2-select-cb').forEach(cb => cb.checked = t.checked);
+    } else if (t.id === 'selectAllR3') {
+      document.querySelectorAll('.r3-select-cb').forEach(cb => cb.checked = t.checked);
+    }
+  });
+
+  // Round 3 Calendar & Day-Wise Count Handlers
+  function updateR3DayCount() {
+    const input = document.getElementById('r3InterviewDate');
+    if (!input) return;
+    const targetDate = input.value;
+    const rows = document.querySelectorAll('.r3-student-row');
+    let matchCount = 0;
+    rows.forEach(r => {
+      const rowDate = r.getAttribute('data-interview-date');
+      if (rowDate === targetDate) {
+        matchCount++;
+      }
+    });
+    const dayCountEl = document.getElementById('r3DayCount');
+    if (dayCountEl) {
+      dayCountEl.textContent = matchCount;
+    }
+  }
+
+  function setR3Date(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const input = document.getElementById('r3InterviewDate');
+    if (input) {
+      input.value = `${yyyy}-${mm}-${dd}`;
+      updateR3DayCount();
+    }
+  }
+
+  function filterBySelectedDate() {
+    const input = document.getElementById('r3InterviewDate');
+    if (!input) return;
+    const targetDate = input.value;
+    const rows = document.querySelectorAll('.r3-student-row');
+    rows.forEach(r => {
+      const rowDate = r.getAttribute('data-interview-date');
+      if (!targetDate || rowDate === targetDate) {
+        r.style.display = '';
+      } else {
+        r.style.display = 'none';
+      }
+    });
+  }
+
+  function showAllRows() {
+    document.querySelectorAll('.r3-student-row').forEach(r => r.style.display = '');
+  }
+
+  document.addEventListener('DOMContentLoaded', updateR3DayCount);
+  document.addEventListener('korlance:soft-refreshed', updateR3DayCount);
+</script>
+{% endblock %}

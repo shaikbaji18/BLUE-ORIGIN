@@ -1,0 +1,40 @@
+<div class="d-inline-flex align-items-center gap-2" style="white-space: nowrap !important;">
+  <!-- Candidate Name with Green / Red dynamic color -->
+  {% if s.picked_status == 'picked' %}
+    <strong class="text-success" style="font-size: 0.92rem; white-space: nowrap !important;" title="Picked Candidate">
+      <i class="fa-solid fa-circle-check me-1"></i>{{ s.full_name }}
+    </strong>
+  {% else %}
+    <strong class="text-danger" style="font-size: 0.92rem; white-space: nowrap !important;" title="Not Picked Candidate">
+      <i class="fa-solid fa-circle-xmark me-1"></i>{{ s.full_name }}
+    </strong>
+  {% endif %}
+
+  <!-- Picked / Not Picked Dropdown Tag in the same line (uses external form to avoid nested forms) -->
+  <select onchange="submitInvPickedToggle({{ s.id }}, this.value)" class="form-select form-select-sm fw-bold {% if s.picked_status == 'picked' %}bg-success-subtle text-success border-success{% else %}bg-danger-subtle text-danger border-danger{% endif %}" style="font-size: 0.72rem; padding: 0.15rem 0.35rem; min-width: 104px; cursor: pointer;" title="Change candidate selection/call status">
+    <option value="not_picked" {% if s.picked_status == 'not_picked' %}selected{% endif %} class="text-danger fw-bold">&#x25CF; Not Picked</option>
+    <option value="picked" {% if s.picked_status == 'picked' %}selected{% endif %} class="text-success fw-bold">&#x25CF; Picked</option>
+  </select>
+
+  <!-- Source Badge (Excel / Manual) -->
+  {% if s.source == 'excel_import' %}
+    <span class="badge bg-light text-muted border" style="font-size: 0.65rem; padding: 2px 6px; white-space: nowrap !important;">Excel</span>
+  {% elif s.source == 'manual_admin' %}
+    <span class="badge bg-purple-subtle text-primary border" style="font-size: 0.65rem; padding: 2px 6px; white-space: nowrap !important;">Manual</span>
+  {% endif %}
+
+  <!-- Interviewer Badge -->
+  {% if round_num == 3 %}
+    {% if s.round3_interviewer or s.assigned_interviewer %}
+      <span class="badge" style="background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%); color: #FFFFFF; font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 5px; box-shadow: 0 1px 3px rgba(99,102,241,0.3); white-space: nowrap !important;">
+        <i class="fa-solid fa-user-tie me-1"></i> {{ s.round3_interviewer|default:s.assigned_interviewer }}
+      </span>
+    {% endif %}
+  {% elif round_num == 2 %}
+    {% if s.round2_interviewer or s.assigned_interviewer %}
+      <span class="badge" style="background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%); color: #FFFFFF; font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 5px; box-shadow: 0 1px 3px rgba(99,102,241,0.3); white-space: nowrap !important;">
+        <i class="fa-solid fa-user-tie me-1"></i> {{ s.round2_interviewer|default:s.assigned_interviewer }}
+      </span>
+    {% endif %}
+  {% endif %}
+</div>

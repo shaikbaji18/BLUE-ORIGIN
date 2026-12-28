@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+
+{% block title %}Examination Instructions{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-md-11">
+
+      <div class="korlance-card">
+
+        <!-- Header Banner -->
+        <div class="d-flex flex-wrap align-items-center justify-content-between pb-3 border-bottom mb-4 gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="max-height: 48px;">
+            <div>
+              <h2 class="h5 font-weight-bold text-dark mb-0">Examination Instructions & Candidate Declaration</h2>
+              <div class="text-muted" style="font-size: 0.85rem;">Official Assessment Code of Conduct</div>
+            </div>
+          </div>
+          <div>
+            <span class="badge-domain">
+              <i class="fa-solid fa-graduation-cap"></i> {{ student.domain.name }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Candidate Greeting -->
+        <div class="p-3 rounded mb-4 d-flex align-items-center justify-content-between"
+          style="background-color: var(--light-lavender); border-left: 4px solid var(--primary-purple);">
+          <div>
+            <span class="text-muted" style="font-size: 0.85rem;">Candidate Name:</span>
+            <div class="fw-bold fs-6" style="color: var(--deep-purple);">{{ student.full_name }}</div>
+          </div>
+          <div class="text-end">
+            <span class="text-muted" style="font-size: 0.85rem;">Registered Email:</span>
+            <div class="fw-bold" style="color: var(--deep-purple); font-size: 0.9rem;">{{ student.email }}</div>
+          </div>
+        </div>
+
+        <!-- SECTION 1: General Examination Instructions -->
+        <div class="mb-4">
+          <h3 class="h6 font-weight-bold text-uppercase" style="color: var(--primary-purple); letter-spacing: 0.5px;">
+            <i class="fa-solid fa-circle-info me-2"></i> 1. General Examination Instructions
+          </h3>
+          <p style="font-size: 0.925rem; line-height: 1.6; color: var(--main-text);">
+            The examination duration is <strong>30 minutes</strong>, consisting of <strong>30 multiple-choice questions
+              (MCQs)</strong> (comprising <strong>8 Analytical Reasoning</strong>, <strong>7 English Verbal</strong>,
+            and <strong>15 Domain Specialization questions</strong> in <strong>{{ student.domain.name }}</strong> across
+            Easy and Medium levels) with a maximum score of <strong>60 marks</strong> (2 marks per question). There is
+            <strong>no negative marking</strong>. The live countdown timer will be displayed continuously at the top of
+            the screen, and the examination will be automatically submitted and evaluated when the time expires.
+            Students can navigate freely between questions, save answers, clear responses, and mark questions for review
+            before final submission.
+          </p>
+        </div>
+
+        <!-- SECTION 2: Navigation & Palette Guidelines -->
+        <div class="mb-4">
+          <h3 class="h6 font-weight-bold text-uppercase" style="color: var(--primary-purple); letter-spacing: 0.5px;">
+            <i class="fa-solid fa-compass me-2"></i> 2. Examination Navigation Instructions
+          </h3>
+          <p style="font-size: 0.925rem; line-height: 1.6; color: var(--main-text);">
+            Students can navigate through the 30-question palette, select answers using radio buttons, save responses
+            using <strong>Save & Next</strong>, mark questions for review using <strong>Mark for Review & Next</strong>,
+            and clear selected answers using <strong>Clear Response</strong>. Questions can be revisited at any time
+            before final submission. The palette clearly indicates question status using the official color indicators:
+          </p>
+
+          <!-- Palette Color Legend Grid -->
+          <div class="row g-2 p-3 bg-light rounded border mb-3" style="border-color: var(--border-color) !important;">
+            <div class="col-md-4 col-sm-6 d-flex align-items-center gap-2">
+              <span
+                style="width: 22px; height: 22px; background: #10B981; border-radius: 4px; display: inline-block;"></span>
+              <span style="font-size: 0.85rem; font-weight: 600;">Green: Answered</span>
+            </div>
+            <div class="col-md-4 col-sm-6 d-flex align-items-center gap-2">
+              <span
+                style="width: 22px; height: 22px; background: #EF4444; border-radius: 4px; display: inline-block;"></span>
+              <span style="font-size: 0.85rem; font-weight: 600;">Red: Not Answered</span>
+            </div>
+            <div class="col-md-4 col-sm-6 d-flex align-items-center gap-2">
+              <span
+                style="width: 22px; height: 22px; background: #5213B3; border-radius: 4px; display: inline-block;"></span>
+              <span style="font-size: 0.85rem; font-weight: 600;">Purple: Marked for Review</span>
+            </div>
+            <div class="col-md-4 col-sm-6 d-flex align-items-center gap-2">
+              <span
+                style="width: 22px; height: 22px; background: #E2E8F0; border: 1px solid #CBD5E1; border-radius: 4px; display: inline-block;"></span>
+              <span style="font-size: 0.85rem; font-weight: 600;">Grey: Not Visited</span>
+            </div>
+            <div class="col-md-8 col-sm-12 d-flex align-items-center gap-2">
+              <span
+                style="width: 22px; height: 22px; background: #5213B3; border-radius: 4px; display: inline-block; position: relative;">
+                <span
+                  style="position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; background: #10B981; border-radius: 50%;"></span>
+              </span>
+              <span style="font-size: 0.85rem; font-weight: 600;">Purple with Green Indicator: Answered & Marked for
+                Review</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Proctored Examination Rules -->
+        <div class="mb-4">
+          <h3 class="h6 font-weight-bold text-uppercase" style="color: var(--primary-purple); letter-spacing: 0.5px;">
+            <i class="fa-solid fa-video me-2"></i> 3. Proctored Examination Rules
+          </h3>
+          <div class="alert alert-warning d-flex align-items-start"
+            style="background-color: #FFFBEB; border-color: #FDE68A; color: #92400E;">
+            <i class="fa-solid fa-triangle-exclamation me-3 mt-1 fs-5"></i>
+            <div style="font-size: 0.9rem; line-height: 1.5;">
+              This is a monitored online examination. Students must maintain a stable internet connection. Switching
+              browser tabs, minimizing the examination window, using external websites, AI tools, or unauthorized
+              assistance is strictly prohibited. Suspicious activities are automatically recorded and flagged for
+              administrator review.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: System Requirements -->
+        <div class="mb-4">
+          <h3 class="h6 font-weight-bold text-uppercase" style="color: var(--primary-purple); letter-spacing: 0.5px;">
+            <i class="fa-solid fa-laptop me-2"></i> 4. System Requirements
+          </h3>
+          <p style="font-size: 0.925rem; line-height: 1.6; color: var(--main-text);">
+            Students should use a desktop, laptop, or mobile device with a stable internet connection and an updated
+            browser (Chrome, Edge, Firefox, Safari). They should close unnecessary background applications and tabs
+            before starting.
+          </p>
+        </div>
+
+        <!-- SECTION 5: Assessment Qualification -->
+        <div class="mb-4">
+          <h3 class="h6 font-weight-bold text-uppercase" style="color: var(--primary-purple); letter-spacing: 0.5px;">
+            <i class="fa-solid fa-award me-2"></i> 5. Assessment Qualification
+          </h3>
+          <p style="font-size: 0.925rem; line-height: 1.6; color: var(--main-text);">
+            Upon successful submission, your examination responses will be securely recorded and verified by the
+            assessment system. Candidates shortlisted for subsequent interview rounds will be contacted directly with
+            their scheduled time slots.
+          </p>
+        </div>
+
+        <!-- SECTION 6: Mandatory Candidate Declaration -->
+        <form method="POST" action="{% url 'examinations:instructions' %}" id="declarationForm">
+          {% csrf_token %}
+
+          <div class="p-4 rounded mb-4" style="background-color: #FAF8FE; border: 2px solid var(--accent-lavender);">
+            <h4 class="h6 font-weight-bold mb-3" style="color: var(--deep-purple);">
+              <i class="fa-solid fa-file-signature me-2"></i> Mandatory Candidate Declaration
+            </h4>
+            <blockquote class="text-muted fst-italic mb-3" style="font-size: 0.875rem; line-height: 1.6;">
+              "I hereby confirm that I have read and understood all the examination instructions and agree to follow the
+              rules and regulations. I declare that I will complete the examination independently without using
+              unauthorized resources or assistance. I understand that my examination activity may be monitored through
+              the enabled proctoring features and that violations may result in review or disqualification according to
+              the examination policy. By clicking 'I Agree & Start Examination,' I accept all the above conditions."
+            </blockquote>
+
+            <div class="form-check mt-3">
+              <input class="form-check-input" type="checkbox" id="declaration_agreed" name="declaration_agreed"
+                style="cursor: pointer; width: 20px; height: 20px; margin-top: 0.15rem;" required>
+              <label class="form-check-label ms-2 fw-bold" for="declaration_agreed"
+                style="cursor: pointer; color: var(--deep-purple); font-size: 0.95rem;">
+                I have read, understood, and accept all the examination instructions and code of conduct.
+              </label>
+            </div>
+          </div>
+
+          <!-- Readiness Note -->
+          <div class="text-muted text-center mb-4" style="font-size: 0.85rem;">
+            <i class="fa-solid fa-shield-halved text-success me-1"></i> The 30-minute countdown timer will
+            <strong>NOT</strong> start until you click the button below. Ensure you are ready.
+          </div>
+
+          <!-- Submit / Start Button -->
+          <div class="d-grid gap-2">
+            <button type="submit" id="btnStartExam" class="btn-korlance py-3" style="font-size: 1.1rem;" disabled>
+              <i class="fa-solid fa-play me-2"></i> I Agree & Start Examination
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Enable start button only when declaration is checked
+  const checkbox = document.getElementById('declaration_agreed');
+  const btnStart = document.getElementById('btnStartExam');
+
+  checkbox.addEventListener('change', function () {
+    if (this.checked) {
+      btnStart.removeAttribute('disabled');
+      btnStart.style.opacity = '1';
+      btnStart.style.cursor = 'pointer';
+    } else {
+      btnStart.setAttribute('disabled', 'true');
+      btnStart.style.opacity = '0.5';
+      btnStart.style.cursor = 'not-allowed';
+    }
+  });
+</script>
+{% endblock %}

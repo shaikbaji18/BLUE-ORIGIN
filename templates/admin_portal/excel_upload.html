@@ -1,0 +1,208 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Excel Batch Upload & Validation{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+
+    {% if not preview_mode %}
+    <!-- Upload Card -->
+    <div class="korlance-card mb-4">
+      <div class="korlance-card-header">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-file-excel text-success me-2"></i> Upload Candidates Spreadsheet (Excel .xlsx / .xls or
+          Google Sheets .csv)
+        </h3>
+        <span class="badge bg-light text-muted border">Smart Column & Domain AI Detection</span>
+      </div>
+
+      <p class="text-muted" style="font-size: 0.9rem;">
+        Upload candidate lists from Microsoft Excel, Google Sheets, or CSV exports. The smart ingestion engine
+        automatically scans multiple sheets, detects header locations on any row, normalizes mobile numbers (including
+        +91, spaces, and scientific notation), matches domains using fuzzy synonyms, and flags duplicates prior to
+        import.
+      </p>
+
+      <!-- Expected Format Banner -->
+      <div class="p-3 bg-light rounded border mb-4" style="border-color: var(--border-color) !important;">
+        <div class="fw-bold mb-2" style="font-size: 0.85rem; color: var(--deep-purple);">
+          <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Smart Auto-Detected Columns & Flexible Sheets:
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <span class="badge bg-white text-dark border p-2"
+            title="Matches: Name, Full Name, Candidate Name, Student Name, Applicant, or First + Last Name"><i
+              class="fa-solid fa-check text-success me-1"></i> Candidate / Student Name</span>
+          <span class="badge bg-white text-dark border p-2"
+            title="Matches: Mobile, Phone, Contact, WhatsApp (Cleans +91, floats, spaces)"><i
+              class="fa-solid fa-check text-success me-1"></i> Mobile / Phone Number</span>
+          <span class="badge bg-white text-dark border p-2"
+            title="Matches: Email, Email ID, Mail, Student Email, Email Address"><i
+              class="fa-solid fa-check text-success me-1"></i> Email ID / Address</span>
+          <span class="badge bg-white text-dark border p-2"
+            title="Matches: Domain, Course, Specialization, Stream, Track, Technology (Matches all 23 BLUE ORIGIN domains)"><i
+              class="fa-solid fa-check text-success me-1"></i> Domain / Course Chosen</span>
+        </div>
+        <div class="text-muted" style="font-size: 0.775rem;">
+          <i class="fa-solid fa-circle-check text-primary me-1"></i> <strong>Multi-Sheet Supported:</strong> Processes
+          all sheets in a workbook.<br>
+          <i class="fa-solid fa-circle-check text-primary me-1"></i> <strong>Any Header Row:</strong> Headers can start
+          on Row 1, Row 2, Row 3, or anywhere in the top 15 rows.<br>
+          <i class="fa-solid fa-circle-check text-primary me-1"></i> <strong>Supported File Formats:</strong>
+          <code>.xlsx</code>, <code>.xls</code>, <code>.csv</code> (Google Sheets export), <code>.tsv</code>.
+        </div>
+      </div>
+
+      <!-- Upload Form -->
+      <form method="POST" action="{% url 'admin_dashboard:excel_upload' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="p-5 text-center rounded border-2 border-dashed mb-4"
+          style="border: 2px dashed #CBD5E1; background-color: #F8FAFC; cursor: pointer;"
+          onclick="document.getElementById('excelFileInput').click();">
+          <div class="mb-3 fs-1" style="color: #2563EB;">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <h4 class="h6 font-weight-bold mb-1">Click to browse or drag and drop your spreadsheet here</h4>
+          <p class="text-muted mb-3" style="font-size: 0.825rem;">Microsoft Excel Spreadsheet (.xlsx, .xls) or Google
+            Sheets Export (.csv)</p>
+
+          <input type="file" name="excel_file" id="excelFileInput" class="d-none" accept=".xlsx, .xls, .csv, .tsv"
+            required onchange="document.getElementById('fileNameDisplay').textContent = this.files[0].name;">
+
+          <span class="btn-korlance-outline" style="font-size: 0.85rem;">
+            <i class="fa-solid fa-folder-open me-1"></i> Select Spreadsheet / CSV
+          </span>
+          <div id="fileNameDisplay" class="fw-bold mt-2 text-primary" style="font-size: 0.85rem;"></div>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn-korlance py-2 px-4">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> Upload & Validate Records
+          </button>
+        </div>
+      </form>
+    </div>
+
+    {% else %}
+    <!-- PREVIEW MODE -->
+    <div class="korlance-card mb-4">
+      <div class="korlance-card-header">
+        <div>
+          <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+            <i class="fa-solid fa-clipboard-check text-success me-2"></i> Spreadsheet Validation Preview
+          </h3>
+          <span class="text-muted" style="font-size: 0.8rem;">Review validated records and errors prior to saving</span>
+        </div>
+        <div class="d-flex gap-2">
+          <span class="badge bg-success p-2 fs-6">Valid: {{ valid_count }}</span>
+          {% if error_count > 0 %}
+          <span class="badge bg-danger p-2 fs-6">Errors: {{ error_count }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Valid Records Table -->
+      <h4 class="h6 font-weight-bold text-success mb-2">
+        <i class="fa-solid fa-circle-check me-1"></i> Valid Records Ready for Import ({{ valid_count }})
+      </h4>
+      <div class="table-responsive mb-4" style="max-height: 280px; overflow-y: auto;">
+        <table class="korlance-table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Student Name</th>
+              <th>College</th>
+              <th>Mobile Number</th>
+              <th>Email ID</th>
+              <th>Matched Domain</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in valid_rows %}
+            <tr>
+              <td>#{{ r.row_num }}</td>
+              <td>
+                <strong>{{ r.name }}</strong>
+                {% if r.is_existing %}
+                <span class="badge bg-light text-primary border ms-1" style="font-size: 0.65rem;">Existing</span>
+                {% else %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle ms-1"
+                  style="font-size: 0.65rem;">New</span>
+                {% endif %}
+              </td>
+              <td>{{ r.college|default:"-" }}</td>
+              <td>{{ r.mobile }}</td>
+              <td>{{ r.email }}</td>
+              <td><span class="badge-domain">{{ r.domain_name }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center py-3 text-muted">No valid rows found in file.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Error Records Table if any -->
+      {% if error_rows %}
+      <h4 class="h6 font-weight-bold text-danger mb-2">
+        <i class="fa-solid fa-circle-xmark me-1"></i> Records with Errors ({{ error_count }}) — Will be skipped
+      </h4>
+      <div class="table-responsive mb-4" style="max-height: 240px; overflow-y: auto;">
+        <table class="korlance-table">
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>Name</th>
+              <th>College</th>
+              <th>Mobile</th>
+              <th>Email</th>
+              <th>Domain</th>
+              <th>Validation Errors</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for err in error_rows %}
+            <tr style="background-color: #FEF2F2;">
+              <td>#{{ err.row_num }}</td>
+              <td>{{ err.name|default:"-" }}</td>
+              <td>{{ err.college|default:"-" }}</td>
+              <td>{{ err.mobile|default:"-" }}</td>
+              <td>{{ err.email|default:"-" }}</td>
+              <td>{{ err.domain_name|default:"-" }}</td>
+              <td class="text-danger" style="font-size: 0.825rem;">
+                {% for e in err.errors %}
+                <div>• {{ e }}</div>
+                {% endfor %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <!-- Confirmation Form -->
+      <form method="POST" action="{% url 'admin_dashboard:excel_upload' %}">
+        {% csrf_token %}
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+          <a href="{% url 'admin_dashboard:excel_upload' %}" class="btn btn-outline-secondary">
+            <i class="fa-solid fa-arrow-left me-1"></i> Discard & Upload New File
+          </a>
+
+          {% if valid_count > 0 %}
+          <button type="submit" name="confirm_import" value="1" class="btn-korlance py-2 px-4">
+            <i class="fa-solid fa-check-double me-1"></i> Confirm & Import {{ valid_count }} Valid Records
+          </button>
+          {% endif %}
+        </div>
+      </form>
+
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% comment %}
+Exact 3-Page BLUE ORIGIN Internship Offer Letter Visual Template
+Uses the official letterhead stationary and official stamped signature extracted from the reference PDF.
+{% endcomment %}
+<style>
+  .kl-ol-sheet {
+    position: relative;
+    background: #FFFFFF url('/static/img/offer_letter_letterhead.jpg') no-repeat center top / 100% 100%;
+    width: 100%;
+    max-width: 794px;
+    min-height: 1122px;
+    margin: 0 auto 24px;
+    padding: 136px 52px 120px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    border: 1px solid #E2E8F0;
+    color: #111827;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13.8px;
+    line-height: 1.5;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    page-break-after: always;
+    break-after: page;
+  }
+  .kl-ol-sheet:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .kl-ol-sheet-p2 p {
+    font-size: 13.1px;
+    line-height: 1.42;
+    margin-bottom: 0.55rem !important;
+  }
+  .kl-ol-sheet-p2 h4 {
+    font-size: 13.8px !important;
+    margin-bottom: 0.22rem !important;
+  }
+  .kl-ol-body {
+    position: relative;
+    z-index: 3;
+  }
+  @media print {
+    @page { size: A4; margin: 0; }
+    .no-print { display: none !important; }
+    body { background: #FFFFFF !important; }
+    .kl-ol-sheet {
+      height: 297mm;
+      min-height: 297mm;
+      box-shadow: none !important;
+      border: none !important;
+      margin: 0 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+
+<!-- PAGE 1 -->
+<div class="kl-ol-sheet">
+  <div class="kl-ol-body">
+    <h2 class="text-center fw-bold mb-4" style="font-size: 18px;">Internship Offer Letter</h2>
+    <p class="mb-3">Dear <strong class="kl-bind-name">{{ letter.candidate_name }}</strong>,</p>
+    <p class="mb-4">
+      We are pleased to offer you an internship as a <strong class="kl-bind-position">{{ letter.position }}</strong> with
+      <strong>Blue Origin Private Limited</strong>. This internship will provide practical experience, exposure to modern
+      <span class="kl-bind-domain-short">{{ letter.domain_short }}</span> development, and opportunities to work on real-world projects.
+    </p>
+
+    <h3 class="fw-bold mb-3" style="font-size: 15.5px;">Internship Summary</h3>
+    <div class="fw-bold mb-2">POSITION : <span class="kl-bind-position">{{ letter.position }}</span></div>
+    <div class="fw-bold mb-2">OFFER ID : <span class="kl-bind-offer-code">{{ letter.offer_code }}</span></div>
+    <div class="fw-bold mb-2">DURATION : <span class="kl-bind-duration">{{ letter.start_date_str }} to {{ letter.end_date_str }}</span> (6 Months)</div>
+    <div class="fw-bold mb-4">EMPLOYMENT : Internship</div>
+
+    <h3 class="fw-bold mb-2" style="font-size: 15.5px;">Role Overview</h3>
+    <p class="mb-4">
+      During the internship, you will work under the guidance of the assigned mentor and gain practical exposure
+      through project-based tasks and structured learning activities. Responsibilities will be assigned based on
+      business requirements, your skill level, and available opportunities. The internship will also help you
+      improve your technical knowledge, problem-solving ability, and professional work practices. Your
+      performance, conduct, and progress may be reviewed periodically throughout the internship.
+    </p>
+
+    <h3 class="fw-bold mb-2" style="font-size: 15.5px;">Key Expectations</h3>
+    <ul class="ps-4 mb-3">
+      <li class="mb-2">Maintain professional conduct, punctuality, and regular communication with the reporting manager.</li>
+      <li class="mb-2">Follow all information-security, confidentiality, acceptable-use, and data-protection requirements.</li>
+      <li class="mb-2">Complete assigned learning tasks, documentation, reviews, and status updates within agreed timelines.</li>
+      <li>Use company systems and credentials only for authorized internship activities.</li>
+    </ul>
+
+    <div class="p-3 rounded-2 mt-2" style="background: rgba(250, 245, 255, 0.9); border-left: 4px solid #7C1CE2; font-size: 13.2px;">
+      <strong>PPO &amp; Direct Company Referrals:</strong> Based on internship performance, you are eligible to get a
+      <strong>PPO (Pre-Placement Offer) with our 32+ collaborated companies</strong> and receive <strong>direct referrals from those companies</strong>.
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="kl-ol-sheet kl-ol-sheet-p2">
+  <div class="kl-ol-body">
+    <h3 class="fw-bold mb-3" style="font-size: 16px;">Internship Terms and Conditions</h3>
+
+    <h4 class="fw-bold mb-1" style="font-size: 14.5px;">1. Duration and commencement</h4>
+    <p class="mb-3">
+      The internship will be for a period of <strong>6 months</strong>, including <strong>45 days of training period</strong>
+      included within the internship tenure. The commencement date, attendance schedule, and team onboarding
+      instructions will be communicated by HR or the reporting manager.
+    </p>
+
+    <h4 class="fw-bold mb-1" style="font-size: 14.5px;">2. Work arrangement</h4>
+    <p class="mb-3">
+      The internship work arrangement may be offline or online depending on company requirements. You may be
+      required to attend the Bengaluru office, approved client locations, or remote sessions based on training,
+      meetings, evaluations, or operational needs.
+    </p>
+
+    <h4 class="fw-bold mb-1" style="font-size: 14.5px;">3. Stipend and expenses</h4>
+    <p class="mb-3">
+      The company will offer a monthly stipend of <strong>&#8377;{{ letter.stipend_monthly|default:15000 }}/-</strong> to selected candidates.
+      Candidates will gain hands-on industry experience by working on real-time projects. This opportunity
+      provides practical exposure while earning a competitive stipend.
+    </p>
+
+    <h4 class="fw-bold mb-1" style="font-size: 14.5px;">4. Confidentiality and security</h4>
+    <p class="mb-3">
+      You must protect confidential, proprietary, personal, client, and security-related information. Access
+      credentials, reports, findings, screenshots, code, documents, and internal communication must not be shared
+      without written authorization.
+    </p>
+
+    <h4 class="fw-bold mb-1" style="font-size: 14.5px;">5. Intellectual property</h4>
+    <p class="mb-3">
+      Work products created as part of assigned internship activities, including documentation, scripts, reports,
+      configurations, and research notes, will belong to Blue Origin Technologies Private Limited to the extent
+      permitted by applicable law.
+    </p>
+
+    <h4 class="fw-bold mb-1" style="font-size: 14.5px;">6. Work Mode</h4>
+    <p class="mb-3">The work mode will be either Offline (WFO / Onsite) or Online (Remote), depending on the company requirements.</p>
+
+    <h4 class="fw-bold mb-2" style="font-size: 14.5px;">7. Assigned Organization Enterprise Paid Tools (<span class="kl-bind-domain-short">{{ letter.domain_short }}</span> &ndash; 5 Tools)</h4>
+    <table class="table table-sm table-bordered mb-2" style="font-size: 12px; background: rgba(255,255,255,0.92);">
+      <thead style="background: #002080; color: #FFFFFF;">
+        <tr>
+          <th>Tool Name</th>
+          <th>Organization Usage</th>
+          <th class="text-end">Monthly</th>
+          <th class="text-end">Yearly</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in letter.tools_featured_5 %}
+        <tr>
+          <td class="fw-bold">{{ t.name }}</td>
+          <td>{{ t.use_case }}</td>
+          <td class="text-end">&#8377;{{ t.monthly_inr }}</td>
+          <td class="text-end">&#8377;{{ t.yearly_inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="font-size: 11.5px; color: #4B5563;">
+      <em>50% of internship organization tools licensing is paid by Blue Origin Pvt Ltd and 50% is candidate payable (refundable); remaining balance is adjusted in first month's stipend.</em>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="kl-ol-sheet">
+  <div class="kl-ol-body">
+    <p class="mb-3">
+      By accepting this offer, you agree to adhere to the policies of <strong>Blue Origin Private Limited</strong>,
+      including our anti-harassment, workplace conduct, and confidentiality policies, which apply to all interns.
+    </p>
+    <p class="mb-3">
+      This letter constitutes the entire and exclusive agreement between you and <strong>Blue Origin Private Limited</strong>
+      regarding your internship. It supersedes all previous discussions and agreements. Any changes or amendments
+      must be made in writing and signed by both parties.
+    </p>
+    <p class="mb-3">
+      We are excited to welcome you to the <strong>Blue Origin Private Limited</strong> team and look forward to your
+      valuable contributions. We believe this internship will provide you with a rewarding and enriching experience.
+    </p>
+    <p class="mb-4">
+      To confirm your acceptance of this offer, please sign below and return the signed letter at your earliest
+      convenience. If you have any questions or require further clarification, please feel free to contact us.
+    </p>
+
+    <p class="fw-bold mb-5">
+      I accept the internship with Blue Origin Private Limited under the terms and conditions set out in this letter.
+    </p>
+
+    <div class="mb-5">
+      <img src="/static/img/offer_letter_stamp_sign.png?v=2" alt="Blue Origin Private Limited Hyderabad Official Seal and Signature" style="width: 126px; height: auto; display: block; margin-bottom: 10px;">
+      <div>Warm regards,</div>
+      <div class="fw-bold">KALYAN S</div>
+      <div>Senior HR Manager</div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center pt-4 mt-4">
+      <div>SIGNATURE: _________________________</div>
+      <div>DATE: <span class="kl-bind-issue-date">{{ letter.issue_date_str }}</span></div>
+    </div>
+  </div>
+</div>

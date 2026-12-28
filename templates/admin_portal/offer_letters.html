@@ -1,0 +1,230 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block page_title %}6-Month Internship Offer Letter Generator{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+  <div>
+    <h1 class="h4 fw-semibold mb-1">Dedicated 6-Month Internship Offer Letter Console</h1>
+    <p class="text-muted small mb-0">
+      Select any candidate, edit Start Date &amp; End Date (6 months tenure including 45 days training, &#8377;15,000/- monthly stipend, and 5 domain paid tools), preview cleanly, and download PDF.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'admin_dashboard:send_payment_link' %}" class="btn btn-sm btn-outline-primary">
+      <i class="fa-solid fa-credit-card me-1"></i> Send Payment Link Console
+    </a>
+  </div>
+</div>
+
+<!-- Candidate Selection & Quick Offer Creation Row -->
+<div class="korlance-card mb-4 no-print">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <form method="GET" action="{% url 'admin_dashboard:offer_letters' %}" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search offer candidate name, email, or Offer ID...">
+        <button type="submit" class="btn btn-sm btn-primary fw-semibold px-3">Filter</button>
+        {% if q %}
+          <a href="{% url 'admin_dashboard:offer_letters' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        {% endif %}
+      </form>
+    </div>
+
+    {% if students_without_offer %}
+    <div class="col-md-7">
+      <form method="POST" action="{% url 'admin_dashboard:offer_letters' %}" class="d-flex gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_offer_for_student">
+        <select name="student_id" class="form-select form-select-sm" required>
+          <option value="">+ Prepare Offer Letter for another registered candidate...</option>
+          {% for st in students_without_offer %}
+            <option value="{{ st.id }}">{{ st.full_name }} ({{ st.email }}) &mdash; {{ st.domain.name }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-primary fw-semibold text-nowrap">
+          <i class="fa-solid fa-plus me-1"></i> Load Candidate
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if offers %}
+  <div class="table-responsive mt-3" style="max-height: 220px; overflow-y: auto;">
+    <table class="table table-sm korlance-table align-middle mb-0" style="font-size: 0.84rem;">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Domain</th>
+          <th>Offer ID</th>
+          <th>Tenure Dates (6 Months)</th>
+          <th>Payment Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for off in offers %}
+        <tr {% if selected_offer and off.id == selected_offer.id %}style="background: #EFF6FF;"{% endif %}>
+          <td>
+            <div class="fw-semibold">{{ off.student.full_name }}</div>
+            <div class="small text-muted">{{ off.student.email }}</div>
+          </td>
+          <td>{{ off.student.domain.name }}</td>
+          <td class="fw-semibold">{{ off.offer_code|default:"Auto KL-ES" }}</td>
+          <td class="tabular-nums">
+            {% if off.internship_start_date and off.internship_end_date %}
+              {{ off.internship_start_date|date:"d M Y" }} &rarr; {{ off.internship_end_date|date:"d M Y" }}
+            {% else %}
+              <span class="text-muted">Default 6-Month Window</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if off.status == 'paid' %}bg-success-subtle text-success{% else %}bg-light text-dark border{% endif %}">
+              {{ off.get_status_display }}
+            </span>
+          </td>
+          <td class="text-end text-nowrap">
+            <a href="{% url 'admin_dashboard:offer_letter_detail' off.id %}" class="btn btn-sm {% if selected_offer and off.id == selected_offer.id %}btn-primary{% else %}btn-outline-primary{% endif %} fw-semibold">
+              <i class="fa-solid fa-pen-to-square me-1"></i> Edit / Preview
+            </a>
+            <a href="{% url 'admin_dashboard:offer_letter_pdf' off.id %}" class="btn btn-sm btn-outline-success fw-semibold">
+              <i class="fa-solid fa-file-pdf me-1"></i> PDF
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="alert alert-light border mt-3 mb-0 small text-muted">No candidate offers found yet. Use the dropdown above to load a candidate or add one in Send Payment Link.</div>
+  {% endif %}
+</div>
+
+{% if selected_offer and letter %}
+<!-- Editable Fields Panel (Start Date, End Date, Offer ID, Position, Stipend) -->
+<div class="korlance-card mb-4 no-print">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="h6 fw-semibold mb-0">
+      <i class="fa-solid fa-calendar-days me-2 text-primary"></i> Edit Offer Letter Dates &amp; Details &mdash; {{ selected_offer.student.full_name }}
+    </h2>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="window.print()">
+        <i class="fa-solid fa-print me-1"></i> Print Preview
+      </button>
+      <a id="downloadLivePdfBtn" href="{% url 'admin_dashboard:offer_letter_pdf' selected_offer.id %}?start_date={{ letter.start_date_iso }}&end_date={{ letter.end_date_iso }}&offer_code={{ letter.offer_code|urlencode }}&position={{ letter.position|urlencode }}&issue_date={{ letter.issue_date_iso }}" class="btn btn-sm btn-outline-success fw-semibold">
+        <i class="fa-solid fa-file-pdf me-1"></i> Download 3-Page PDF
+      </a>
+      <form method="POST" action="{% url 'admin_dashboard:release_offer_letter' %}" data-async-mail="true" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="offer_id" value="{{ selected_offer.id }}">
+        <button type="submit" class="btn btn-sm btn-success fw-semibold">
+          <i class="fa-solid fa-paper-plane me-1"></i> {% if selected_offer.offer_letter_released %}Resend Offer Letter{% else %}Release &amp; Send Offer Letter{% endif %}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'admin_dashboard:offer_letter_detail' selected_offer.id %}" id="offerLetterEditorForm">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="save_offer_dates">
+    <input type="hidden" name="offer_id" value="{{ selected_offer.id }}">
+
+    <div class="row g-3 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold" for="olStartDate">Start Date *</label>
+        <input type="date" id="olStartDate" name="start_date" class="form-control form-control-sm" value="{{ letter.start_date_iso }}" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold" for="olEndDate">End Date (6 Months) *</label>
+        <input type="date" id="olEndDate" name="end_date" class="form-control form-control-sm" value="{{ letter.end_date_iso }}" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold" for="olIssueDate">Letter Date</label>
+        <input type="date" id="olIssueDate" name="issue_date" class="form-control form-control-sm" value="{{ letter.issue_date_iso }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold" for="olOfferCode">Offer ID</label>
+        <input type="text" id="olOfferCode" name="offer_code" class="form-control form-control-sm" value="{{ letter.offer_code }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold" for="olPosition">Position Title</label>
+        <input type="text" id="olPosition" name="position" class="form-control form-control-sm" value="{{ letter.position }}">
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary fw-semibold py-2">
+          <i class="fa-solid fa-floppy-disk me-1"></i> Save Dates
+        </button>
+      </div>
+    </div>
+    <input type="hidden" id="olStipend" name="stipend_monthly" value="{{ letter.stipend_monthly }}">
+  </form>
+</div>
+
+<!-- Exact 3-Page Offer Letter Live Preview -->
+<div class="p-3 rounded-3" style="background: #E2E8F0;">
+  {% include 'payments/offer_letter_pages.html' %}
+</div>
+
+<script>
+  (function () {
+    const startInput = document.getElementById('olStartDate');
+    const endInput = document.getElementById('olEndDate');
+    const issueInput = document.getElementById('olIssueDate');
+    const codeInput = document.getElementById('olOfferCode');
+    const posInput = document.getElementById('olPosition');
+    const pdfBtn = document.getElementById('downloadLivePdfBtn');
+    const basePdfUrl = "{% url 'admin_dashboard:offer_letter_pdf' selected_offer.id %}";
+
+    function fmtLongDate(isoStr) {
+      if (!isoStr) return '';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function addSixMonthsIso(isoStr) {
+      const parts = (isoStr || '').split('-');
+      if (parts.length !== 3) return '';
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const targetMonth = d.getMonth() + 6;
+      const target = new Date(d.getFullYear(), targetMonth, Math.min(d.getDate(), new Date(d.getFullYear(), targetMonth + 1, 0).getDate()));
+      const y = target.getFullYear();
+      const m = String(target.getMonth() + 1).padStart(2, '0');
+      const day = String(target.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function syncPreview() {
+      const startStr = fmtLongDate(startInput.value);
+      const endStr = fmtLongDate(endInput.value);
+      const issueStr = fmtLongDate(issueInput.value);
+      document.querySelectorAll('.kl-bind-duration').forEach(el => { el.textContent = `${startStr} to ${endStr}`; });
+      document.querySelectorAll('.kl-bind-issue-date').forEach(el => { el.textContent = issueStr; });
+      document.querySelectorAll('.kl-bind-offer-code').forEach(el => { el.textContent = codeInput.value; });
+      document.querySelectorAll('.kl-bind-position').forEach(el => { el.textContent = posInput.value; });
+
+      if (pdfBtn) {
+        const qs = new URLSearchParams({
+          start_date: startInput.value,
+          end_date: endInput.value,
+          issue_date: issueInput.value,
+          offer_code: codeInput.value,
+          position: posInput.value,
+        });
+        pdfBtn.href = `${basePdfUrl}?${qs.toString()}`;
+      }
+    }
+
+    startInput?.addEventListener('change', function () {
+      const autoEnd = addSixMonthsIso(startInput.value);
+      if (autoEnd && endInput) endInput.value = autoEnd;
+      syncPreview();
+    });
+    [endInput, issueInput, codeInput, posInput].forEach(el => el?.addEventListener('input', syncPreview));
+    syncPreview();
+  })();
+</script>
+{% endif %}
+{% endblock %}

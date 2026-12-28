@@ -1,0 +1,585 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Consolidated Examination Reports & Calendar{% endblock %}
+
+{% block admin_content %}
+<style>
+  .cal-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .cal-table {
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 5px;
+    margin-bottom: 0;
+  }
+
+  .cal-table th {
+    width: 14.28%;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #475569;
+    background: #F1F5F9;
+    padding: 6px 2px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+  }
+
+  .cal-table td {
+    width: 14.28%;
+    height: 52px;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .cal-box-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 48px;
+    padding: 4px 2px;
+    border-radius: 8px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    text-decoration: none;
+    color: #001650;
+    transition: all 0.16s ease;
+  }
+
+  .cal-box-link:hover {
+    border-color: #2563EB;
+    background: #EFF6FF;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+  }
+
+  .cal-box-link.has-records {
+    background: #F8FAFC;
+    border-color: #BFDBFE;
+  }
+
+  .cal-box-link.is-today {
+    border: 2px solid #2563EB;
+    font-weight: 700;
+  }
+
+  .cal-box-link.is-selected {
+    background: #2563EB !important;
+    border-color: #2563EB !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25) !important;
+  }
+
+  .cal-box-link.is-selected .cal-num {
+    color: #FFFFFF !important;
+    font-weight: 800;
+  }
+
+  .cal-box-link.is-selected .cal-badge {
+    background: #FFFFFF !important;
+    color: #2563EB !important;
+  }
+
+  .cal-num {
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cal-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #2563EB;
+    color: #FFFFFF;
+  }
+
+  .cal-empty-cell {
+    width: 100%;
+    height: 100%;
+    min-height: 48px;
+    background: #F8FAFC;
+    border-radius: 8px;
+    border: 1px dashed #E2E8F0;
+  }
+
+  .report-control-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .sub-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .tab-pill {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #001650;
+    font-size: 0.825rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .tab-pill:hover,
+  .tab-pill.active {
+    background: #2563EB;
+    color: #FFFFFF;
+    border-color: #2563EB;
+  }
+</style>
+
+<!-- Master Top Section: Dynamic Month Calendar Square Box & Report Control Panels -->
+<div class="row g-4 mb-4">
+  <!-- 1. Left: Dynamic Month Calendar Square Box -->
+  <div class="col-lg-6 col-xl-5">
+    <div class="cal-card">
+      <!-- Calendar Header & Navigation Controls -->
+      <div class="d-flex justify-content-between align-items-center pb-3 mb-2 border-bottom">
+        <div>
+          <h2 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+            <i class="fa-solid fa-calendar-days text-primary me-2"></i> {{ current_month_label }}
+          </h2>
+          <small class="text-muted" style="font-size: 0.775rem;">Interactive Month Assessment Calendar</small>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <a href="?month={{ prev_month_str }}&date={{ selected_date_str }}&domain={{ selected_domain }}&view={{ view_mode }}"
+            class="btn btn-sm btn-outline-secondary py-1 px-2 fw-bold" title="Previous Month">
+            <i class="fa-solid fa-chevron-left"></i>
+          </a>
+          <a href="?month={{ today|date:'Y-m' }}&date={{ today_str }}&domain={{ selected_domain }}&view={{ view_mode }}"
+            class="btn btn-sm btn-outline-primary py-1 px-2 fw-bold" style="font-size: 0.775rem;">
+            Today
+          </a>
+          <a href="?month={{ next_month_str }}&date={{ selected_date_str }}&domain={{ selected_domain }}&view={{ view_mode }}"
+            class="btn btn-sm btn-outline-secondary py-1 px-2 fw-bold" title="Next Month">
+            <i class="fa-solid fa-chevron-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- 7-Column Calendar Grid Table (Guaranteed 7 Columns) -->
+      <table class="cal-table">
+        <thead>
+          <tr>
+            <th>Mon</th>
+            <th>Tue</th>
+            <th>Wed</th>
+            <th>Thu</th>
+            <th>Fri</th>
+            <th>Sat</th>
+            <th>Sun</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for week in calendar_weeks %}
+          <tr>
+            {% for day in week %}
+            <td>
+              {% if day.day %}
+              <a href="?date={{ day.date_str }}&month={{ cal_year }}-{{ cal_month|stringformat:'02d' }}&domain={{ selected_domain }}&view=day"
+                class="cal-box-link {% if day.has_records %}has-records{% endif %} {% if day.is_today %}is-today{% endif %} {% if day.is_selected %}is-selected{% endif %}"
+                title="{{ day.date_str }}: {{ day.count }} candidate(s)">
+                <span class="cal-num">{{ day.day }}</span>
+                {% if day.has_records %}
+                <span class="cal-badge">{{ day.count }}</span>
+                {% else %}
+                <span style="height: 14px;"></span>
+                {% endif %}
+              </a>
+              {% else %}
+              <div class="cal-empty-cell"></div>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- Calendar Legend & Help -->
+      <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top" style="font-size: 0.775rem;">
+        <span class="text-muted">
+          <i class="fa-solid fa-hand-pointer text-primary me-1"></i> Click any day to view that day's roster.
+        </span>
+        <div class="d-flex align-items-center gap-2">
+          <span class="d-inline-flex align-items-center gap-1">
+            <span class="badge rounded-pill" style="background: #2563EB; color: #fff;">●</span> Exam Records
+          </span>
+          <span class="d-inline-flex align-items-center gap-1">
+            <span class="badge rounded-pill bg-primary text-white">●</span> Active Day
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Right: Day Sheet Buttons & Month Report Buttons Panel -->
+  <div class="col-lg-6 col-xl-7">
+    <div class="report-control-card">
+      <div>
+        <div class="mb-3">
+          <h3 class="h5 font-weight-bold mb-1" style="color: var(--deep-purple);">
+            <i class="fa-solid fa-file-excel text-success me-2"></i> Assessment Reports & Dispatch Panel
+          </h3>
+          <p class="text-muted mb-0" style="font-size: 0.85rem;">
+            Generate corporate Excel sheets or dispatch directly to team mail (<strong>{{ team_email }}</strong>).
+          </p>
+        </div>
+
+        <!-- A. Day Sheet Control Card -->
+        <div class="sub-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+            <div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold px-2 py-1"
+                style="font-size: 0.75rem;">
+                <i class="fa-regular fa-calendar-check me-1"></i> DAY SHEET REPORT
+              </span>
+              <h4 class="h6 font-weight-bold mt-1 mb-0" style="color: #211A2E;">
+                Selected Date: <span style="color: var(--primary-purple);">{{ selected_date_formatted }}</span>
+              </h4>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-light text-dark border fw-bold" style="font-size: 0.8rem;">
+                {{ selected_day_count }} Candidates Attempted
+              </span>
+            </div>
+          </div>
+          <p class="text-muted mb-3" style="font-size: 0.8rem;">
+            Exports all candidates evaluated on {{ selected_date_formatted }} with verified scores, correct count, and
+            performance category.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2">
+            <!-- 1. Download Day Sheet Button -->
+            <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="download_day_sheet">
+              <input type="hidden" name="target_date" value="{{ selected_date_str }}">
+              <button type="submit"
+                class="btn btn-success py-2 px-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
+                style="font-size: 0.85rem;">
+                <i class="fa-solid fa-file-arrow-down fs-6"></i> Download Day Sheet (.xlsx)
+              </button>
+            </form>
+
+            <!-- 2. Send Day Sheet to Team Mail Button -->
+            <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline" data-async-mail="true"
+              data-confirm="Send Day Sheet Excel report for {{ selected_date_formatted }} ({{ selected_day_count }} candidates) to {{ team_email }}?">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="email_day_sheet">
+              <input type="hidden" name="target_date" value="{{ selected_date_str }}">
+              <input type="hidden" name="team_email" value="{{ team_email }}">
+              <button type="submit"
+                class="btn btn-primary py-2 px-3 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+                style="font-size: 0.85rem;">
+                <i class="fa-solid fa-paper-plane fs-6"></i> Send Day Sheet to Team Mail
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- B. Month Report Control Card -->
+        <div class="sub-panel mb-0">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+            <div>
+              <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle fw-bold px-2 py-1"
+                style="font-size: 0.75rem;">
+                <i class="fa-solid fa-calendar-week me-1"></i> FULL MONTH REPORT
+              </span>
+              <h4 class="h6 font-weight-bold mt-1 mb-0" style="color: #211A2E;">
+                Selected Month: <span style="color: #0284C7;">{{ current_month_label }}</span>
+              </h4>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-light text-dark border fw-bold" style="font-size: 0.8rem;">
+                {{ month_total_count }} Candidates Total
+              </span>
+            </div>
+          </div>
+          <p class="text-muted mb-3" style="font-size: 0.8rem;">
+            Exports all candidate examination records across {{ current_month_label }} with complete domain breakdowns
+            and proctoring logs.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2">
+            <!-- 1. Download Month Report Button -->
+            <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="download_month_report">
+              <input type="hidden" name="target_year" value="{{ cal_year }}">
+              <input type="hidden" name="target_month" value="{{ cal_month }}">
+              <button type="submit"
+                class="btn py-2 px-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm text-white"
+                style="background-color: #0284C7; font-size: 0.85rem;">
+                <i class="fa-solid fa-file-excel fs-6"></i> Download Month Report (.xlsx)
+              </button>
+            </form>
+
+            <!-- 2. Send Month Report to Team Mail Button -->
+            <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline" data-async-mail="true"
+              data-confirm="Send Full Month Excel report for {{ current_month_label }} ({{ month_total_count }} candidates) to {{ team_email }}?">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="email_month_report">
+              <input type="hidden" name="target_year" value="{{ cal_year }}">
+              <input type="hidden" name="target_month" value="{{ cal_month }}">
+              <input type="hidden" name="team_email" value="{{ team_email }}">
+              <button type="submit"
+                class="btn py-2 px-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm text-white"
+                style="background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%); font-size: 0.85rem;">
+                <i class="fa-solid fa-envelope-circle-check fs-6"></i> Send Month Report to Team Mail
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Master Tools Footer -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between pt-3 mt-3 border-top gap-2">
+        <span class="text-muted" style="font-size: 0.775rem;">
+          <i class="fa-solid fa-envelope text-primary me-1"></i> Admin Recipient: <strong>{{ team_email }}</strong>
+        </span>
+        <div class="d-flex flex-wrap gap-2">
+          <!-- Paid Candidates List (Date & Time) -->
+          <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="download_paid_excel">
+            <button type="submit" class="btn btn-sm btn-success py-1 px-2 fw-bold shadow-sm"
+              style="font-size: 0.775rem;"
+              title="Download verified Excel of Paid Candidates with payment, registration, and exam date & time attributes">
+              <i class="fa-solid fa-file-excel me-1"></i> Paid Candidates Sheet (Date & Time) ({{ paid_count }})
+            </button>
+          </form>
+
+          <!-- Google Sheets Export -->
+          <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="download_google_sheets">
+            <button type="submit" class="btn btn-sm py-1 px-2 fw-bold text-white"
+              style="background-color: #0F9D58; font-size: 0.775rem;">
+              <i class="fa-solid fa-table me-1"></i> Google Sheets CSV
+            </button>
+          </form>
+
+          <!-- Consolidated Excel (All Time) -->
+          <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="download_excel">
+            <button type="submit" class="btn btn-sm btn-outline-secondary py-1 px-2 fw-bold"
+              style="font-size: 0.775rem;">
+              <i class="fa-solid fa-download me-1"></i> All-Time Master Sheet
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Candidate Assessment Data Table Section -->
+<div class="korlance-card mb-4">
+  <div class="korlance-card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h3 class="h6 font-weight-bold mb-1" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-table-list text-primary me-2"></i> {{ active_view_label }}
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Candidate records with domain choice, score, category, and interview dispatch actions.
+      </span>
+    </div>
+
+    <!-- View Mode Tabs & Domain Filter -->
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <!-- View mode switch -->
+      <div class="d-inline-flex gap-1">
+        <a href="?date={{ selected_date_str }}&month={{ cal_year }}-{{ cal_month|stringformat:'02d' }}&domain={{ selected_domain }}&view=day"
+          class="tab-pill {% if view_mode == 'day' %}active{% endif %}">
+          <i class="fa-regular fa-calendar-day me-1"></i> Selected Day ({{ selected_day_count }})
+        </a>
+        <a href="?date={{ selected_date_str }}&month={{ cal_year }}-{{ cal_month|stringformat:'02d' }}&domain={{ selected_domain }}&view=month"
+          class="tab-pill {% if view_mode == 'month' %}active{% endif %}">
+          <i class="fa-solid fa-calendar-week me-1"></i> Month List ({{ month_total_count }})
+        </a>
+        <a href="?date={{ selected_date_str }}&month={{ cal_year }}-{{ cal_month|stringformat:'02d' }}&domain={{ selected_domain }}&view=all"
+          class="tab-pill {% if view_mode == 'all' %}active{% endif %}">
+          <i class="fa-solid fa-list me-1"></i> All Time ({{ all_completed_count }})
+        </a>
+      </div>
+
+      <!-- Domain filter -->
+      <form method="GET" class="d-flex align-items-center gap-1 ms-1">
+        <input type="hidden" name="date" value="{{ selected_date_str }}">
+        <input type="hidden" name="month" value="{{ cal_year }}-{{ cal_month|stringformat:'02d' }}">
+        <input type="hidden" name="view" value="{{ view_mode }}">
+        <select name="domain" class="form-select form-select-sm" onchange="this.form.submit()"
+          style="min-width: 170px;">
+          <option value="">All {{ domains|length|default:23 }} Domains</option>
+          {% for d in domains %}
+            {% if selected_domain == d.slug %}
+            <option value="{{ d.slug }}" selected>{{ d.name }}</option>
+            {% else %}
+            <option value="{{ d.slug }}">{{ d.name }}</option>
+            {% endif %}
+          {% endfor %}
+        </select>
+        {% if selected_domain %}
+        <a href="?date={{ selected_date_str }}&month={{ cal_year }}-{{ cal_month|stringformat:'02d' }}&view={{ view_mode }}"
+          class="btn btn-sm btn-outline-secondary" title="Clear Filter">
+          <i class="fa-solid fa-xmark"></i>
+        </a>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="korlance-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Candidate Name</th>
+          <th>College / Institution</th>
+          <th>Phone Number</th>
+          <th>Email ID</th>
+          <th>Domain Chosen</th>
+          <th class="text-center">Marks Obtained (/60)</th>
+          <th class="text-center">Category</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in completed_candidates %}
+        {% with res=s.results.all|first %}
+        <tr>
+          <td class="text-muted">{{ forloop.counter }}</td>
+          <td>
+            <strong class="text-dark">{{ s.full_name }}</strong>
+            {% if s.source == 'excel_import' %}
+            <span class="badge bg-light text-muted border ms-1" style="font-size: 0.65rem;">Excel</span>
+            {% endif %}
+            {% if s.assigned_interviewer %}
+            <div class="mt-1">
+              <span class="badge"
+                style="background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%); color: #FFFFFF; font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 5px;">
+                <i class="fa-solid fa-user-tie me-1"></i> {{ s.assigned_interviewer }}
+              </span>
+            </div>
+            {% endif %}
+          </td>
+          <td>
+            <span class="text-dark" style="font-size: 0.825rem;">{{ s.college_name|default:"-" }}</span>
+          </td>
+          <td class="font-monospace text-muted" style="font-size: 0.85rem; white-space: nowrap;">
+            {{ s.mobile_number }}
+          </td>
+          <td style="white-space: nowrap;">
+            <a href="mailto:{{ s.email }}" class="email-link">
+              <i class="fa-regular fa-envelope me-1 text-muted"></i>{{ s.email }}
+            </a>
+          </td>
+          <td>
+            <span class="badge-domain" style="font-size: 0.775rem; padding: 3px 8px;">
+              {{ s.domain.name }}
+            </span>
+          </td>
+          <td class="text-center">
+            {% if res %}
+            <span class="fw-bold fs-6" style="color: var(--primary-purple);">
+              {{ res.total_marks_obtained }} / 60
+            </span>
+            <div class="text-muted" style="font-size: 0.75rem;">({{ res.percentage }}%)</div>
+            {% else %}
+            {% if s.exam_status == 'in_progress' %}
+            <span class="badge bg-primary" style="font-size: 0.75rem;"><i class="fa-solid fa-spinner fa-spin me-1"></i>
+              In Progress</span>
+            {% else %}
+            <span class="badge bg-secondary" style="font-size: 0.75rem;">Not Attempted</span>
+            {% endif %}
+            {% endif %}
+          </td>
+          <td class="text-center">
+            {% if res %}
+            {% if s.exam_status == 'auto_submitted' %}
+            <span class="badge bg-success" style="font-size: 0.8rem; padding: 4px 10px;"><i
+                class="fa-solid fa-robot me-1"></i> Auto-Submitted</span>
+            {% elif res.category_code == 1 %}
+            <span class="badge bg-success" style="font-size: 0.8rem; padding: 4px 10px;">Category 1 - Excellent</span>
+            {% elif res.category_code == 2 %}
+            <span class="badge bg-primary" style="font-size: 0.8rem; padding: 4px 10px;">Category 2 - Good</span>
+            {% else %}
+            <span class="badge bg-warning text-dark" style="font-size: 0.8rem; padding: 4px 10px;">Category 3 - Needs
+              Improvement</span>
+            {% endif %}
+            {% else %}
+            <span class="badge bg-light text-muted border" style="font-size: 0.75rem;">Under Assessment</span>
+            {% endif %}
+          </td>
+          <!-- Audit & Delete Actions -->
+          <td class="text-center">
+            <div class="d-inline-flex gap-1 align-items-center">
+              <a href="{% url 'admin_dashboard:student_detail' s.id %}" class="btn btn-sm btn-outline-secondary"
+                style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="View Audit">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+
+              <!-- Admin Delete Button -->
+              <form method="POST" action="{% url 'admin_dashboard:student_delete' s.id %}" class="d-inline"
+                onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger"
+                  style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Delete Candidate Entry">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr>
+          <td colspan="9" class="text-center py-5 text-muted">
+            <i class="fa-solid fa-calendar-xmark fs-2 mb-2 d-block text-muted"></i>
+            {% if view_mode == 'day' %}
+            No candidate assessment records found for selected date: <strong>{{ selected_date_formatted }}</strong>.<br>
+            <span style="font-size: 0.85rem;">Click any other date on the calendar, or switch to <a
+                href="?date={{ selected_date_str }}&month={{ cal_year }}-{{ cal_month|stringformat:'02d' }}&view=month"
+                class="fw-bold text-primary">Month List</a> to see candidates.</span>
+            {% else %}
+            No candidate results found matching the selected filter.
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

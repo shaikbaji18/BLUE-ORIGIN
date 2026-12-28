@@ -1,0 +1,934 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block page_title %}Send Payment Link &amp; Candidate Offers{% endblock %}
+
+{% block extra_head %}
+<style>
+  .offer-kpi-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .offer-kpi-card:hover { transform: translateY(-2px); border-color: #CBD5E1; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
+  .offer-kpi-card.is-active { border-color: #2563EB; background: #EFF6FF; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); }
+  .offer-kpi-num { font-size: 1.55rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .offer-kpi-label { font-size: 0.75rem; font-weight: 600; color: #6B7280; margin-top: 2px; }
+  .offer-kpi-icon { width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .offer-status-pill { font-size: 0.74rem; font-weight: 700; padding: 0.3rem 0.65rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+  .offer-input-sm { font-size: 0.8rem; padding: 0.35rem 0.55rem; min-height: 34px; }
+  .success-check-pop { animation: popCheck 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+  @keyframes popCheck { 0% { transform: scale(0.85); opacity: 0; } 70% { transform: scale(1.02); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+
+  /* Responsive Mobile Card Layout for Payment Roster Table */
+  @media (max-width: 767.98px) {
+    .payment-table thead { display: none; }
+    .payment-table, .payment-table tbody, .payment-table tr, .payment-table td { display: block; width: 100%; }
+    .payment-table tr {
+      background: #FFFFFF;
+      border: 1px solid #E6E0F5;
+      border-radius: 14px;
+      padding: 0.85rem;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 4px 12px rgba(37, 8, 78, 0.05);
+    }
+    .payment-table td {
+      border: none !important;
+      padding: 0.35rem 0 !important;
+      text-align: left !important;
+    }
+    .payment-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6B7280;
+      margin-bottom: 0.2rem;
+    }
+    .mobile-full-btn { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offer-kpi-card, .success-check-pop { animation: none !important; transition: none !important; }
+  }
+</style>
+{% endblock %}
+
+{% block admin_content %}
+{% if sent_banner_count %}
+<div class="alert alert-success border-success shadow-sm d-flex align-items-center justify-content-between gap-3 mb-4 success-check-pop" role="alert">
+  <div class="d-flex align-items-center gap-3">
+    <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; flex-shrink: 0;">
+      <i class="fa-solid fa-check fs-5"></i>
+    </div>
+    <div>
+      <div class="fw-bold">Official Offer &amp; Payment Email Dispatched ({{ sent_banner_count }} Sent)</div>
+      <div class="small mb-0">Status updated cleanly. Payments mark <strong>Paid</strong> automatically only from verified Razorpay data.</div>
+    </div>
+  </div>
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endif %}
+
+<!-- Responsive Offer Status KPI Grid -->
+<div class="row g-2 g-md-3 mb-4">
+  <div class="col-6 col-sm-4 col-xl-2">
+    <a href="{% url 'admin_dashboard:send_payment_link' %}" class="offer-kpi-card {% if not selected_status %}is-active{% endif %}">
+      <div>
+        <div class="offer-kpi-num" style="color: #001650;">{{ counts.total }}</div>
+        <div class="offer-kpi-label">Total Roster</div>
+      </div>
+      <span class="offer-kpi-icon" style="background: #EFF6FF; color: #2563EB;"><i class="fa-solid fa-users"></i></span>
+    </a>
+  </div>
+  <div class="col-6 col-sm-4 col-xl-2">
+    <a href="{% url 'admin_dashboard:send_payment_link' %}?status=not_sent" class="offer-kpi-card {% if selected_status == 'not_sent' %}is-active{% endif %}">
+      <div>
+        <div class="offer-kpi-num text-secondary">{{ counts.not_sent }}</div>
+        <div class="offer-kpi-label">Not Sent</div>
+      </div>
+      <span class="offer-kpi-icon" style="background: #F3F4F6; color: #4B5563;"><i class="fa-regular fa-clock"></i></span>
+    </a>
+  </div>
+  <div class="col-6 col-sm-4 col-xl-2">
+    <a href="{% url 'admin_dashboard:send_payment_link' %}?status=sent" class="offer-kpi-card {% if selected_status == 'sent' %}is-active{% endif %}">
+      <div>
+        <div class="offer-kpi-num text-primary">{{ counts.sent }}</div>
+        <div class="offer-kpi-label">Sent</div>
+      </div>
+      <span class="offer-kpi-icon" style="background: #EFF6FF; color: #2563EB;"><i class="fa-solid fa-paper-plane"></i></span>
+    </a>
+  </div>
+  <div class="col-6 col-sm-4 col-xl-2">
+    <a href="{% url 'admin_dashboard:send_payment_link' %}?status=opened" class="offer-kpi-card {% if selected_status == 'opened' %}is-active{% endif %}">
+      <div>
+        <div class="offer-kpi-num" style="color: #7C3AED;">{{ counts.opened }}</div>
+        <div class="offer-kpi-label">Opened Offer</div>
+      </div>
+      <span class="offer-kpi-icon" style="background: #F5F3FF; color: #7C3AED;"><i class="fa-solid fa-eye"></i></span>
+    </a>
+  </div>
+  <div class="col-6 col-sm-4 col-xl-2">
+    <a href="{% url 'admin_dashboard:send_payment_link' %}?status=failed" class="offer-kpi-card {% if selected_status == 'failed' %}is-active{% endif %}">
+      <div>
+        <div class="offer-kpi-num text-danger">{{ counts.failed }}</div>
+        <div class="offer-kpi-label">Failed</div>
+      </div>
+      <span class="offer-kpi-icon" style="background: #FEF2F2; color: #DC2626;"><i class="fa-solid fa-triangle-exclamation"></i></span>
+    </a>
+  </div>
+  <div class="col-6 col-sm-4 col-xl-2">
+    <a href="{% url 'admin_dashboard:send_payment_link' %}?status=paid" class="offer-kpi-card {% if selected_status == 'paid' %}is-active{% endif %}">
+      <div>
+        <div class="offer-kpi-num text-success">{{ counts.paid }}</div>
+        <div class="offer-kpi-label">Verified Paid</div>
+      </div>
+      <span class="offer-kpi-icon" style="background: #ECFDF5; color: #059669;"><i class="fa-solid fa-shield-check"></i></span>
+    </a>
+  </div>
+</div>
+
+<div class="korlance-card">
+  <!-- Header & Toolbar Buttons -->
+  <div class="korlance-card-header flex-wrap gap-2">
+    <div>
+      <h3 class="h6 fw-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-credit-card text-primary me-2"></i> Send Payment Link &amp; Personalized Offer Console
+      </h3>
+      <span class="text-muted" style="font-size: 0.78rem;">
+        Configure per-candidate Razorpay HTTPS links and performance pricing. Status marks <strong>Paid</strong> strictly from verified Razorpay webhooks/API.
+      </span>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-sm btn-primary fw-bold" data-bs-toggle="modal" data-bs-target="#modalAddPaymentCandidate">
+        <i class="fa-solid fa-user-plus me-1"></i> + Add Candidate
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="modal" data-bs-target="#modalCsvImport">
+        <i class="fa-solid fa-file-csv me-1"></i> CSV Import
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-dark fw-bold" data-bs-toggle="modal" data-bs-target="#modalPartnerLogos">
+        <i class="fa-solid fa-building-shield me-1"></i> Partners ({{ partners|length }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <form method="GET" action="{% url 'admin_dashboard:send_payment_link' %}" class="row g-2 align-items-center mb-3">
+    <div class="col-12 col-md-4">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search name, email, phone, college...">
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select name="domain" class="form-select form-select-sm">
+        <option value="">All Domains ({{ domains|length }})</option>
+        {% for d in domains %}
+          {% if selected_domain == d.slug %}
+            <option value="{{ d.slug }}" selected>{{ d.name }}</option>
+          {% else %}
+            <option value="{{ d.slug }}">{{ d.name }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        <option value="not_sent" {% if selected_status == 'not_sent' %}selected{% endif %}>Not sent ({{ counts.not_sent }})</option>
+        <option value="sent" {% if selected_status == 'sent' %}selected{% endif %}>Sent ({{ counts.sent }})</option>
+        <option value="opened" {% if selected_status == 'opened' %}selected{% endif %}>Opened ({{ counts.opened }})</option>
+        <option value="failed" {% if selected_status == 'failed' %}selected{% endif %}>Failed ({{ counts.failed }})</option>
+        <option value="paid" {% if selected_status == 'paid' %}selected{% endif %}>Paid ({{ counts.paid }})</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-sm btn-dark fw-bold flex-grow-1">Filter</button>
+      {% if q or selected_domain or selected_status %}
+        <a href="{% url 'admin_dashboard:send_payment_link' %}" class="btn btn-sm btn-outline-secondary" title="Clear Filters"><i class="fa-solid fa-xmark"></i></a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Quick Apply Default Link / Pricing to Selected Rows -->
+  <div class="p-3 rounded mb-3" style="background: #F8FAFC; border: 1px dashed #CBD5E1;">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label class="form-label fw-bold mb-1" style="font-size: 0.76rem; color: var(--deep-purple);">Quick-Fill Razorpay Link (HTTPS) for Selected</label>
+        <input type="url" id="bulkRazorpayLink" class="form-control form-control-sm" placeholder="https://rzp.io/l/your-payment-link">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-bold mb-1" style="font-size: 0.76rem; color: var(--deep-purple);">Actual Price (₹)</label>
+        <input type="number" step="0.01" id="bulkActualPrice" class="form-control form-control-sm" placeholder="7999">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label fw-bold mb-1" style="font-size: 0.76rem; color: var(--deep-purple);">Payable Price (₹)</label>
+        <input type="number" step="0.01" id="bulkDiscountedPrice" class="form-control form-control-sm" placeholder="4999">
+      </div>
+      <div class="col-12 col-md-3 d-grid">
+        <button type="button" id="applyBulkValuesBtn" class="btn btn-sm btn-outline-primary fw-bold">
+          <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Apply to Selected Rows
+        </button>
+      </div>
+      <div class="col-12 small text-muted" style="font-size: 0.74rem;">
+        <i class="fa-solid fa-circle-info me-1 text-primary"></i> Standard Actual Internship Price: <strong>₹7,999</strong> (payable fee varies based on requirements &amp; college collaborations).
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Batch Preview, Send & Resend Form -->
+  <form method="POST" action="{% url 'admin_dashboard:send_payment_offer_batch' %}" id="batchSendOfferForm">
+    {% csrf_token %}
+    <input type="hidden" name="force_resend" id="forceResendInput" value="0">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <input type="checkbox" id="selectAllPaymentRows" style="width: 18px; height: 18px; cursor: pointer;">
+        <label for="selectAllPaymentRows" class="fw-bold small mb-0" style="cursor: pointer;">Select All Candidates</label>
+        <span id="selectedCountBadge" class="badge bg-light text-dark border">0 selected</span>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mobile-full-btn">
+        <span id="batchErrorAlert" class="text-danger small fw-semibold d-none w-100"></span>
+        <button type="button" id="releaseOfferSelectedBatchBtn" class="btn btn-success fw-bold px-3 py-2 flex-grow-1 flex-md-grow-0" title="Release &amp; Email Official 6-Month Offer Letter PDF to Selected Candidates">
+          <i class="fa-solid fa-file-signature me-1"></i> Release Offer Letter
+        </button>
+        <button type="button" id="resendSelectedBatchBtn" class="btn btn-outline-warning text-dark fw-bold px-3 py-2 flex-grow-1 flex-md-grow-0" title="Resend Payment Link to selected candidates cleanly">
+          <i class="fa-solid fa-rotate-right me-1"></i> Resend Selected
+        </button>
+        <button type="button" id="previewAndSendBatchBtn" class="btn-korlance px-3 py-2 fw-bold flex-grow-1 flex-md-grow-0">
+          <i class="fa-solid fa-paper-plane me-1"></i> Preview &amp; Send Payment Link
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="korlance-table payment-table align-middle">
+        <thead>
+          <tr>
+            <th style="width: 36px;"><i class="fa-solid fa-check-double text-muted"></i></th>
+            <th>Candidate</th>
+            <th>Domain</th>
+            <th style="min-width: 215px;">Razorpay Link (Blank = Auto UPI QR)</th>
+            <th style="width: 115px;">Actual (₹)</th>
+            <th style="width: 120px;">Offer Price (₹)</th>
+            <th>Offer Status</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          {% with s=row.student o=row.offer st=row.status %}
+          <tr data-student-id="{{ s.id }}">
+            <td>
+              <input type="checkbox" name="selected_students" value="{{ s.id }}" class="payment-row-checkbox" style="width: 18px; height: 18px; cursor: pointer;">
+            </td>
+            <td data-label="Candidate">
+              <div class="fw-bold text-dark">{{ s.full_name }}</div>
+              <div class="small text-muted text-break">{{ s.email }}</div>
+              <div class="small text-muted"><i class="fa-solid fa-phone me-1"></i>{{ s.mobile_number }}</div>
+            </td>
+            <td data-label="Domain"><span class="badge-domain">{{ s.domain.name }}</span></td>
+            <td data-label="Razorpay Link (HTTPS)">
+              <input type="url" name="razorpay_link_{{ s.id }}" value="{% if o %}{{ o.razorpay_link }}{% endif %}" class="form-control form-control-sm offer-input-sm row-rzp-link" placeholder="Blank = Auto UPI QR (heisenberg00@pytes)" {% if st == 'paid' %}readonly{% endif %}>
+              {% if o and o.payment_method == 'upi_auto' %}
+                <span class="badge bg-info-subtle text-info-emphasis border mt-1 me-1" style="font-size: 0.7rem;">
+                  <i class="fa-solid fa-qrcode me-1"></i>Auto UPI QR (₹{{ o.upi_amount|default:o.discounted_price }})
+                </span>
+              {% endif %}
+              {% if o %}
+                <a href="{% url 'payments:candidate_offer' o.offer_token %}" target="_blank" rel="noopener" class="small text-decoration-none d-inline-block mt-1">
+                  <i class="fa-solid fa-arrow-up-right-from-square me-1"></i>Open Candidate Offer Page
+                </a>
+              {% endif %}
+            </td>
+            <td data-label="Actual Price (₹)">
+              <input type="number" step="0.01" name="actual_price_{{ s.id }}" value="{% if o %}{{ o.actual_price }}{% endif %}" class="form-control form-control-sm offer-input-sm row-actual-price" placeholder="7999" {% if st == 'paid' %}readonly{% endif %}>
+            </td>
+            <td data-label="Price After Performance (₹)">
+              <input type="number" step="0.01" name="discounted_price_{{ s.id }}" value="{% if o %}{{ o.discounted_price }}{% endif %}" class="form-control form-control-sm offer-input-sm row-disc-price" placeholder="4999" {% if st == 'paid' %}readonly{% endif %}>
+            </td>
+            <td data-label="Offer Status">
+              {% if st == 'paid' %}
+                <span class="offer-status-pill bg-success text-white" title="Verified via Razorpay {% if o.razorpay_payment_id %}({{ o.razorpay_payment_id }}){% endif %}"><i class="fa-solid fa-shield-check"></i> Paid</span>
+                {% if o.razorpay_payment_id %}
+                  <div class="text-muted mt-1" style="font-size: 0.68rem;">ID: {{ o.razorpay_payment_id }}</div>
+                {% endif %}
+              {% elif st == 'opened' %}
+                <span class="offer-status-pill" style="background: #F3E8FF; color: #6B21A8;"><i class="fa-solid fa-eye"></i> Opened</span>
+                {% if o.opened_at %}<div class="text-muted mt-1" style="font-size: 0.68rem;">{{ o.opened_at|date:"d M, h:i A" }}</div>{% endif %}
+              {% elif st == 'sent' %}
+                <span class="offer-status-pill bg-primary-subtle text-primary"><i class="fa-solid fa-paper-plane"></i> Sent</span>
+                {% if o.sent_at %}<div class="text-muted mt-1" style="font-size: 0.68rem;">{{ o.sent_at|date:"d M, h:i A" }}</div>{% endif %}
+              {% elif st == 'failed' %}
+                <span class="offer-status-pill bg-danger-subtle text-danger" title="{{ o.last_error }}"><i class="fa-solid fa-triangle-exclamation"></i> Failed</span>
+                {% if o.last_error %}<div class="text-danger mt-1" style="font-size: 0.68rem; max-width: 145px;">{{ o.last_error|truncatechars:45 }}</div>{% endif %}
+              {% else %}
+                <span class="offer-status-pill bg-secondary-subtle text-secondary"><i class="fa-regular fa-clock"></i> Not sent</span>
+              {% endif %}
+              {% if o and o.partial_status == 'partial_paid' and st != 'paid' %}
+                <div class="mt-1">
+                  <span class="offer-status-pill bg-warning text-dark"><i class="fa-solid fa-coins"></i> Done Partial (₹{{ o.amount_paid_so_far }} &middot; ₹{{ o.remaining_amount }} left)</span>
+                </div>
+              {% elif o and o.partial_status == 'requested' and st != 'paid' %}
+                <div class="mt-1">
+                  <span class="offer-status-pill bg-info text-dark"><i class="fa-solid fa-bell"></i> Partial Req (₹{{ o.partial_requested_amount }})</span>
+                </div>
+              {% endif %}
+              {% if o and o.upi_utr %}
+                <div class="text-dark font-monospace mt-1" style="font-size: 0.68rem;">UTR: {{ o.upi_utr }}</div>
+              {% endif %}
+              {% if o and o.upi_screenshot %}
+                <div class="mt-1">
+                  <a href="{{ o.upi_screenshot.url }}" target="_blank" class="badge bg-info-subtle text-dark border border-info-subtle text-decoration-none">
+                    <i class="fa-regular fa-image me-1"></i>View Screenshot
+                  </a>
+                </div>
+              {% endif %}
+              {% if o and o.offer_letter_released %}
+                <div class="mt-1">
+                  <span class="offer-status-pill bg-success-subtle text-success" title="Released &amp; emailed to candidate"><i class="fa-solid fa-file-circle-check"></i> Offer Released{% if o.offer_letter_release_count > 1 %} (&times;{{ o.offer_letter_release_count }}){% endif %}</span>
+                </div>
+              {% endif %}
+            </td>
+            <td data-label="Actions" class="text-center">
+              <div class="d-inline-flex flex-wrap gap-1 align-items-center justify-content-md-center">
+                {% if st != 'paid' %}
+                  {% if o and o.partial_status == 'partial_paid' %}
+                    <button type="button" class="btn btn-sm btn-warning text-dark fw-bold single-preview-send-btn" data-student-id="{{ s.id }}" data-resend="1" title="Send Remaining Balance Payment Link">
+                      <i class="fa-solid fa-paper-plane me-1"></i>Send Remaining (₹{{ o.remaining_amount }})
+                    </button>
+                  {% elif st == 'sent' or st == 'opened' or st == 'failed' %}
+                    <button type="button" class="btn btn-sm btn-outline-warning text-dark fw-bold single-preview-send-btn" data-student-id="{{ s.id }}" data-resend="1" title="Resend Payment Link &amp; Offer Email">
+                      <i class="fa-solid fa-rotate-right me-1"></i>Resend
+                    </button>
+                  {% else %}
+                    <button type="button" class="btn btn-sm btn-outline-primary fw-bold single-preview-send-btn" data-student-id="{{ s.id }}" data-resend="0" title="Preview &amp; Send Payment Link">
+                      <i class="fa-solid fa-paper-plane me-1"></i>Send
+                    </button>
+                  {% endif %}
+                  <button type="button" class="btn btn-sm btn-outline-secondary save-row-btn" data-student-id="{{ s.id }}" title="Save Link &amp; Prices Only">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                  </button>
+                {% endif %}
+                <button type="button" class="btn btn-sm {% if o and o.offer_letter_released %}btn-outline-success{% else %}btn-success{% endif %} fw-bold single-release-offer-btn" data-student-id="{{ s.id }}" data-name="{{ s.full_name }}" title="Release &amp; Email Official 6-Month Internship Offer Letter PDF">
+                  <i class="fa-solid fa-file-signature me-1"></i>{% if o and o.offer_letter_released %}Resend Offer{% else %}Release Offer Letter{% endif %}
+                </button>
+                {% if st != 'paid' %}
+                  <button type="button" class="btn btn-sm btn-success fw-bold upi-action-btn" data-offer-id="{% if o %}{{ o.id }}{% endif %}" data-student-id="{{ s.id }}" data-decision="approve" data-name="{{ s.full_name }}" title="Approve UPI Payment &amp; Mark Paid (Individual, No Checkbox Required)">
+                    <i class="fa-solid fa-check me-1"></i>Approve UPI
+                  </button>
+                  {% if o and o.upi_utr or o and o.upi_screenshot %}
+                    <button type="button" class="btn btn-sm btn-outline-danger fw-bold upi-action-btn" data-offer-id="{{ o.id }}" data-student-id="{{ s.id }}" data-decision="reject" data-name="{{ s.full_name }}" title="Reject Submitted UTR / Screenshot">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  {% endif %}
+                {% endif %}
+                {% if o and st != 'paid' %}
+                  <button type="button" class="btn btn-sm btn-outline-success verify-rzp-btn" data-verify-url="{% url 'admin_dashboard:verify_razorpay_offer' o.id %}" title="Verify status with Razorpay API">
+                    <i class="fa-solid fa-rotate"></i>
+                  </button>
+                {% endif %}
+                {% if o %}
+                  <a href="{% url 'admin_dashboard:offer_letter_detail' o.id %}" class="btn btn-sm btn-outline-primary" title="6-Month Offer Letter (Edit Start/End Dates & Download PDF)">
+                    <i class="fa-solid fa-file-contract"></i>
+                  </a>
+                {% endif %}
+                {% if st == 'paid' and o %}
+                  <a href="{% url 'portal:offer_receipt' o.offer_token %}" target="_blank" class="btn btn-sm btn-outline-primary fw-bold" title="View Receipt">
+                    <i class="fa-solid fa-receipt"></i>
+                  </a>
+                  <a href="{% url 'portal:offer_receipt' o.offer_token %}?format=pdf" class="btn btn-sm btn-outline-success fw-bold" title="Download PDF Receipt">
+                    PDF
+                  </a>
+                {% endif %}
+                <button type="button" class="btn btn-sm btn-outline-dark edit-candidate-btn" data-bs-toggle="modal" data-bs-target="#modalEditPaymentCandidate" data-id="{{ s.id }}" data-name="{{ s.full_name }}" data-email="{{ s.email }}" data-phone="{{ s.mobile_number }}" data-domain="{{ s.domain_id }}" data-is-paid="{% if st == 'paid' %}1{% else %}0{% endif %}" data-has-offer="{% if o %}1{% else %}0{% endif %}" title="Edit Candidate">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger delete-candidate-btn" data-id="{{ s.id }}" data-name="{{ s.full_name }}" title="Delete Candidate">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endwith %}
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="fa-solid fa-users-slash fs-3 d-block mb-2"></i>
+              No candidates match the current filters. Add a candidate manually or import a CSV above.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+
+<!-- Hidden Helper Forms for Single Row Actions -->
+<form method="POST" action="{% url 'admin_dashboard:send_payment_link' %}" id="hiddenRowSaveForm" class="d-none">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="save_offer_row">
+  <input type="hidden" name="student_id" id="saveStudentId">
+  <input type="hidden" name="razorpay_link" id="saveRzpLink">
+  <input type="hidden" name="actual_price" id="saveActualPrice">
+  <input type="hidden" name="discounted_price" id="saveDiscountedPrice">
+</form>
+
+<form method="POST" action="{% url 'admin_dashboard:send_payment_link' %}" id="hiddenDeleteForm" class="d-none">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="delete_candidate">
+  <input type="hidden" name="student_id" id="deleteStudentId">
+</form>
+
+<form method="POST" id="hiddenVerifyRzpForm" class="d-none">
+  {% csrf_token %}
+</form>
+
+<form method="POST" action="{% url 'admin_dashboard:admin_offer_upi_action' %}" id="hiddenUpiActionForm" class="d-none">
+  {% csrf_token %}
+  <input type="hidden" name="offer_id" id="upiActionOfferId">
+  <input type="hidden" name="student_id" id="upiActionStudentId">
+  <input type="hidden" name="decision" id="upiActionDecision">
+</form>
+
+<!-- Email Preview & Confirmation Modal -->
+<div class="modal fade" id="modalEmailPreviewConfirm" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header" style="background: #F8FAFC; color: #001650; border-bottom: 1px solid #E2E8F0;">
+        <h5 class="modal-title fs-6 fw-semibold"><i class="fa-solid fa-envelope-open-text me-2 text-primary"></i> <span id="previewModalHeading">Confirm &amp; Preview Official Payment Offer Email</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="previewMetaBanner" class="alert alert-info py-2 px-3 small mb-3"></div>
+        <div id="previewHtmlContainer" class="border rounded p-2 bg-light" style="max-height: 460px; overflow-y: auto;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" id="confirmDispatchEmailBtn" class="btn-korlance px-4 py-2 fw-bold">
+          <i class="fa-solid fa-paper-plane me-1"></i> Confirm &amp; Send Payment Link
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Candidate Modal -->
+<div class="modal fade" id="modalAddPaymentCandidate" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form method="POST" action="{% url 'admin_dashboard:send_payment_link' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_candidate">
+        <div class="modal-header">
+          <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-user-plus text-primary me-2"></i>Add Candidate to Payment Roster</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-bold">Full Name *</label>
+            <input type="text" name="full_name" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Email ID *</label>
+            <input type="email" name="email" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Phone (10 digits) *</label>
+            <input type="text" name="phone" class="form-control form-control-sm" maxlength="14" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">Domain *</label>
+            <select name="domain_id" class="form-select form-select-sm" required>
+              <option value="">-- Select Domain --</option>
+              {% for d in domains %}
+                <option value="{{ d.id }}">{{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">Razorpay HTTPS Payment Link (Optional — leave blank for Auto UPI QR)</label>
+            <input type="url" name="razorpay_link" class="form-control form-control-sm" placeholder="Leave blank for Auto UPI QR, or https://rzp.io/l/...">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Actual Price (₹)</label>
+            <input type="number" step="0.01" name="actual_price" class="form-control form-control-sm" placeholder="7999" value="7999">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Price After Performance (₹)</label>
+            <input type="number" step="0.01" name="discounted_price" class="form-control form-control-sm" placeholder="4999">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn-korlance btn-sm px-3">Save Candidate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Candidate Modal -->
+<div class="modal fade" id="modalEditPaymentCandidate" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form method="POST" action="{% url 'admin_dashboard:send_payment_link' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="edit_candidate">
+        <input type="hidden" name="student_id" id="editStudentId">
+        <div class="modal-header">
+          <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-pen-to-square text-primary me-2"></i>Edit Candidate Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-bold">Full Name *</label>
+            <input type="text" name="full_name" id="editFullName" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Email ID *</label>
+            <input type="email" name="email" id="editEmail" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold">Phone *</label>
+            <input type="text" name="phone" id="editPhone" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-bold">Domain *</label>
+            <select name="domain_id" id="editDomain" class="form-select form-select-sm" required>
+              {% for d in domains %}
+                <option value="{{ d.id }}">{{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12 border-top pt-3" id="editPaymentOverrideSection">
+            <label class="form-label small fw-bold d-block mb-2">
+              <i class="fa-solid fa-shield-halved text-primary me-1"></i>Payment Status Override
+            </label>
+            <div class="btn-group w-100" role="group" aria-label="Payment Status">
+              <input type="radio" class="btn-check" name="payment_status_override" id="editStatusPaid" value="paid" autocomplete="off">
+              <label class="btn btn-outline-success btn-sm fw-bold" for="editStatusPaid">
+                <i class="fa-solid fa-check me-1"></i>Paid
+              </label>
+              <input type="radio" class="btn-check" name="payment_status_override" id="editStatusUnpaid" value="unpaid" autocomplete="off">
+              <label class="btn btn-outline-danger btn-sm fw-bold" for="editStatusUnpaid">
+                <i class="fa-solid fa-rotate-left me-1"></i>Unpaid (Allow Resend)
+              </label>
+            </div>
+            <div class="form-check form-switch mt-2">
+              <input class="form-check-input" type="checkbox" id="editResendEmailSwitch" name="resend_payment_email" style="cursor: pointer;">
+              <label class="form-check-label small fw-semibold" for="editResendEmailSwitch" style="cursor: pointer;">
+                Turn ON to resend payment email immediately after saving
+              </label>
+            </div>
+            <div class="text-muted mt-1" style="font-size: 0.72rem;">
+              Use <strong>Unpaid</strong> if a candidate submitted a fake payment so you can re-enable and resend the payment link.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn-korlance btn-sm px-3">Update Candidate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- CSV Import Modal -->
+<div class="modal fade" id="modalCsvImport" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <form method="POST" action="{% url 'admin_dashboard:send_payment_link' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="import_csv">
+        <div class="modal-header">
+          <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-file-csv text-primary me-2"></i>Import Candidates CSV</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small text-muted">Columns supported: <code>name, email, phone, domain</code> and optional <code>razorpay_link, actual_price, discounted_price</code>.</p>
+          <input type="file" name="csv_file" accept=".csv,text/csv" class="form-control form-control-sm" required>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn-korlance btn-sm px-3">Upload &amp; Import CSV</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Partner Logos Manager Modal (No invented partners - upload your own logos) -->
+<div class="modal fade" id="modalPartnerLogos" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title h6 fw-bold"><i class="fa-solid fa-building text-primary me-2"></i>Manage Offer Page Partner Logos</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form method="POST" action="{% url 'admin_dashboard:send_payment_link' %}" enctype="multipart/form-data" class="row g-2 align-items-end mb-4 p-3 rounded bg-light border">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_partner_logo">
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Partner Name *</label>
+            <input type="text" name="partner_name" class="form-control form-control-sm" placeholder="e.g. Databricks" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-bold">Domain Group</label>
+            <select name="partner_domain_id" class="form-select form-select-sm">
+              <option value="">-- Optional --</option>
+              {% for d in domains %}
+                <option value="{{ d.id }}">{{ d.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold">Upload Logo Image</label>
+            <input type="file" name="logo_image" accept="image/*" class="form-control form-control-sm">
+          </div>
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-sm btn-primary fw-bold">Save</button>
+          </div>
+        </form>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead><tr><th>Partner</th><th>Domain Label</th><th>Uploaded Logo</th><th>Remove</th></tr></thead>
+            <tbody>
+              {% for p in partners %}
+              <tr>
+                <td class="fw-bold">{{ p.name }}</td>
+                <td class="small">{{ p.resolved_domain_label }}</td>
+                <td>{% if p.logo_image %}<img src="{{ p.logo_image.url }}" alt="{{ p.name }}" style="max-height: 28px;">{% else %}<span class="badge bg-secondary-subtle text-dark">Neutral Placeholder</span>{% endif %}</td>
+                <td>
+                  <form method="POST" action="{% url 'admin_dashboard:send_payment_link' %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete_partner_logo">
+                    <input type="hidden" name="partner_id" value="{{ p.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const rowChecks = () => Array.from(document.querySelectorAll('.payment-row-checkbox:not(:disabled)'));
+    const getBatchForm = () => document.getElementById('batchSendOfferForm');
+    let pendingSingleId = null;
+
+    function updateSelectedCount() {
+      const checked = rowChecks().filter(c => c.checked).length;
+      const countBadge = document.getElementById('selectedCountBadge');
+      if (countBadge) countBadge.textContent = checked + ' selected';
+    }
+
+    document.addEventListener('change', function(e) {
+      const t = e.target;
+      if (!t) return;
+      if (t.id === 'selectAllPaymentRows') {
+        rowChecks().forEach(cb => { cb.checked = t.checked; });
+        updateSelectedCount();
+      } else if (t.classList.contains('payment-row-checkbox')) {
+        updateSelectedCount();
+      }
+    });
+
+    async function requestPreviewAndOpenModal(singleStudentId, isResend, triggerBtn) {
+      const batchForm = getBatchForm();
+      const errBox = document.getElementById('batchErrorAlert');
+      const forceResendInput = document.getElementById('forceResendInput');
+      pendingSingleId = singleStudentId || null;
+      if (forceResendInput) forceResendInput.value = isResend ? '1' : '0';
+      if (errBox) errBox.classList.add('d-none');
+
+      const formData = new FormData(batchForm);
+      if (singleStudentId) {
+        formData.delete('selected_students');
+        formData.append('single_student_id', singleStudentId);
+      }
+
+      const originalHtml = triggerBtn ? triggerBtn.innerHTML : '';
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Loading...';
+      }
+
+      try {
+        const resp = await fetch("{% url 'admin_dashboard:preview_payment_offer' %}", {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          if (errBox) {
+            errBox.textContent = data.error || 'Validation failed.';
+            errBox.classList.remove('d-none');
+          }
+          return;
+        }
+        document.getElementById('previewModalHeading').textContent = isResend
+          ? 'Confirm & Resend Official Payment Offer Email'
+          : 'Confirm & Preview Official Payment Offer Email';
+        document.getElementById('confirmDispatchEmailBtn').innerHTML = isResend
+          ? '<i class="fa-solid fa-rotate-right me-1"></i> Confirm & Resend Payment Link'
+          : '<i class="fa-solid fa-paper-plane me-1"></i> Confirm & Send Payment Link';
+        const metaBanner = document.getElementById('previewMetaBanner');
+        metaBanner.textContent = `Ready to ${isResend ? 'resend' : 'send'} ${data.count} email(s). Previewing offer for ${data.candidate_name} (${data.candidate_email}) — Actual ₹${data.actual_price} -> Offer ₹${data.discounted_price}.`;
+        const previewHost = document.getElementById('previewHtmlContainer');
+        previewHost.textContent = '';
+        const previewFrame = document.createElement('iframe');
+        previewFrame.setAttribute('sandbox', '');
+        previewFrame.style.cssText = 'width:100%; height:440px; border:0; background:#ffffff; border-radius:6px;';
+        previewFrame.srcdoc = String(data.preview_html || '');
+        previewHost.appendChild(previewFrame);
+        const modal = new bootstrap.Modal(document.getElementById('modalEmailPreviewConfirm'));
+        modal.show();
+      } catch (err) {
+        if (errBox) {
+          errBox.textContent = 'Unable to load preview. Please check your inputs.';
+          errBox.classList.remove('d-none');
+        }
+      } finally {
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.innerHTML = originalHtml;
+        }
+      }
+    }
+
+    document.addEventListener('click', async function(e) {
+      const target = e.target;
+      if (!target) return;
+
+      if (target.closest('#applyBulkValuesBtn')) {
+        const linkVal = (document.getElementById('bulkRazorpayLink').value || '').trim();
+        const actVal = (document.getElementById('bulkActualPrice').value || '').trim();
+        const discVal = (document.getElementById('bulkDiscountedPrice').value || '').trim();
+        rowChecks().filter(cb => cb.checked).forEach(cb => {
+          const tr = cb.closest('tr');
+          if (linkVal) tr.querySelector('.row-rzp-link').value = linkVal;
+          if (actVal) tr.querySelector('.row-actual-price').value = actVal;
+          if (discVal) tr.querySelector('.row-disc-price').value = discVal;
+        });
+        return;
+      }
+
+      const pBatch = target.closest('#previewAndSendBatchBtn');
+      if (pBatch) { requestPreviewAndOpenModal(null, false, pBatch); return; }
+
+      const rBatch = target.closest('#resendSelectedBatchBtn');
+      if (rBatch) { requestPreviewAndOpenModal(null, true, rBatch); return; }
+
+      const relBatch = target.closest('#releaseOfferSelectedBatchBtn');
+      const relSingle = target.closest('.single-release-offer-btn');
+      if (relBatch || relSingle) {
+        const trigger = relBatch || relSingle;
+        const batchForm = getBatchForm();
+        const fd = new FormData(batchForm);
+        if (relSingle) {
+          fd.delete('selected_students');
+          fd.append('single_student_id', relSingle.getAttribute('data-student-id'));
+        } else {
+          const picked = rowChecks().filter(cb => cb.checked);
+          if (!picked.length) {
+            const errBox = document.getElementById('batchErrorAlert');
+            if (errBox) {
+              errBox.textContent = 'Please select at least one candidate to release an Offer Letter.';
+              errBox.classList.remove('d-none');
+            }
+            return;
+          }
+        }
+        const orig = trigger.innerHTML;
+        trigger.disabled = true;
+        trigger.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Releasing...';
+        try {
+          const resp = await fetch("{% url 'admin_dashboard:release_offer_letter' %}", {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: fd,
+            credentials: 'same-origin',
+          });
+          const data = await resp.json();
+          if (resp.ok && data.ok) {
+            if (window.KorlanceFlyPlane) window.KorlanceFlyPlane(trigger);
+            if (window.KorlanceToast) window.KorlanceToast(data.title || 'Offer Letter Released', data.message, 'success');
+            if (window.KorlanceSoftRefresh) await window.KorlanceSoftRefresh();
+          } else {
+            if (window.KorlanceToast) window.KorlanceToast('Release Notice', (data && data.message) || 'Could not release offer letter.', 'error');
+          }
+        } catch (err) {
+          if (window.KorlanceToast) window.KorlanceToast('Release Error', 'Network error while releasing offer letter.', 'error');
+        } finally {
+          trigger.disabled = false;
+          trigger.innerHTML = orig;
+        }
+        return;
+      }
+
+      const sBtn = target.closest('.single-preview-send-btn');
+      if (sBtn) {
+        const isResend = sBtn.getAttribute('data-resend') === '1';
+        requestPreviewAndOpenModal(sBtn.getAttribute('data-student-id'), isResend, sBtn);
+        return;
+      }
+
+      const confirmBtn = target.closest('#confirmDispatchEmailBtn');
+      if (confirmBtn) {
+        const batchForm = getBatchForm();
+        const origHtml = confirmBtn.innerHTML;
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Dispatching...';
+        if (pendingSingleId) {
+          rowChecks().forEach(cb => { cb.checked = (cb.value === pendingSingleId); });
+        }
+        try {
+          const resp = await fetch(batchForm.action, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            body: new FormData(batchForm),
+            credentials: 'same-origin',
+          });
+          const data = await resp.json();
+          const modalEl = document.getElementById('modalEmailPreviewConfirm');
+          bootstrap.Modal.getInstance(modalEl)?.hide();
+          if (resp.ok && data.ok) {
+            if (window.KorlanceFlyPlane) window.KorlanceFlyPlane(confirmBtn);
+            if (window.KorlanceToast) window.KorlanceToast(data.title || 'Offer Sent', data.message, 'success');
+            if (window.KorlanceSoftRefresh) await window.KorlanceSoftRefresh();
+          } else {
+            if (window.KorlanceToast) window.KorlanceToast('Dispatch Issue', (data && data.message) || 'Failed to send offer email.', 'error');
+          }
+        } catch (err) {
+          if (window.KorlanceToast) window.KorlanceToast('Dispatch Error', 'Network error while sending payment link.', 'error');
+        } finally {
+          confirmBtn.disabled = false;
+          confirmBtn.innerHTML = origHtml;
+        }
+        return;
+      }
+
+      const saveBtn = target.closest('.save-row-btn');
+      if (saveBtn) {
+        const sid = saveBtn.getAttribute('data-student-id');
+        const tr = saveBtn.closest('tr');
+        document.getElementById('saveStudentId').value = sid;
+        document.getElementById('saveRzpLink').value = tr.querySelector('.row-rzp-link').value;
+        document.getElementById('saveActualPrice').value = tr.querySelector('.row-actual-price').value;
+        document.getElementById('saveDiscountedPrice').value = tr.querySelector('.row-disc-price').value;
+        document.getElementById('hiddenRowSaveForm').submit();
+        return;
+      }
+
+      const verifyBtn = target.closest('.verify-rzp-btn');
+      if (verifyBtn) {
+        const f = document.getElementById('hiddenVerifyRzpForm');
+        f.action = verifyBtn.getAttribute('data-verify-url');
+        f.submit();
+        return;
+      }
+
+      const editBtn = target.closest('.edit-candidate-btn');
+      if (editBtn) {
+        document.getElementById('editStudentId').value = editBtn.getAttribute('data-id');
+        document.getElementById('editFullName').value = editBtn.getAttribute('data-name');
+        document.getElementById('editEmail').value = editBtn.getAttribute('data-email');
+        document.getElementById('editPhone').value = editBtn.getAttribute('data-phone');
+        document.getElementById('editDomain').value = editBtn.getAttribute('data-domain');
+        const hasOffer = editBtn.getAttribute('data-has-offer') === '1';
+        const isPaid = editBtn.getAttribute('data-is-paid') === '1';
+        const section = document.getElementById('editPaymentOverrideSection');
+        if (section) section.style.display = hasOffer ? '' : 'none';
+        const rPaid = document.getElementById('editStatusPaid');
+        const rUnpaid = document.getElementById('editStatusUnpaid');
+        const swResend = document.getElementById('editResendEmailSwitch');
+        if (rPaid && rUnpaid) {
+          rPaid.checked = isPaid;
+          rUnpaid.checked = !isPaid;
+        }
+        if (swResend) swResend.checked = false;
+        return;
+      }
+
+      const upiBtn = target.closest('.upi-action-btn');
+      if (upiBtn) {
+        const decision = upiBtn.getAttribute('data-decision');
+        const name = upiBtn.getAttribute('data-name') || 'this candidate';
+        if (decision === 'reject' && !confirm(`Reject submitted UPI UTR/screenshot for ${name}?`)) return;
+        document.getElementById('upiActionOfferId').value = upiBtn.getAttribute('data-offer-id') || '';
+        document.getElementById('upiActionStudentId').value = upiBtn.getAttribute('data-student-id') || '';
+        document.getElementById('upiActionDecision').value = decision;
+        document.getElementById('hiddenUpiActionForm').submit();
+        return;
+      }
+
+      const delBtn = target.closest('.delete-candidate-btn');
+      if (delBtn) {
+        const name = delBtn.getAttribute('data-name');
+        if (!confirm(`Delete candidate ${name} and all their payment offer records?`)) return;
+        document.getElementById('deleteStudentId').value = delBtn.getAttribute('data-id');
+        document.getElementById('hiddenDeleteForm').submit();
+      }
+    });
+
+    document.addEventListener('korlance:soft-refreshed', updateSelectedCount);
+  })();
+</script>
+{% endblock %}

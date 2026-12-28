@@ -1,0 +1,61 @@
+# ==============================================================================
+# Git Ignore Configuration for KORLANCE Examination Platform
+# Prevents sensitive credentials, database files, and media from leaking to GitHub
+# ==============================================================================
+
+# Environment variables and sensitive credentials (MUST NEVER BE COMMITTED)
+.env
+.env.*
+!.env.example
+
+# SQLite Database & Storage
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Media files (Candidate uploads, generated scorecards, confidential Excel day-sheets)
+media/
+!media/.gitkeep
+
+# Static files collection (if running collectstatic)
+staticfiles/
+
+# Logs
+*.log
+logs/
+
+# IDE and Editor configuration
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.project
+.pydevproject
+.settings/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Scratch, private exports, and test outputs
+scratch/
+test_output/
+private_exports/
+seed_three_levels_questions.py

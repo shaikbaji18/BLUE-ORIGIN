@@ -1,0 +1,189 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Payment Link Manager &amp; Daily Health Monitor{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4 mb-4">
+  <!-- Global Payment Link & Alert Configuration -->
+  <div class="col-lg-7">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header">
+        <div>
+          <h3 class="h6 fw-bold mb-0" style="color: var(--deep-purple);">
+            <i class="fa-solid fa-link text-primary me-2"></i> Master Payment Link &amp; Checkout Controls
+          </h3>
+          <span class="text-muted small">Change global fallback Razorpay payment links or alert recipients anytime</span>
+        </div>
+      </div>
+
+      <form method="POST" action="{% url 'admin_dashboard:payment_links' %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_global_settings">
+
+        <div class="mb-3">
+          <label class="form-label fw-bold small">Default Course Razorpay Payment Link (HTTPS)</label>
+          <input type="url" name="default_payment_link" class="form-control form-control-sm" value="{{ default_payment_link }}" placeholder="https://rzp.io/rzp/korlance-course">
+          <div class="form-text small">Used when a course uses direct link fallback or monitored daily for uptime.</div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold small">Course Checkout Mode</label>
+            <select name="checkout_mode" class="form-select form-select-sm">
+              <option value="razorpay_api" {% if checkout_mode == 'razorpay_api' %}selected{% endif %}>Razorpay Server Orders API (Recommended + Verified Receipts)</option>
+              <option value="direct_link" {% if checkout_mode == 'direct_link' %}selected{% endif %}>Configured Razorpay Payment Link Redirect</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small">Additional Alert Email Recipients</label>
+            <input type="text" name="payment_alert_emails" class="form-control form-control-sm" value="{{ payment_alert_emails }}" placeholder="ops@korlance.in, accounts@korlance.in">
+          </div>
+        </div>
+
+        <div class="p-2 px-3 rounded mb-3 small" style="background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;">
+          <strong>Active Daily Alert Recipients:</strong> {{ alert_recipients|join:", " }}
+        </div>
+
+        <button type="submit" class="btn-korlance btn-sm px-4">
+          <i class="fa-solid fa-floppy-disk me-1"></i> Save Payment Link Settings
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Daily Automatic Link Verification Panel -->
+  <div class="col-lg-5">
+    <div class="korlance-card h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="korlance-card-header">
+          <div>
+            <h3 class="h6 fw-bold mb-0" style="color: var(--deep-purple);">
+              <i class="fa-solid fa-heart-pulse text-success me-2"></i> Daily Payment Link Verifier
+            </h3>
+            <span class="text-muted small">Checks every active link daily; emails all admins + blueoriginhr@gmail.com on any failure</span>
+          </div>
+        </div>
+
+        <div class="p-3 rounded bg-light border mb-3 small">
+          <div><strong>Last Verified Date:</strong> {{ last_check_date }}</div>
+          <div class="mt-1"><strong>Mandatory Alert Email:</strong> <code>blueoriginhr@gmail.com</code> + all Admin emails</div>
+          <div class="mt-1 text-muted">Daily Cron Command: <code>python manage.py verify_payment_links</code></div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <form method="POST" action="{% url 'admin_dashboard:verify_payment_links_now' %}" class="d-inline" data-async-mail="true">
+          {% csrf_token %}
+          <input type="hidden" name="always_notify" value="0">
+          <button type="submit" class="btn btn-sm btn-outline-success fw-bold">
+            <i class="fa-solid fa-shield-check me-1"></i> Verify Links Now (Alert on Issue)
+          </button>
+        </form>
+
+        <form method="POST" action="{% url 'admin_dashboard:verify_payment_links_now' %}" class="d-inline" data-async-mail="true">
+          {% csrf_token %}
+          <input type="hidden" name="always_notify" value="1">
+          <button type="submit" class="btn btn-sm btn-outline-primary fw-bold">
+            <i class="fa-solid fa-paper-plane me-1"></i> Verify &amp; Email Summary
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Per-Course Payment Link Editor -->
+<div class="korlance-card mb-4">
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 fw-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-graduation-cap text-primary me-2"></i> Edit Course Payment Links &amp; Checkout Pricing ({{ courses|length }})
+      </h3>
+      <span class="text-muted small">Update any course's Razorpay Payment Link URL or checkout price at any time</span>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="korlance-table align-middle">
+      <thead>
+        <tr>
+          <th>Program / Domain</th>
+          <th>Checkout Price (&#8377;)</th>
+          <th>Configured Razorpay Payment Link (Optional)</th>
+          <th class="text-center">Save</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td class="fw-bold">{{ c.title }}</td>
+          <td style="width: 145px;">
+            <input form="courseLinkForm{{ c.id }}" type="number" step="0.01" name="price" value="{{ c.price|floatformat:2 }}" class="form-control form-control-sm">
+          </td>
+          <td>
+            <input form="courseLinkForm{{ c.id }}" type="url" name="payment_link_url" value="{{ c.payment_link_url }}" class="form-control form-control-sm" placeholder="https://rzp.io/rzp/...">
+          </td>
+          <td class="text-center">
+            <form method="POST" action="{% url 'admin_dashboard:payment_links' %}" id="courseLinkForm{{ c.id }}" class="d-inline">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="save_course_link">
+              <input type="hidden" name="course_id" value="{{ c.id }}">
+              <button type="submit" class="btn btn-sm btn-outline-primary fw-bold">Update</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Daily Link Health Audit Logs -->
+<div class="korlance-card">
+  <div class="korlance-card-header">
+    <h3 class="h6 fw-bold mb-0" style="color: var(--deep-purple);">
+      <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> Recent Payment Link Health Checks
+    </h3>
+  </div>
+  <div class="table-responsive">
+    <table class="korlance-table align-middle">
+      <thead>
+        <tr>
+          <th>Checked At</th>
+          <th>Link Target</th>
+          <th>URL</th>
+          <th>Status</th>
+          <th>Alert Dispatched</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in health_logs %}
+        <tr>
+          <td class="small text-muted">{{ log.checked_at|date:"d M Y, h:i A" }}</td>
+          <td class="small fw-bold">{{ log.label }}</td>
+          <td class="small font-monospace">{{ log.url|truncatechars:48 }}</td>
+          <td>
+            {% if log.is_healthy %}
+            <span class="badge bg-success">{{ log.error_detail }}</span>
+            {% else %}
+            <span class="badge bg-danger">{{ log.error_detail }}</span>
+            {% endif %}
+          </td>
+          <td class="small">
+            {% if log.alert_sent %}
+            <span class="badge bg-warning text-dark">Sent ({{ log.alert_recipients|truncatechars:38 }})</span>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="text-center py-4 text-muted">No health checks executed yet. Click "Verify Links Now" above.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Confirm Delete Record #{{ record.id }} &bull; {{ model_info.name }}{% endblock %}
+
+{% block admin_content %}
+<div class="row justify-content-center mb-4">
+  <div class="col-lg-7 col-md-9">
+    <div class="korlance-card text-center p-4 p-md-5">
+      
+      <div class="text-danger mb-3" style="font-size: 3rem;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+
+      <h2 class="h4 fw-bold text-dark mb-2">Confirm Permanent Record Deletion</h2>
+      <p class="text-muted mb-4" style="font-size: 0.95rem;">
+        Are you sure you want to permanently delete record <strong>#{{ record.id }}</strong> from <strong>{{ model_info.name }}</strong>?
+        This operation cannot be undone.
+      </p>
+
+      <div class="p-3 bg-light rounded border text-start mb-4" style="font-size: 0.875rem;">
+        <div class="d-flex justify-content-between py-1 border-bottom">
+          <span class="text-muted">Target Table:</span>
+          <strong>{{ model_info.name }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1 border-bottom">
+          <span class="text-muted">Record ID:</span>
+          <strong>#{{ record.id }}</strong>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-muted">Record Details:</span>
+          <span class="text-dark text-truncate" style="max-width: 320px;">{{ record }}</span>
+        </div>
+      </div>
+
+      <form method="POST" class="d-flex justify-content-center gap-2">
+        {% csrf_token %}
+        <a href="{% url 'admin_dashboard:database_model' model_name %}" class="btn btn-secondary px-4">
+          Cancel
+        </a>
+        <button type="submit" class="btn btn-danger px-4 fw-bold shadow-sm">
+          <i class="fa-solid fa-trash-can me-1"></i> Yes, Permanently Delete
+        </button>
+      </form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

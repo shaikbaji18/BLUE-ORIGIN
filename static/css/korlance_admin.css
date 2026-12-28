@@ -1,0 +1,441 @@
+/* ============================================================================
+   BLUE ORIGIN Admin Portal Stylesheet (Deep Navy & Electric Blue SaaS Theme)
+   Strictly scoped to body.korlance-admin-shell and body.admin-login-body
+   ============================================================================ */
+
+body.korlance-admin-shell,
+body.admin-login-body {
+  /* Dedicated SaaS Admin Tokens matching BLUE ORIGIN 10-Color Palette */
+  --adm-sidebar-bg: #001650;
+  --adm-sidebar-hover: #002080;
+  --adm-sidebar-border: rgba(24, 176, 248, 0.22);
+  --adm-bg: #F4F8FF;
+  --adm-surface: #FFFFFF;
+  --adm-surface-subtle: #F4F8FF;
+  --adm-border: #DCE7F5;
+  --adm-border-strong: #CBD9ED;
+  --adm-accent: #0070F8;
+  --adm-accent-hover: #0056D6;
+  --adm-accent-soft: #F4F8FF;
+  --adm-text: #172B4D;
+  --adm-text-muted: #334155;
+  --adm-success: #059669;
+  --adm-warning: #D97706;
+  --adm-danger: #DC2626;
+  --adm-info: #18B0F8;
+
+  /* Map inherited korlance.css custom properties cleanly to BLUE ORIGIN */
+  --primary-purple: #002080;
+  --deep-purple: #001650;
+  --accent-lavender: #18B0F8;
+  --light-lavender: #F4F8FF;
+  --bg-color: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --main-text: #172B4D;
+  --secondary-text: #334155;
+  --border-color: #DCE7F5;
+  --shadow-sm: 0 1px 2px rgba(0, 32, 128, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 32, 128, 0.08);
+  --shadow-lg: 0 12px 28px rgba(0, 32, 128, 0.12);
+
+  /* Align Bootstrap 5 primary tokens */
+  --bs-primary: #0070F8;
+  --bs-primary-rgb: 0, 112, 248;
+  --bs-link-color: #0070F8;
+  --bs-link-hover-color: #0056D6;
+
+  background-color: var(--adm-bg);
+  color: var(--adm-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* 1. Admin Sidebar Navigation (Deep Slate #0F172A) */
+body.korlance-admin-shell .admin-sidebar {
+  background: var(--adm-sidebar-bg);
+  border-right: 1px solid var(--adm-sidebar-border);
+  box-shadow: none;
+}
+
+body.korlance-admin-shell .admin-sidebar-header {
+  background: var(--adm-sidebar-bg);
+  border-bottom: 1px solid var(--adm-sidebar-border);
+}
+
+body.korlance-admin-shell .sidebar-persistent-toggle {
+  background: var(--adm-accent);
+  border-color: #FFFFFF;
+}
+
+body.korlance-admin-shell .sidebar-persistent-toggle:hover,
+body.korlance-admin-shell.sidebar-folded .sidebar-persistent-toggle {
+  background: var(--adm-accent-hover);
+}
+
+body.korlance-admin-shell .admin-nav-group-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748B;
+  letter-spacing: 0.01em;
+  padding: 0.5rem 1.25rem 0.25rem;
+}
+
+body.korlance-admin-shell .admin-sidebar .admin-nav-item,
+body.korlance-admin-shell .admin-sidebar .nav-link {
+  color: #CBD5E1;
+  border-radius: 8px;
+  margin: 2px 10px;
+  padding: 9px 12px;
+  font-weight: 500;
+  font-size: 0.885rem;
+  gap: 10px;
+  border-left: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+body.korlance-admin-shell .admin-sidebar .admin-nav-item i,
+body.korlance-admin-shell .admin-sidebar .nav-link i {
+  width: 18px;
+  text-align: center;
+  color: #94A3B8;
+  transition: color 0.16s ease;
+}
+
+body.korlance-admin-shell .admin-sidebar .admin-nav-item:hover,
+body.korlance-admin-shell .admin-sidebar .nav-link:hover {
+  background-color: var(--adm-sidebar-hover);
+  color: #FFFFFF;
+  border-left: none;
+}
+
+body.korlance-admin-shell .admin-sidebar .admin-nav-item:hover i,
+body.korlance-admin-shell .admin-sidebar .nav-link:hover i {
+  color: #E2E8F0;
+}
+
+body.korlance-admin-shell .admin-sidebar .admin-nav-item.active,
+body.korlance-admin-shell .admin-sidebar .nav-link.active {
+  background: var(--adm-sidebar-hover);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-left: none;
+  box-shadow: inset 3px 0 0 #3B82F6;
+}
+
+body.korlance-admin-shell .admin-sidebar .admin-nav-item.active i,
+body.korlance-admin-shell .admin-sidebar .nav-link.active i {
+  color: #60A5FA;
+}
+
+body.korlance-admin-shell .admin-sidebar-backdrop {
+  background: rgba(15, 23, 42, 0.55);
+}
+
+/* 2. Admin Main Workspace & Page Header */
+body.korlance-admin-shell .admin-content,
+body.korlance-admin-shell .admin-main-wrapper {
+  background-color: var(--adm-bg);
+}
+
+body.korlance-admin-shell .admin-mobile-header {
+  background: var(--adm-sidebar-bg) !important;
+  color: #F8FAFC !important;
+  border: 1px solid var(--adm-sidebar-border) !important;
+  border-radius: 10px !important;
+}
+
+body.korlance-admin-shell h1,
+body.korlance-admin-shell h2,
+body.korlance-admin-shell h3,
+body.korlance-admin-shell h4,
+body.korlance-admin-shell h5 {
+  color: var(--adm-text);
+  letter-spacing: -0.02em;
+}
+
+/* 3. Cards & KPI Metric Tiles */
+body.korlance-admin-shell .content-card,
+body.korlance-admin-shell .card.korlance-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.korlance-admin-shell .metric-card {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  padding: 20px 22px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+body.korlance-admin-shell .metric-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--adm-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+body.korlance-admin-shell .metric-value,
+body.korlance-admin-shell .offer-kpi-num,
+body.korlance-admin-shell .tabular-nums,
+body.korlance-admin-shell .korlance-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+body.korlance-admin-shell .metric-value {
+  color: var(--adm-text);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+body.korlance-admin-shell .metric-label {
+  color: var(--adm-text-muted);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+body.korlance-admin-shell .metric-icon-box {
+  border-radius: 10px;
+}
+
+/* 4. Buttons & Form Controls */
+body.korlance-admin-shell .btn,
+body.admin-login-body .btn {
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+body.korlance-admin-shell .btn-primary,
+body.korlance-admin-shell .btn-korlance,
+body.admin-login-body .btn-korlance,
+body.admin-login-body .btn-primary {
+  background-color: var(--adm-accent);
+  border-color: var(--adm-accent);
+  color: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+body.korlance-admin-shell .btn-primary:hover,
+body.korlance-admin-shell .btn-korlance:hover,
+body.admin-login-body .btn-korlance:hover,
+body.admin-login-body .btn-primary:hover {
+  background-color: var(--adm-accent-hover);
+  border-color: var(--adm-accent-hover);
+  color: #FFFFFF;
+  transform: none;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24);
+}
+
+body.korlance-admin-shell .btn-outline-primary {
+  color: var(--adm-accent);
+  border-color: #BFDBFE;
+  background-color: #FFFFFF;
+}
+
+body.korlance-admin-shell .btn-outline-primary:hover {
+  background-color: var(--adm-accent);
+  border-color: var(--adm-accent);
+  color: #FFFFFF;
+}
+
+body.korlance-admin-shell .korlance-card-header {
+  border-bottom: 1px solid var(--adm-border);
+}
+
+body.korlance-admin-shell .btn-korlance-outline {
+  color: var(--adm-accent);
+  border-color: var(--adm-border-strong);
+  background: #FFFFFF;
+  border-radius: 8px;
+}
+
+body.korlance-admin-shell .btn-korlance-outline:hover {
+  background: var(--adm-accent-soft);
+  border-color: var(--adm-accent);
+  color: var(--adm-accent-hover);
+}
+
+body.korlance-admin-shell .btn-outline-korlance {
+  color: var(--adm-accent);
+  border-color: var(--adm-border-strong);
+  background: #FFFFFF;
+}
+
+body.korlance-admin-shell .btn-outline-korlance:hover {
+  background-color: var(--adm-accent-soft);
+  border-color: var(--adm-accent);
+  color: var(--adm-accent-hover);
+}
+
+body.korlance-admin-shell .form-control,
+body.korlance-admin-shell .form-select,
+body.admin-login-body .form-control,
+body.admin-login-body .form-select {
+  border-radius: 8px;
+  border-color: var(--adm-border-strong);
+  color: var(--adm-text);
+  font-size: 0.9rem;
+}
+
+body.korlance-admin-shell .form-control:focus,
+body.korlance-admin-shell .form-select:focus,
+body.admin-login-body .form-control:focus,
+body.admin-login-body .form-select:focus {
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+body.korlance-admin-shell .form-check-input:checked {
+  background-color: var(--adm-accent);
+  border-color: var(--adm-accent);
+}
+
+/* 5. Tables (Clean Slate SaaS Data Grids) */
+body.korlance-admin-shell .korlance-table-wrapper {
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  box-shadow: none;
+  background: var(--adm-surface);
+}
+
+body.korlance-admin-shell .korlance-table thead th {
+  background-color: var(--adm-surface-subtle);
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  border-bottom: 1px solid var(--adm-border);
+  padding: 11px 14px;
+}
+
+body.korlance-admin-shell .korlance-table tbody td {
+  border-bottom: 1px solid #F1F5F9;
+  padding: 12px 14px;
+  color: var(--adm-text);
+}
+
+body.korlance-admin-shell .korlance-table tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+/* 6. Status Indicators & Badges */
+body.korlance-admin-shell .badge {
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+body.korlance-admin-shell .status-badge {
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 9px;
+}
+
+body.korlance-admin-shell .status-invited {
+  background-color: #E0F2FE;
+  color: #0369A1;
+}
+
+body.korlance-admin-shell .status-started {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+body.korlance-admin-shell .status-completed {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+body.korlance-admin-shell .status-autosubmit {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
+body.korlance-admin-shell .status-picked {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+body.korlance-admin-shell .status-notpicked {
+  background-color: #F1F5F9;
+  color: #475569;
+}
+
+body.korlance-admin-shell .text-primary {
+  color: var(--adm-accent) !important;
+}
+
+/* 7. Modals & Dialogs */
+body.korlance-admin-shell main.admin-content {
+  overflow: visible !important;
+  transform: none !important;
+}
+
+body.korlance-admin-shell .modal-backdrop {
+  z-index: 2040 !important;
+}
+
+body.korlance-admin-shell .modal {
+  z-index: 2050 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body.korlance-admin-shell .modal-dialog {
+  margin: 1.25rem auto;
+}
+
+body.korlance-admin-shell .modal-content {
+  background: var(--adm-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  max-height: calc(100vh - 2.5rem);
+  overflow-y: auto;
+}
+
+body.korlance-admin-shell .modal-header {
+  background: var(--adm-surface-subtle) !important;
+  color: var(--adm-text) !important;
+  border-bottom: 1px solid var(--adm-border) !important;
+  padding: 1rem 1.25rem;
+}
+
+body.korlance-admin-shell .modal-header .modal-title,
+body.korlance-admin-shell .modal-header h5 {
+  color: var(--adm-text) !important;
+}
+
+body.korlance-admin-shell .modal-header .btn-close-white {
+  filter: none !important;
+}
+
+/* 8. Admin Login Canvas */
+body.admin-login-body {
+  background: #0F172A !important;
+}
+
+body.admin-login-body .login-card {
+  background: #FFFFFF;
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  box-shadow: 0 20px 44px rgba(2, 6, 23, 0.45);
+}
+
+body.admin-login-body .form-title {
+  color: #0F172A !important;
+}
+
+/* 9. Accessibility & Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  body.korlance-admin-shell *,
+  body.admin-login-body * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

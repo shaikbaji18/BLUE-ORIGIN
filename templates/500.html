@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Server Error (500) – BLUE ORIGIN{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-md-7 text-center">
+    <div class="card p-5 shadow-sm border-0" style="border-radius: 16px;">
+      <div style="font-size: 4rem; color: #002080; font-weight: 800;">500</div>
+      <h3 class="fw-bold mb-3" style="color: #172B4D;">Temporary Server Notice</h3>
+      <p class="text-muted mb-4" style="font-size: 1.05rem;">
+        The system is initializing or refreshing services. If you just deployed, database migrations and initial seeding may be completing in the background.
+      </p>
+      <div class="d-flex justify-content-center gap-3">
+        <a href="javascript:location.reload()" class="btn-korlance-primary px-4 py-2">
+          <i class="fa-solid fa-rotate-right me-1"></i> Refresh Page
+        </a>
+        <a href="/" class="btn-korlance-outline px-4 py-2">
+          <i class="fa-solid fa-house me-1"></i> Return Home
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

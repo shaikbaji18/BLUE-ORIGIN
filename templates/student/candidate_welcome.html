@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}Welcome to Blue Origin Family | BLUE ORIGIN PVT LTD{% endblock %}
+
+{% block content %}
+<style>
+  .kw-stage {
+    min-height: 100dvh;
+    background: radial-gradient(circle at 18% 18%, rgba(37, 99, 235, 0.14), transparent 42%),
+                radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.14), transparent 45%),
+                linear-gradient(155deg, #0b1120 0%, #172554 52%, #0f172a 100%);
+    padding: max(28px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1200px;
+    overflow-x: hidden;
+  }
+  .kw-hero-card {
+    width: 100%;
+    max-width: 880px;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 24px;
+    box-shadow: 0 32px 80px rgba(2, 6, 23, 0.55);
+    padding: clamp(24px, 5vw, 44px) clamp(18px, 4vw, 36px);
+    transform-style: preserve-3d;
+    animation: kwCardEnter 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    transition: transform 0.25s ease-out;
+  }
+  .kw-hero-card h1 {
+    font-size: clamp(1.35rem, 4.2vw, 2rem);
+    line-height: 1.25;
+  }
+  @keyframes kwCardEnter {
+    0% { opacity: 0; transform: translateY(32px) rotateX(12deg) scale(0.95); }
+    100% { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
+  }
+  .kw-3d-medal {
+    width: 86px;
+    height: 86px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #10b981 0%, #059669 65%, #047857 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.25rem;
+    box-shadow: 0 18px 36px rgba(16, 185, 129, 0.36), inset 0 2px 8px rgba(255, 255, 255, 0.4);
+    border: 4px solid #d1fae5;
+    animation: kwFloat3D 4s ease-in-out infinite;
+  }
+  @keyframes kwFloat3D {
+    0%, 100% { transform: translateY(0px) rotateY(0deg); }
+    50% { transform: translateY(-7px) rotateY(12deg); }
+  }
+  .kw-receipt-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+  .kw-step-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px 18px;
+    height: 100%;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .kw-step-card:hover {
+    transform: translateY(-5px) translateZ(12px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+  }
+  .kw-step-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 575.98px) {
+    .kw-hero-card { border-radius: 18px; }
+    .kw-3d-medal { width: 72px; height: 72px; font-size: 1.85rem; }
+    .kw-receipt-pill { border-radius: 14px; padding: 10px 14px; width: 100%; gap: 6px; font-size: 0.8rem; }
+    .kw-receipt-pill > .text-muted { display: none; }
+    .kw-step-card { padding: 16px 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kw-hero-card, .kw-3d-medal { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="kw-stage">
+  <div class="kw-hero-card text-center" id="kwHeroCard">
+    <div class="kw-3d-medal">
+      <i class="fa-solid fa-check"></i>
+    </div>
+
+    <div class="small text-uppercase fw-bold text-primary mb-2" style="letter-spacing: 1px;">
+      {% if is_partial %}BLUE ORIGIN PVT LTD &middot; PARTIAL PAYMENT RECEIVED{% else %}BLUE ORIGIN PVT LTD &middot; ONBOARDING CONFIRMED{% endif %}
+    </div>
+    <h1 class="h2 fw-bold text-dark mb-2">
+      Welcome to the Blue Origin Family, {{ student.full_name }}!
+    </h1>
+    <p class="text-muted fs-6 mx-auto mb-4" style="max-width: 640px;">
+      {% if is_partial %}
+        We received your partial payment of <strong>₹{{ paid_amount }}</strong> for <strong>{{ domain.name }}</strong>. Your remaining balance is <strong>₹{{ remaining_amount }}</strong> — our team will send you the remaining payment link shortly.
+      {% else %}
+        We are truly happy to have you here. Your registration fee for <strong>{{ domain.name }}</strong> is confirmed, and your seat is now reserved.
+      {% endif %}
+    </p>
+
+    <div class="kw-receipt-pill mb-4">
+      <span><i class="fa-solid fa-circle-check text-success me-1"></i><strong>Paid:</strong> ₹{{ paid_amount }}</span>
+      {% if is_partial %}
+        <span class="text-muted">|</span>
+        <span class="text-warning-emphasis"><strong>Remaining:</strong> ₹{{ remaining_amount }}</span>
+      {% endif %}
+      <span class="text-muted">|</span>
+      <span><strong>Ref:</strong> <span class="font-monospace">{{ offer.upi_utr|default:offer.razorpay_payment_id|default:offer.offer_token|slice:":14" }}</span></span>
+      <span class="text-muted">|</span>
+      <span><strong>Status:</strong> {% if is_partial %}Done Partial{% else %}Confirmed{% endif %}</span>
+    </div>
+
+    <div class="row g-3 text-start mb-4">
+      <div class="col-md-4">
+        <div class="kw-step-card">
+          <div class="kw-step-icon bg-primary-subtle text-primary">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1">1. Team Reach-Out</h6>
+          <p class="small text-muted mb-0">
+            Our onboarding team will reach out to you shortly via your registered email and phone to guide your next steps.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="kw-step-card">
+          <div class="kw-step-icon bg-info-subtle text-info">
+            <i class="fa-solid fa-laptop-code"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1">2. LMS &amp; Portal Access</h6>
+          <p class="small text-muted mb-0">
+            You will receive all program resources along with your <strong>LMS credentials</strong> and batch schedule directly from our team.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="kw-step-card">
+          <div class="kw-step-icon bg-success-subtle text-success">
+            <i class="fa-solid fa-file-signature"></i>
+          </div>
+          <h6 class="fw-bold text-dark mb-1">3. Official Offer Letter</h6>
+          <p class="small text-muted mb-0">
+            {% if offer.offer_letter_released %}
+              Your official Offer Letter has been emailed directly to your inbox by our Admin team.
+            {% elif is_partial %}
+              Your official Offer Letter will be sent directly to your email by our Admin team once the remaining balance (₹{{ remaining_amount }}) is completed.
+            {% else %}
+              Your official Offer Letter will be verified and sent directly to your email by our Admin team.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="small text-muted pt-2 border-top">
+      Need assistance? Reach us anytime at <strong>{{ student.email }}</strong>'s onboarding thread or contact BLUE ORIGIN PVT LTD Support.
+    </div>
+  </div>
+</div>
+
+<script>
+// Subtle 3D tilt on desktop hover
+(function() {
+  const card = document.getElementById("kwHeroCard");
+  if (!card || window.matchMedia("(pointer: coarse)").matches) return;
+  card.addEventListener("mousemove", (e) => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 6).toFixed(2)}deg)`;
+  });
+  card.addEventListener("mouseleave", () => {
+    card.style.transform = "rotateY(0deg) rotateX(0deg)";
+  });
+})();
+
+window.addEventListener("pageshow", function(event) {
+  if (event.persisted) window.location.reload();
+});
+</script>
+{% endblock %}

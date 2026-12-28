@@ -1,0 +1,715 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Executive Assessment Dashboard{% endblock %}
+
+{% block admin_content %}
+
+<!-- Master Quick Actions: Excel, Google Sheets, Outlook Export -->
+<div class="korlance-card mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h2 class="h5 font-weight-bold mb-1" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-graduation-cap me-2 text-primary"></i> Assessment Candidate Results & Exports
+      </h2>
+      <p class="text-muted mb-0" style="font-size: 0.825rem;">
+        View verified candidate marks, performance categories, and export data in Excel, Google Sheets, or email Outlook
+        copy.
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <!-- 1. Download Excel Button -->
+      <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="download_excel">
+        <button type="submit" class="btn btn-success py-2 px-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
+          style="font-size: 0.85rem;">
+          <i class="fa-solid fa-file-excel fs-6"></i> Download Excel
+        </button>
+      </form>
+
+      <!-- 2. Google Sheets Button -->
+      <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="download_google_sheets">
+        <button type="submit" class="btn py-2 px-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm text-white"
+          style="background-color: #0F9D58; font-size: 0.85rem;">
+          <i class="fa-solid fa-table fs-6"></i> Google Sheets
+        </button>
+      </form>
+
+      <!-- 3. Send Copy to Admin Mail Button -->
+      <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline" data-async-mail="true" data-confirm="Send consolidated assessment report copy to {{ ADMIN_NOTIFICATION_EMAIL }}?">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="email_outlook">
+        <input type="hidden" name="admin_email" value="{{ ADMIN_NOTIFICATION_EMAIL }}">
+        <button type="submit" class="btn py-2 px-3 fw-bold d-inline-flex align-items-center gap-2 shadow-sm text-white"
+          style="background: linear-gradient(135deg, #0078D4 0%, #004578 100%); font-size: 0.85rem;">
+          <i class="fa-solid fa-paper-plane fs-6"></i> Send to Admin Mail
+        </button>
+      </form>
+
+      <!-- 4. Send Today's Attempted List to Team Mail Button -->
+      <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline" data-async-mail="true" data-confirm="Send Excel report of today's exam attempted candidate list to {{ ADMIN_NOTIFICATION_EMAIL }}?">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="email_today_attempts">
+        <input type="hidden" name="team_email" value="{{ ADMIN_NOTIFICATION_EMAIL }}">
+        <button type="submit" class="btn btn-primary py-2 px-3 fw-semibold d-inline-flex align-items-center gap-2 shadow-sm"
+          style="font-size: 0.85rem;">
+          <i class="fa-solid fa-users-gear fs-6"></i> Send Today's Attempts to Team Mail
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Candidate Assessment Summary Table (Name, Phone, Email, Domain, Marks, Category) -->
+<div class="korlance-card mb-4">
+  <div class="korlance-card-header">
+    <div>
+      <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+        <i class="fa-solid fa-clipboard-check text-success me-2"></i> Completed Candidate Examination Roster
+      </h3>
+      <span class="text-muted" style="font-size: 0.8rem;">
+        Name, Phone, Email, Domain, Marks (/60), and Performance Category
+      </span>
+    </div>
+    <a href="{% url 'admin_dashboard:reports' %}" class="btn-korlance-outline"
+      style="font-size: 0.775rem; padding: 0.25rem 0.65rem;">
+      Full Reports View <i class="fa-solid fa-arrow-right ms-1"></i>
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="korlance-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Candidate Name</th>
+          <th>College</th>
+          <th>Phone Number</th>
+          <th>Email ID</th>
+          <th>Domain Chosen</th>
+          <th class="text-center">Marks</th>
+          <th class="text-center">Category</th>
+          <th class="text-center">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in completed_candidates %}
+        {% with res=s.results.all|first %}
+        <tr>
+          <td class="text-muted">{{ forloop.counter }}</td>
+          <td>
+            <strong>{{ s.full_name }}</strong>
+          </td>
+          <td>
+            <span class="text-muted" style="font-size: 0.8rem;">{{ s.college_name|default:"-" }}</span>
+          </td>
+          <td class="font-monospace text-muted" style="font-size: 0.825rem;">
+            {{ s.mobile_number }}
+          </td>
+          <td>
+            <a href="mailto:{{ s.email }}" style="font-size: 0.825rem;">{{ s.email }}</a>
+          </td>
+          <td>
+            <span class="badge-domain" style="font-size: 0.75rem; padding: 2px 8px;">
+              {{ s.domain.name|truncatechars:28 }}
+            </span>
+          </td>
+          <td class="text-center">
+            <span class="fw-bold" style="color: var(--primary-purple); font-size: 0.95rem;">
+              {{ res.total_marks_obtained }}/60
+            </span>
+          </td>
+          <td class="text-center">
+            {% if res.category_code == 1 %}
+            <span class="badge bg-success" style="font-size: 0.775rem;">Category 1 – Excellent</span>
+            {% elif res.category_code == 2 %}
+            <span class="badge bg-primary" style="font-size: 0.775rem;">Category 2 – Good</span>
+            {% else %}
+            <span class="badge bg-warning text-dark" style="font-size: 0.775rem;">Category 3 – Needs Improvement</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <a href="{% url 'admin_dashboard:student_detail' s.id %}" class="btn btn-sm btn-outline-primary"
+              style="padding: 0.2rem 0.5rem;" title="Audit Scorecard">
+              <i class="fa-solid fa-eye"></i>
+            </a>
+          </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center py-4 text-muted">
+            No candidates have completed examinations yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- KPI Metrics Grid (10 Required Parameters) -->
+<div class="row g-3 mb-4">
+
+  <!-- Total Registered Students -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #EFF6FF; color: #2563EB;">
+        <i class="fa-solid fa-users"></i>
+      </div>
+      <div>
+        <div class="metric-value">{{ total_students }}</div>
+        <div class="metric-label">Total Registered Students</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Invitations Sent -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #EFF6FF; color: #2563EB;">
+        <i class="fa-solid fa-paper-plane"></i>
+      </div>
+      <div>
+        <div class="metric-value">{{ invitations_sent }}</div>
+        <div class="metric-label">Invitations Sent</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Completed Examinations -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #ECFDF5; color: #059669;">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div>
+        <div class="metric-value text-success">{{ completed_exams }}</div>
+        <div class="metric-label">Completed Examinations</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Not Attempted Examinations -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #FFFBEB; color: #D97706;">
+        <i class="fa-solid fa-user-clock"></i>
+      </div>
+      <div>
+        <div class="metric-value text-warning">{{ not_attempted_count }}</div>
+        <div class="metric-label">Not Attempted Candidates</div>
+        <a href="{% url 'admin_dashboard:students' %}?status=not_attempted"
+          class="badge bg-warning text-dark text-decoration-none mt-1" style="font-size: 0.725rem;">
+          View List <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paid Candidates -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #ECFDF5; color: #059669;">
+        <i class="fa-solid fa-credit-card"></i>
+      </div>
+      <div>
+        <div class="metric-value text-success">{{ paid_count }} <span style="font-size: 0.85rem; font-weight: 500;">({{ paid_percentage }}%)</span></div>
+        <div class="metric-label">Paid Candidates</div>
+        <a href="{% url 'admin_dashboard:students' %}?status=paid"
+          class="badge bg-success text-white text-decoration-none mt-1" style="font-size: 0.725rem;">
+          View Paid <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category 1 - Excellent -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #ECFDF5; color: #10B981;">
+        <i class="fa-solid fa-star"></i>
+      </div>
+      <div>
+        <div class="metric-value" style="color: #065F46;">{{ cat1_count }}</div>
+        <div class="metric-label">Category 1 (86–100: Excellent)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category 2 - Good -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #EFF6FF; color: #3B82F6;">
+        <i class="fa-solid fa-thumbs-up"></i>
+      </div>
+      <div>
+        <div class="metric-value" style="color: #1E40AF;">{{ cat2_count }}</div>
+        <div class="metric-label">Category 2 (71–84: Good)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category 3 - Needs Improvement -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #FFFBEB; color: #F59E0B;">
+        <i class="fa-solid fa-chart-line"></i>
+      </div>
+      <div>
+        <div class="metric-value" style="color: #92400E;">{{ cat3_count }}</div>
+        <div class="metric-label">Category 3 (0–70: Practice)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Average Score & Proctoring Summary -->
+  <div class="col-xl-3 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #FEF2F2; color: #EF4444;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div>
+        <div class="metric-value">{{ total_incidents }}</div>
+        <div class="metric-label">Proctoring Flags ({{ unreviewed_incidents }} New)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Internship Leads -->
+  <div class="col-xl-4 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #F3E8FF; color: #7C3AED;">
+        <i class="fa-solid fa-user-plus"></i>
+      </div>
+      <div>
+        <div class="metric-value" data-count="{{ total_leads }}">{{ total_leads }}</div>
+        <div class="metric-label">Internship Leads ({{ new_leads_count }} New)</div>
+        <a href="{% url 'admin_dashboard:leads_enrollments' %}?tab=leads"
+          class="badge bg-primary text-white text-decoration-none mt-1" style="font-size: 0.725rem;">
+          Manage Leads <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Enrollments -->
+  <div class="col-xl-4 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #EFF6FF; color: #2563EB;">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <div>
+        <div class="metric-value" data-count="{{ paid_enrollments_count }}">{{ paid_enrollments_count }} <span style="font-size: 0.85rem; font-weight: 500;">/ {{ total_enrollments }}</span></div>
+        <div class="metric-label">Paid Course Enrollments</div>
+        <a href="{% url 'admin_dashboard:leads_enrollments' %}?tab=enrollments"
+          class="badge bg-info text-dark text-decoration-none mt-1" style="font-size: 0.725rem;">
+          View Enrollments <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verified Revenue (INR) -->
+  <div class="col-xl-4 col-md-6">
+    <div class="metric-card">
+      <div class="metric-icon-box" style="background-color: #ECFDF5; color: #10B981;">
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+      </div>
+      <div>
+        <div class="metric-value text-success">&#8377;{{ total_revenue_inr|floatformat:0 }}</div>
+        <div class="metric-label">Verified Revenue (Courses + Offers)</div>
+        <a href="{% url 'admin_dashboard:leads_enrollments' %}?tab=payments"
+          class="badge bg-success text-white text-decoration-none mt-1" style="font-size: 0.725rem;">
+          Payment Ledger <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+
+  <!-- 1. Fee Payment Ratio (Paid vs All Data) Doughnut Chart -->
+  <div class="col-lg-6">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header d-flex justify-content-between align-items-center">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-chart-pie text-success me-2"></i> Fee Payment Ratio (Paid vs All Data)
+        </h3>
+        <span class="badge bg-success fw-bold px-2 py-1" style="font-size: 0.8rem;">
+          {{ paid_percentage }}% Paid
+        </span>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="paidChart"></canvas>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top text-muted"
+        style="font-size: 0.8rem;">
+        <div>
+          Paid: <strong class="text-success">{{ paid_count }}</strong> | Unpaid: <strong class="text-secondary">{{ unpaid_count }}</strong> (Total: {{ total_students }})
+        </div>
+        <form method="POST" action="{% url 'admin_dashboard:reports' %}" class="d-inline">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="download_paid_excel">
+          <button type="submit" class="btn btn-sm btn-outline-success fw-bold py-1 px-2" style="font-size: 0.775rem;"
+            title="Download Paid List (.xlsx) with Date & Time">
+            <i class="fa-solid fa-file-excel me-1"></i> Paid List (.xlsx)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Category Breakdown Doughnut Chart -->
+  <div class="col-lg-6">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header d-flex justify-content-between align-items-center">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-chart-pie me-2"></i> Performance Category Breakdown
+        </h3>
+        <span class="badge bg-light text-dark border">All Completed ({{ completed_exams }})</span>
+      </div>
+      <div style="height: 260px; position: relative;">
+        <canvas id="categoryChart"></canvas>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top text-muted"
+        style="font-size: 0.8rem;">
+        <div>Average Overall Score: <strong class="text-purple" style="color: var(--primary-purple);">{{ avg_marks }} /
+            60</strong></div>
+        <span class="badge bg-light text-muted border">3 Standard Tiers</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Domain Assessments Bar Chart -->
+  <div class="col-12">
+    <div class="korlance-card">
+      <div class="korlance-card-header d-flex justify-content-between align-items-center">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-chart-simple me-2"></i> Domain-Wise Completed Examinations
+        </h3>
+        <span class="badge-domain">Top Domains Evaluated</span>
+      </div>
+      <div style="height: 270px; position: relative;">
+        <canvas id="domainChart"></canvas>
+      </div>
+      <div class="text-center mt-3 pt-2 border-top text-muted" style="font-size: 0.8rem;">
+        Evaluated across active BLUE ORIGIN domains
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Leads & Course Revenue Growth Charts -->
+  <div class="col-lg-6">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header d-flex justify-content-between align-items-center">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-indian-rupee-sign text-success me-2"></i> Course Revenue Analytics
+        </h3>
+        <a href="{% url 'admin_dashboard:leads_enrollments' %}?tab=payments" class="badge bg-success-subtle text-success text-decoration-none border border-success-subtle">
+          &#8377;{{ course_revenue_inr|floatformat:0 }} Courses
+        </a>
+      </div>
+      <div style="height: 240px; position: relative;">
+        <canvas id="courseGrowthRevenueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header d-flex justify-content-between align-items-center">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-funnel-dollar text-primary me-2"></i> Internship Leads by Domain
+        </h3>
+        <a href="{% url 'admin_dashboard:leads_enrollments' %}?tab=leads" class="badge bg-primary-subtle text-primary text-decoration-none border border-primary-subtle">
+          {{ total_leads }} Total Leads
+        </a>
+      </div>
+      <div style="height: 240px; position: relative;">
+        <canvas id="leadGrowthDomainChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent Results & Recent Proctoring Alerts -->
+<div class="row g-4">
+
+  <!-- Recent Examination Submissions -->
+  <div class="col-lg-7">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header d-flex justify-content-between align-items-center">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-calendar-day me-2 text-primary"></i> Today's Candidate Submissions ({{ today_completed_count }})
+        </h3>
+        <span class="badge bg-light text-muted border" style="font-size: 0.775rem;">
+          {{ today|date:"d M Y" }}
+        </span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="korlance-table">
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Domain</th>
+              <th class="text-center">Score</th>
+              <th class="text-center">Category</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for res in recent_results %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ res.student.full_name }}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ res.student.email }}</div>
+              </td>
+              <td>
+                <span class="badge-domain" style="font-size: 0.75rem; padding: 2px 8px;">
+                  {{ res.domain.name|truncatechars:22 }}
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="fw-bold" style="color: var(--primary-purple);">{{ res.total_marks_obtained }}/60</span>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ res.percentage }}%</div>
+              </td>
+              <td class="text-center">
+                {% if res.category_code == 1 %}
+                <span class="badge bg-success" style="font-size: 0.75rem;">Category 1</span>
+                {% elif res.category_code == 2 %}
+                <span class="badge bg-primary" style="font-size: 0.75rem;">Category 2</span>
+                {% else %}
+                <span class="badge bg-warning text-dark" style="font-size: 0.75rem;">Category 3</span>
+                {% endif %}
+              </td>
+              <td>
+                <a href="{% url 'admin_dashboard:student_detail' res.student.id %}"
+                  class="btn btn-sm btn-outline-secondary" title="View Details">
+                  <i class="fa-solid fa-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">
+                <i class="fa-regular fa-calendar-xmark me-1"></i> No candidate examination attempts submitted today ({{ today|date:"d M Y" }}).
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Proctoring Incidents -->
+  <div class="col-lg-5">
+    <div class="korlance-card h-100">
+      <div class="korlance-card-header">
+        <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
+          <i class="fa-solid fa-shield-halved text-primary me-2"></i> Recent Activity Alerts
+        </h3>
+        <a href="{% url 'admin_dashboard:students' %}" class="btn-korlance-outline"
+          style="font-size: 0.775rem; padding: 0.3rem 0.7rem;">
+          View Candidates
+        </a>
+      </div>
+
+      <div class="table-responsive">
+        <table class="korlance-table">
+          <thead>
+            <tr>
+              <th>Incident Type</th>
+              <th>Candidate</th>
+              <th class="text-center">Severity</th>
+              <th class="text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for incident in recent_incidents %}
+            <tr>
+              <td>
+                <div class="fw-bold" style="font-size: 0.85rem;">{{ incident.get_incident_type_display }}</div>
+                <div class="text-muted" style="font-size: 0.75rem;">{{ incident.timestamp|date:"d M, H:i:s" }}</div>
+              </td>
+              <td>
+                <div style="font-size: 0.85rem;">{{ incident.student.full_name }}</div>
+              </td>
+              <td class="text-center">
+                {% if incident.severity == 'high' %}
+                <span class="badge bg-danger" style="font-size: 0.7rem;">HIGH</span>
+                {% elif incident.severity == 'medium' %}
+                <span class="badge bg-warning text-dark" style="font-size: 0.7rem;">MED</span>
+                {% else %}
+                <span class="badge bg-secondary" style="font-size: 0.7rem;">LOW</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if incident.reviewed %}
+                <span class="text-success"><i class="fa-solid fa-check"></i></span>
+                {% else %}
+                <span class="badge bg-danger" style="font-size: 0.65rem;">NEW</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="4" class="text-center py-4 text-muted">
+                No proctoring violations recorded.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block admin_scripts %}
+{{ domain_labels_json|json_script:"dash-domain-labels" }}
+{{ domain_counts_json|json_script:"dash-domain-counts" }}
+{{ course_rev_labels_json|json_script:"dash-course-rev-labels" }}
+{{ course_rev_values_json|json_script:"dash-course-rev-values" }}
+{{ lead_domain_labels_json|json_script:"dash-lead-domain-labels" }}
+{{ lead_domain_counts_json|json_script:"dash-lead-domain-counts" }}
+<script>
+  // 1. Fee Payment Ratio Doughnut Chart (Paid vs All Data)
+  const ctxPaid = document.getElementById('paidChart').getContext('2d');
+  new Chart(ctxPaid, {
+    type: 'doughnut',
+    data: {
+      labels: ['Paid Candidates ({{ paid_percentage }}%)', 'Unpaid Candidates ({{ unpaid_percentage }}%)'],
+      datasets: [{
+        data: [{{ paid_count }}, {{ unpaid_count }}],
+    backgroundColor: ['#10B981', '#94A3B8'],
+    borderWidth: 2,
+    borderColor: '#FFFFFF'
+  }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } } },
+      tooltip: {
+        callbacks: {
+          label: function (context) {
+            const total = {{ total_students }};
+            const val = context.parsed;
+          const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+          return ` ${context.label}: ${val} candidates (${pct}%)`;
+        }
+      }
+    }
+  },
+    cutout: '65%'
+    }
+  });
+
+  // 2. Performance Category Doughnut Chart
+  const ctxCat = document.getElementById('categoryChart').getContext('2d');
+  new Chart(ctxCat, {
+    type: 'doughnut',
+    data: {
+      labels: ['Category 1 (Excellent)', 'Category 2 (Good)', 'Category 3 (Needs Imp.)'],
+      datasets: [{
+        data: [{{ cat1_count }}, {{ cat2_count }}, {{ cat3_count }}],
+    backgroundColor: ['#10B981', '#3B82F6', '#F59E0B'],
+    borderWidth: 2,
+    borderColor: '#FFFFFF'
+      }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, family: 'Plus Jakarta Sans' } } }
+    },
+    cutout: '65%'
+  }
+  });
+
+  // 3. Domain Distribution Bar Chart
+  const ctxDomain = document.getElementById('domainChart').getContext('2d');
+  new Chart(ctxDomain, {
+    type: 'bar',
+    data: {
+      labels: JSON.parse(document.getElementById('dash-domain-labels').textContent),
+    datasets: [{
+      label: 'Completed Tests',
+      data: JSON.parse(document.getElementById('dash-domain-counts').textContent),
+    backgroundColor: '#2563EB',
+    borderRadius: 6
+      }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false }
+    },
+    scales: {
+      y: { beginAtZero: true, ticks: { precision: 0 } },
+      x: { ticks: { font: { size: 10 } } }
+    }
+  }
+  });
+
+  // 4. Course Revenue & Lead Domain Growth Charts
+  const ctxCourseGrowth = document.getElementById('courseGrowthRevenueChart');
+  if (ctxCourseGrowth) {
+    new Chart(ctxCourseGrowth.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: JSON.parse(document.getElementById('dash-course-rev-labels').textContent),
+        datasets: [{
+          label: 'Course Revenue (INR)',
+          data: JSON.parse(document.getElementById('dash-course-rev-values').textContent),
+          backgroundColor: '#10B981',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+  }
+
+  const ctxLeadDomain = document.getElementById('leadGrowthDomainChart');
+  if (ctxLeadDomain) {
+    new Chart(ctxLeadDomain.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: JSON.parse(document.getElementById('dash-lead-domain-labels').textContent),
+        datasets: [{
+          data: JSON.parse(document.getElementById('dash-lead-domain-counts').textContent),
+          backgroundColor: ['#2563EB', '#059669', '#D97706', '#0284C7', '#001650', '#DC2626', '#475569', '#94A3B8'],
+          borderWidth: 2,
+          borderColor: '#FFFFFF'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 } } } },
+        cutout: '62%'
+      }
+    });
+  }
+</script>
+{% endblock %}

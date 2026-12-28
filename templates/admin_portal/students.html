@@ -1,0 +1,710 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block admin_title %}Candidate Management{% endblock %}
+
+{% block admin_content %}
+<div class="korlance-card mb-4">
+
+  <!-- Search & Filter Form -->
+  <form method="GET" action="{% url 'admin_dashboard:students' %}" class="row g-3 align-items-center mb-3">
+    <div class="col-md-3">
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
+        <input type="text" name="q" value="{{ q }}" class="form-control border-start-0"
+          placeholder="Search by name, email, or mobile...">
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <select name="domain" class="form-select">
+        <option value="">All Domains ({{ domains|length|default:23 }})</option>
+        {% for d in domains %}
+          {% if selected_domain == d.slug %}
+          <option value="{{ d.slug }}" selected>{{ d.name }}</option>
+          {% else %}
+          <option value="{{ d.slug }}">{{ d.name }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="status" class="form-select">
+        <option value="">All Exam Statuses</option>
+        <option value="attempted" {% if selected_status == 'attempted' or selected_status == 'completed' %}selected{% endif %}>Attempted ({{ attempted_count }})</option>
+        <option value="auto_submitted" {% if selected_status == 'auto_submitted' %}selected{% endif %}>Auto Submitted ({{ auto_submitted_count }})</option>
+        <option value="not_attempted" {% if selected_status == 'not_attempted' or selected_status == 'pending' %}selected{% endif %}>Not Attempted ({{ not_attempted_count }})</option>
+        <option value="paid" {% if selected_status == 'paid' %}selected{% endif %}>Paid Candidates ({{ paid_count }})</option>
+        <option value="unpaid" {% if selected_status == 'unpaid' %}selected{% endif %}>Unpaid Candidates ({{ unpaid_count }})</option>
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select name="picked" class="form-select">
+        <option value="">All Call Statuses</option>
+        <option value="picked" {% if selected_picked == 'picked' %}selected{% endif %}>Picked Candidates ({{ picked_count }})</option>
+        <option value="not_picked" {% if selected_picked == 'not_picked' %}selected{% endif %}>Not Picked Candidates ({{ not_picked_count }})</option>
+      </select>
+    </div>
+
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn-korlance flex-grow-1" title="Apply Filter">
+        <i class="fa-solid fa-filter me-1"></i> Filter
+      </button>
+      {% if q or selected_domain or selected_status or selected_category or selected_picked or date_filter %}
+      <a href="{% url 'admin_dashboard:students' %}" class="btn btn-outline-secondary" title="Reset All Filters">
+        <i class="fa-solid fa-xmark"></i>
+      </a>
+      {% endif %}
+    </div>
+  </form>
+
+  <!-- Dedicated Day-Wise Calendar & Date Filter Bar -->
+  <div class="p-3 mb-4 rounded-3 border"
+    style="background: #F8FAFC; border-color: #E2E8F0 !important;">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+
+      <!-- Left: Quick Date Preset Buttons -->
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold small text-muted" style="font-size: 0.78rem;">
+          <i class="fa-regular fa-calendar me-1 text-primary"></i> Day-Wise Filter:
+        </span>
+
+        <!-- Today Button -->
+        <a href="{% url 'admin_dashboard:students' %}?date=today{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_domain %}&domain={{ selected_domain }}{% endif %}{% if selected_picked %}&picked={{ selected_picked }}{% endif %}"
+          class="btn btn-sm {% if date_filter == 'today' or selected_date_str == today_date_str %}btn-primary text-white shadow-sm{% else %}btn-outline-primary{% endif %} fw-bold"
+          style="font-size: 0.775rem;">
+          <i class="fa-solid fa-calendar-day me-1"></i> Today ({{ today_candidates_count }})
+        </a>
+
+        <!-- Yesterday Button -->
+        <a href="{% url 'admin_dashboard:students' %}?date=yesterday{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_domain %}&domain={{ selected_domain }}{% endif %}{% if selected_picked %}&picked={{ selected_picked }}{% endif %}"
+          class="btn btn-sm {% if date_filter == 'yesterday' or selected_date_str == yesterday_date_str %}btn-warning text-dark shadow-sm{% else %}btn-outline-warning text-dark{% endif %} fw-bold"
+          style="font-size: 0.775rem;">
+          <i class="fa-solid fa-clock-rotate-left me-1"></i> Yesterday ({{ yesterday_candidates_count }})
+        </a>
+
+        <!-- Active Date Indicator Tag -->
+        {% if active_date_label %}
+        <span class="badge bg-purple-subtle text-primary border border-primary-subtle fw-bold px-2 py-1"
+          style="font-size: 0.775rem;">
+          <i class="fa-solid fa-filter me-1"></i> Filtering: {{ active_date_label }} ({{ total_found }} found)
+        </span>
+        <a href="{% url 'admin_dashboard:students' %}{% if selected_status %}?status={{ selected_status }}{% endif %}{% if selected_domain %}?domain={{ selected_domain }}{% endif %}"
+          class="btn btn-sm btn-outline-secondary" title="Clear Date Filter"
+          style="font-size: 0.75rem; padding: 0.2rem 0.5rem;">
+          <i class="fa-solid fa-xmark me-1"></i> Clear Date Filter
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Right: Direct Date Input Picker & Calendar Toggle Button -->
+      <div class="d-flex align-items-center gap-2">
+        <form method="GET" action="{% url 'admin_dashboard:students' %}" class="d-flex align-items-center gap-1">
+          {% if selected_domain %}<input type="hidden" name="domain" value="{{ selected_domain }}">{% endif %}
+          {% if selected_status %}<input type="hidden" name="status" value="{{ selected_status }}">{% endif %}
+          {% if selected_picked %}<input type="hidden" name="picked" value="{{ selected_picked }}">{% endif %}
+          <input type="date" name="date" value="{{ selected_date_str }}" class="form-control form-control-sm"
+            style="font-size: 0.8rem; width: 145px;" title="Pick specific date to filter candidates">
+          <button type="submit" class="btn btn-sm btn-primary" title="Filter by date">
+            <i class="fa-solid fa-check"></i>
+          </button>
+        </form>
+
+        <button type="button" class="btn btn-sm btn-outline-dark fw-bold" style="font-size: 0.775rem;"
+          data-bs-toggle="collapse" data-bs-target="#candidateCalendarGridCollapse"
+          aria-expanded="{% if date_filter and date_filter != 'today' and date_filter != 'yesterday' %}true{% else %}false{% endif %}"
+          title="Toggle Full Month Calendar Grid">
+          <i class="fa-solid fa-calendar-days me-1"></i> Full Calendar <i class="fa-solid fa-chevron-down ms-1"></i>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Collapsible Full Month Interactive Calendar Grid -->
+    <div
+      class="collapse {% if date_filter and date_filter != 'today' and date_filter != 'yesterday' %}show{% endif %} mt-3 pt-3 border-top"
+      id="candidateCalendarGridCollapse">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="fw-bold text-dark" style="font-size: 0.9rem;">
+          <i class="fa-regular fa-calendar-check text-primary me-1"></i> {{ current_month_label }} Candidate Activity
+          Grid
+        </div>
+        <div class="d-flex gap-1">
+          <a href="{% url 'admin_dashboard:students' %}?month={{ prev_month_str }}{% if selected_status %}&status={{ selected_status }}{% endif %}"
+            class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" title="Previous Month">
+            &larr; Prev
+          </a>
+          <a href="{% url 'admin_dashboard:students' %}?month={{ next_month_str }}{% if selected_status %}&status={{ selected_status }}{% endif %}"
+            class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;" title="Next Month">
+            Next &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle mb-0"
+          style="font-size: 0.78rem; background: #FFFFFF;">
+          <thead class="bg-light">
+            <tr>
+              <th style="width: 14.28%;">Mon</th>
+              <th style="width: 14.28%;">Tue</th>
+              <th style="width: 14.28%;">Wed</th>
+              <th style="width: 14.28%;">Thu</th>
+              <th style="width: 14.28%;">Fri</th>
+              <th style="width: 14.28%; color: #DC2626;">Sat</th>
+              <th style="width: 14.28%; color: #DC2626;">Sun</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for week in calendar_weeks %}
+            <tr>
+              {% for d in week %}
+              {% if d.day %}
+              <td
+                class="p-1 position-relative {% if d.is_selected %}table-primary fw-bold border-2 border-primary{% elif d.is_today %}table-warning fw-bold{% elif d.has_records %}bg-light{% endif %}"
+                style="height: 52px; vertical-align: top;">
+                <a href="{% url 'admin_dashboard:students' %}?date={{ d.date_str }}{% if selected_status %}&status={{ selected_status }}{% endif %}{% if selected_domain %}&domain={{ selected_domain }}{% endif %}"
+                  class="text-decoration-none d-block h-100 p-1 text-dark"
+                  title="{{ d.count }} candidate(s) on {{ d.date_str }}">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span
+                      class="badge {% if d.is_selected %}bg-primary text-white{% elif d.is_today %}bg-danger text-white{% else %}text-muted{% endif %}"
+                      style="font-size: 0.7rem;">
+                      {{ d.day }}
+                    </span>
+                    {% if d.has_records %}
+                    <span class="badge bg-success" style="font-size: 0.65rem;">
+                      {{ d.count }}
+                    </span>
+                    {% endif %}
+                  </div>
+                </a>
+              </td>
+              {% else %}
+              <td class="p-1 bg-light text-muted" style="height: 52px; opacity: 0.3;"></td>
+              {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <!-- Quick Status Filter Pills -->
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <!-- Clear Filters / Normal Form Button -->
+      {% if selected_status or selected_picked or selected_domain or selected_category or q %}
+      <a href="{% url 'admin_dashboard:students' %}" class="btn btn-sm btn-dark text-white fw-bold shadow-sm"
+        style="font-size: 0.775rem;" title="Clear all active filters and return to normal default view">
+        <i class="fa-solid fa-rotate-left me-1"></i> Clear Filters / Normal View
+      </a>
+      {% else %}
+      <a href="{% url 'admin_dashboard:students' %}" class="btn btn-sm btn-outline-dark fw-bold"
+        style="font-size: 0.775rem;" title="Normal default view of all candidates">
+        <i class="fa-solid fa-users me-1"></i> All Candidates ({{ total_all_candidates }})
+      </a>
+      {% endif %}
+
+      <!-- Picked Status Pills -->
+      <a href="{% url 'admin_dashboard:students' %}?picked=picked"
+        class="btn btn-sm {% if selected_picked == 'picked' %}btn-success text-white{% else %}btn-outline-success{% endif %} fw-bold"
+        style="font-size: 0.775rem;">
+        <i class="fa-solid fa-circle-check me-1"></i> Picked ({{ picked_count }})
+      </a>
+      <a href="{% url 'admin_dashboard:students' %}?picked=not_picked"
+        class="btn btn-sm {% if selected_picked == 'not_picked' %}btn-danger text-white{% else %}btn-outline-danger{% endif %} fw-bold"
+        style="font-size: 0.775rem;">
+        <i class="fa-solid fa-circle-xmark me-1"></i> Not Picked ({{ not_picked_count }})
+      </a>
+
+      <!-- Payment Status Pills: Paid & Unpaid -->
+      <a href="{% url 'admin_dashboard:students' %}?status=paid"
+        class="btn btn-sm {% if selected_status == 'paid' %}btn-success text-white{% else %}btn-outline-success{% endif %} fw-bold"
+        style="font-size: 0.775rem;">
+        <i class="fa-solid fa-credit-card me-1"></i> Paid ({{ paid_count }})
+      </a>
+      <a href="{% url 'admin_dashboard:students' %}?status=unpaid"
+        class="btn btn-sm {% if selected_status == 'unpaid' %}btn-danger text-white{% else %}btn-outline-danger{% endif %} fw-bold"
+        style="font-size: 0.775rem;">
+        <i class="fa-solid fa-ban me-1"></i> Unpaid ({{ unpaid_count }})
+      </a>
+      <a href="{% url 'admin_dashboard:students' %}?status=attempted{% if date_filter %}&date={{ selected_date_str }}{% endif %}{% if selected_domain %}&domain={{ selected_domain }}{% endif %}"
+        class="btn btn-sm {% if selected_status == 'attempted' or selected_status == 'completed' %}btn-primary text-white{% else %}btn-outline-primary{% endif %} fw-bold"
+        style="font-size: 0.775rem;">
+        <i class="fa-solid fa-clipboard-check me-1"></i> Attempted ({{ attempted_count }})
+      </a>
+      <a href="{% url 'admin_dashboard:students' %}?status=auto_submitted{% if date_filter %}&date={{ selected_date_str }}{% endif %}{% if selected_domain %}&domain={{ selected_domain }}{% endif %}"
+        class="btn btn-sm {% if selected_status == 'auto_submitted' %}btn-info text-dark{% else %}btn-outline-info text-dark{% endif %} fw-bold"
+        style="font-size: 0.775rem;" title="Filter candidates whose exam was auto-submitted">
+        <i class="fa-solid fa-robot me-1"></i> Auto Submitted ({{ auto_submitted_count }})
+      </a>
+      <a href="{% url 'admin_dashboard:students' %}?status=not_attempted{% if date_filter %}&date={{ selected_date_str }}{% endif %}{% if selected_domain %}&domain={{ selected_domain }}{% endif %}"
+        class="btn btn-sm {% if selected_status == 'not_attempted' or selected_status == 'pending' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %} fw-bold"
+        style="font-size: 0.775rem;">
+        <i class="fa-solid fa-user-clock me-1"></i> Not Attempted ({{ not_attempted_count }})
+      </a>
+
+      <span class="badge bg-light text-dark border">Today: {{ today_candidates_count }}</span>
+      <span class="badge bg-light text-dark border">Total: {{ total_all_candidates }}</span>
+      <span class="badge bg-success-subtle text-success border border-success fw-bold">Paid Ratio: {{ paid_percentage }}%</span>
+    </div>
+
+    <!-- Top Action Buttons -->
+    <div class="d-flex flex-wrap gap-2">
+      <!-- Add Candidate Manually Button -->
+      <button type="button" class="btn btn-sm btn-primary fw-bold shadow-sm" data-bs-toggle="modal"
+        data-bs-target="#modalAddStudent">
+        <i class="fa-solid fa-user-plus me-1"></i> + Add Candidate Manually
+      </button>
+
+      <!-- Excel Upload Shortcut -->
+      <a href="{% url 'admin_dashboard:excel_upload' %}" class="btn-korlance-outline"
+        style="font-size: 0.825rem; padding: 0.35rem 0.8rem;">
+        <i class="fa-solid fa-file-arrow-up me-1"></i> Upload Excel
+      </a>
+
+      <!-- Paid Candidates Excel -->
+      <form method="POST" action="{% url 'admin_dashboard:students' %}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="download_paid_excel">
+        <button type="submit" class="btn btn-sm btn-success fw-bold shadow-sm" {% if paid_count == 0 %}disabled{% endif %}>
+          <i class="fa-solid fa-file-excel me-1"></i> Paid (.xlsx)
+        </button>
+      </form>
+
+      <!-- All Excel -->
+      <form method="POST" action="{% url 'admin_dashboard:students' %}" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="download_team_inevitable_excel">
+        <button type="submit" class="btn btn-sm btn-outline-success fw-bold">
+          <i class="fa-solid fa-file-excel me-1"></i> All Excel (.xlsx)
+        </button>
+      </form>
+
+      <!-- Delete Not Attempted Button -->
+      <form method="POST" action="{% url 'admin_dashboard:students' %}" class="d-inline"
+        onsubmit="return confirm('Are you sure you want to permanently delete all {{ not_attempted_count }} Not Attempted candidate(s)? This cannot be undone.');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_not_attempted">
+        <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-bold" {% if not_attempted_count == 0 %}disabled{% endif %} title="Permanently delete all candidates who have not completed an exam">
+          <i class="fa-solid fa-user-xmark me-1"></i> Delete Not Attempted ({{ not_attempted_count }})
+        </button>
+      </form>
+
+      <!-- Delete Auto Submitted Button -->
+      <form method="POST" action="{% url 'admin_dashboard:students' %}" class="d-inline"
+        onsubmit="return confirm('Are you sure you want to permanently delete all {{ auto_submitted_count }} Auto Submitted candidate(s)? This cannot be undone.');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_auto_submitted">
+        <button type="submit" class="btn btn-sm btn-outline-info text-dark fw-bold" {% if auto_submitted_count == 0 %}disabled{% endif %} title="Permanently delete all candidates whose exam was auto-submitted">
+          <i class="fa-solid fa-robot me-1"></i> Delete Auto Submitted ({{ auto_submitted_count }})
+        </button>
+      </form>
+
+      <!-- Delete Today's Entries Button -->
+      <form method="POST" action="{% url 'admin_dashboard:students' %}" class="d-inline"
+        onsubmit="return confirm('Are you sure you want to permanently delete all candidates registered/imported today ({{ today_candidates_count }} candidate(s))? This cannot be undone.');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_today">
+        <button type="submit" class="btn btn-sm btn-outline-danger fw-bold" {% if today_candidates_count == 0 %}disabled{% endif %} title="Delete only candidates registered or imported today">
+          <i class="fa-solid fa-calendar-xmark me-1"></i> Delete Today ({{ today_candidates_count }})
+        </button>
+      </form>
+
+      <!-- Delete All Entries Button -->
+      <form method="POST" action="{% url 'admin_dashboard:students' %}" class="d-inline"
+        onsubmit="return confirm('DANGER: Are you sure you want to permanently delete ALL {{ total_all_candidates }} registered candidates? All examination attempts, results, and answers will be permanently lost.');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_all">
+        <button type="submit" class="btn btn-sm btn-danger fw-bold shadow-sm" {% if total_all_candidates == 0 %}disabled{% endif %} title="Permanently delete all registered candidates">
+          <i class="fa-solid fa-trash-can me-1"></i> Delete All ({{ total_all_candidates }})
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Candidates Table -->
+  <div class="table-responsive">
+    <table class="korlance-table align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Student Name &amp; Status</th>
+          <th>Mobile Number</th>
+          <th>Email ID</th>
+          <th>College / Institution</th>
+          <th>Assigned Domain</th>
+          <th class="text-center">Pitched Amount</th>
+          <th class="text-center">Fee Status</th>
+          <th class="text-center">Invitation</th>
+          <th class="text-center">Exam Status</th>
+          <th class="text-center">Score</th>
+          <th class="text-center">Category</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        {% with res=s.latest_result attempt=s.latest_attempt %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td style="white-space: nowrap !important;">
+            <div class="d-inline-flex align-items-center gap-2" style="white-space: nowrap !important;">
+              <!-- Candidate Name with Green / Red dynamic color -->
+              {% if s.picked_status == 'picked' %}
+              <strong class="text-success" style="font-size: 0.92rem; white-space: nowrap !important;"
+                title="Picked Candidate">
+                <i class="fa-solid fa-circle-check me-1"></i>{{ s.full_name }}
+              </strong>
+              {% else %}
+              <strong class="text-danger" style="font-size: 0.92rem; white-space: nowrap !important;"
+                title="Not Picked Candidate">
+                <i class="fa-solid fa-circle-xmark me-1"></i>{{ s.full_name }}
+              </strong>
+              {% endif %}
+
+              <!-- Picked / Not Picked Dropdown Form in the same line -->
+              <form method="POST" action="{% url 'admin_dashboard:toggle_picked' s.id %}"
+                class="d-inline-flex align-items-center m-0 p-0">
+                {% csrf_token %}
+                <select name="picked_status" onchange="this.form.submit()"
+                  class="form-select form-select-sm fw-bold {% if s.picked_status == 'picked' %}bg-success-subtle text-success border-success{% else %}bg-danger-subtle text-danger border-danger{% endif %}"
+                  style="font-size: 0.72rem; padding: 0.15rem 0.35rem; min-width: 104px; cursor: pointer;"
+                  title="Change candidate selection/call status">
+                  <option value="not_picked" {% if s.picked_status == 'not_picked' %}selected{% endif %} class="text-danger fw-bold">&#x25CF; Not Picked</option>
+                  <option value="picked" {% if s.picked_status == 'picked' %}selected{% endif %} class="text-success fw-bold">&#x25CF; Picked</option>
+                </select>
+              </form>
+
+              <!-- Source Badge (Manual / Excel) in the same line -->
+              {% if s.source == 'excel_import' %}
+              <span class="badge bg-light text-muted border"
+                style="font-size: 0.65rem; padding: 2px 6px; white-space: nowrap !important;">Excel</span>
+              {% elif s.source == 'manual_admin' %}
+              <span class="badge bg-purple-subtle text-primary border"
+                style="font-size: 0.65rem; padding: 2px 6px; white-space: nowrap !important;">Manual</span>
+              {% endif %}
+
+              <!-- Interviewer Badge in the exact same line -->
+              {% if s.round3_interviewer %}
+              <span class="badge"
+                style="background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color: #FFFFFF; font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 5px; box-shadow: 0 1px 3px rgba(245,158,11,0.3); white-space: nowrap !important;"
+                title="Round 3 Interviewer">
+                <i class="fa-solid fa-phone me-1"></i> R3: {{ s.round3_interviewer }}
+              </span>
+              {% elif s.round2_interviewer or s.assigned_interviewer %}
+              <span class="badge"
+                style="background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%); color: #FFFFFF; font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 5px; box-shadow: 0 1px 3px rgba(99,102,241,0.3); white-space: nowrap !important;"
+                title="Round 2 Interviewer">
+                <i class="fa-solid fa-user-tie me-1"></i> R2: {{ s.round2_interviewer|default:s.assigned_interviewer }}
+              </span>
+              {% endif %}
+            </div>
+          </td>
+          <td style="white-space: nowrap;">{{ s.mobile_number }}</td>
+          <td style="white-space: nowrap !important; min-width: 230px;">
+            <a href="mailto:{{ s.email }}" class="email-link" title="Send email to {{ s.email }}"
+              style="white-space: nowrap !important; word-break: keep-all !important; display: inline-flex !important; align-items: center;">
+              <i class="fa-regular fa-envelope me-1 text-muted"></i>{{ s.email }}
+            </a>
+            {% if s.email_failure_reason %}
+            <div class="mt-1" style="white-space: normal; max-width: 220px;">
+              {% if s.is_wrong_email %}
+              <span class="badge bg-danger text-white text-wrap"
+                style="font-size: 0.68rem; font-weight: 600; padding: 2px 6px;" title="{{ s.email_failure_reason }}">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> Wrong Email Address
+              </span>
+              {% else %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-wrap"
+                style="font-size: 0.68rem; font-weight: 600; padding: 2px 6px;" title="{{ s.email_failure_reason }}">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> {{ s.email_failure_reason|truncatechars:32 }}
+              </span>
+              {% endif %}
+            </div>
+            {% endif %}
+          </td>
+          <td>
+            <span class="text-dark" style="font-size: 0.825rem;">{{ s.college_name|default:"-" }}</span>
+          </td>
+          <td>
+            <span class="badge-domain" style="font-size: 0.75rem; padding: 2px 8px;">
+              {{ s.domain.name|truncatechars:24 }}
+            </span>
+          </td>
+
+          <!-- 4. Pitched Amount Input & Checkmark Save Button -->
+          <td class="text-center">
+            <form method="POST" action="{% url 'admin_dashboard:update_paid' s.id %}"
+              class="d-inline-flex align-items-center justify-content-center">
+              {% csrf_token %}
+              <div class="input-group input-group-sm" style="width: 110px;">
+                <span class="input-group-text px-1 bg-light text-muted" style="font-size: 0.72rem;">₹</span>
+                <input type="number" name="amount"
+                  value="{% if s.paid_amount %}{{ s.paid_amount|floatformat:0 }}{% else %}0{% endif %}" placeholder="0"
+                  class="form-control px-1 text-end" style="font-size: 0.75rem;"
+                  title="Enter custom pitched amount and click right checkmark button to save" min="0" step="1">
+                <button type="submit" class="btn btn-sm btn-outline-primary px-2" style="font-size: 0.75rem;"
+                  title="Save Pitched Amount">
+                  <i class="fa-solid fa-check"></i>
+                </button>
+              </div>
+            </form>
+          </td>
+
+          <!-- 5. Standalone Paid Button (As Usual Same Like Before) -->
+          <td class="text-center">
+            <form method="POST" action="{% url 'admin_dashboard:toggle_paid' s.id %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit"
+                class="btn btn-sm {% if s.is_paid %}btn-success text-white{% else %}btn-outline-secondary{% endif %} fw-bold px-2 py-1"
+                style="font-size: 0.75rem;"
+                title="{% if s.is_paid %}Payment recorded. Click to mark as Unpaid{% else %}Click to mark as Paid Already{% endif %}">
+                {% if s.is_paid %}
+                <i class="fa-solid fa-check me-1"></i> Paid Already
+                {% else %}
+                <i class="fa-regular fa-circle me-1"></i> Pay
+                {% endif %}
+              </button>
+            </form>
+          </td>
+
+          <!-- Invitation Status -->
+          <td class="text-center">
+            {% if s.invitation_sent %}
+            <span class="text-success" title="Invitation Sent on {{ s.invitation_sent_at|date:'d M Y' }}"><i
+                class="fa-solid fa-circle-check"></i> Sent</span>
+            {% else %}
+            {% if s.email_failure_reason %}
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle text-wrap"
+              style="font-size: 0.7rem; max-width: 140px;" title="{{ s.email_failure_reason }}">
+              <i class="fa-solid fa-triangle-exclamation me-1"></i> Failed
+            </span>
+            {% else %}
+            <span class="badge bg-secondary" style="font-size: 0.7rem;">Pending</span>
+            {% endif %}
+            {% endif %}
+          </td>
+
+          <!-- 11. Accurate Exam Status -->
+          <td class="text-center">
+            {% if s.exam_status == 'auto_submitted' %}
+            <span class="badge bg-success" style="font-size: 0.75rem;"
+              title="Auto-submitted due to malpractice strikes"><i class="fa-solid fa-robot me-1"></i>
+              Auto-Submitted</span>
+            {% with done_at=attempt.submitted_at|default:res.created_at %}
+            {% if done_at %}
+            <div class="text-muted fw-semibold mt-1" style="font-size: 0.68rem; white-space: nowrap;"
+              title="{{ done_at|date:'d M Y, h:i:s A' }}">
+              <i class="fa-regular fa-clock me-1"></i>{{ done_at|date:"d M, h:i A" }}
+            </div>
+            {% endif %}
+            {% endwith %}
+            {% elif s.exam_status == 'completed' %}
+            <span class="badge bg-success" style="font-size: 0.75rem;"><i class="fa-solid fa-circle-check me-1"></i>
+              Completed</span>
+            {% with done_at=attempt.submitted_at|default:res.created_at %}
+            {% if done_at %}
+            <div class="text-muted fw-semibold mt-1" style="font-size: 0.68rem; white-space: nowrap;"
+              title="{{ done_at|date:'d M Y, h:i:s A' }}">
+              <i class="fa-regular fa-clock me-1"></i>{{ done_at|date:"d M, h:i A" }}
+            </div>
+            {% endif %}
+            {% endwith %}
+            {% elif s.exam_status == 'in_progress' %}
+            <span class="badge bg-primary" style="font-size: 0.75rem;"><i class="fa-solid fa-spinner fa-spin me-1"></i>
+              In Progress</span>
+            {% if attempt and attempt.started_at %}
+            <div class="text-muted fw-semibold mt-1" style="font-size: 0.68rem; white-space: nowrap;"
+              title="Started {{ attempt.started_at|date:'d M Y, h:i:s A' }}">
+              <i class="fa-regular fa-clock me-1"></i>{{ attempt.started_at|date:"d M, h:i A" }}
+            </div>
+            {% endif %}
+            {% else %}
+            <span class="badge bg-secondary" style="font-size: 0.75rem;">Not Attempted</span>
+            {% endif %}
+          </td>
+
+          <!-- Score -->
+          <td class="text-center">
+            {% if res %}
+            <span class="fw-bold" style="color: var(--primary-purple);">{{ res.total_marks_obtained }}/60</span>
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+
+          <!-- Category -->
+          <td class="text-center">
+            {% if res %}
+            {% if res.category_code == 1 %}
+            <span class="badge bg-success" style="font-size: 0.75rem;">Category 1</span>
+            {% elif res.category_code == 2 %}
+            <span class="badge bg-primary" style="font-size: 0.75rem;">Category 2</span>
+            {% else %}
+            <span class="badge bg-warning text-dark" style="font-size: 0.75rem;">Category 3</span>
+            {% endif %}
+            {% else %}
+            <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+
+          <!-- Actions: View, Edit, Delete -->
+          <td class="text-center">
+            <div class="d-inline-flex gap-1 align-items-center">
+              <!-- View Detail -->
+              <a href="{% url 'admin_dashboard:student_detail' s.id %}" class="btn btn-sm btn-outline-secondary"
+                style="padding: 0.2rem 0.5rem;" title="View Details">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+
+              <!-- Edit Candidate (Fix wrong email, update details) -->
+              <a href="{% url 'admin_dashboard:student_edit' s.id %}" class="btn btn-sm btn-outline-primary"
+                style="padding: 0.2rem 0.5rem;" title="Edit Candidate Details / Correct Email">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </a>
+
+              <!-- Admin Delete Button -->
+              <form method="POST" action="{% url 'admin_dashboard:student_delete' s.id %}" class="d-inline"
+                onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger" style="padding: 0.2rem 0.5rem;"
+                  title="Delete Candidate Entry">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endwith %}
+        {% empty %}
+        <tr>
+          <td colspan="14" class="text-center py-5 text-muted">
+            <i class="fa-solid fa-user-slash fs-2 mb-2 d-block text-muted"></i>
+            No candidate records found matching the filter criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- 1. MODAL: ADD CANDIDATE MANUALLY -->
+<div class="modal fade" id="modalAddStudent" tabindex="-1" aria-labelledby="modalAddStudentLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header" style="background: #F8FAFC; color: #001650; border-bottom: 1px solid #E2E8F0;">
+        <h5 class="modal-title fw-semibold" id="modalAddStudentLabel">
+          <i class="fa-solid fa-user-plus me-2 text-primary"></i> Add Candidate Manually
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form method="POST" action="{% url 'admin_dashboard:student_add' %}">
+        {% csrf_token %}
+        <div class="modal-body p-4">
+          <p class="text-muted small mb-3">
+            Register a candidate directly into the system without uploading an Excel file. You can choose whether to
+            dispatch the Round 1 test email immediately.
+          </p>
+
+          <div class="row g-3">
+            <!-- Full Name -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Candidate Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="full_name" class="form-control" placeholder="e.g. John Doe" required>
+            </div>
+
+            <!-- Email Address -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Email ID <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control" placeholder="candidate@example.com" required>
+            </div>
+
+            <!-- Mobile Number -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Mobile Number <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text font-monospace">+91</span>
+                <input type="text" name="mobile_number" class="form-control" placeholder="9876543210" required>
+              </div>
+            </div>
+
+            <!-- College Name -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">College / Institution</label>
+              <input type="text" name="college_name" class="form-control"
+                placeholder="e.g. Lovely Professional University">
+            </div>
+
+            <!-- Domain -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Chosen Domain <span class="text-danger">*</span></label>
+              <select name="domain_id" class="form-select" required>
+                <option value="">-- Select Domain ({{ domains|length|default:23 }}) --</option>
+                {% for d in domains %}
+                <option value="{{ d.id }}">{{ d.name }} ({% if d.is_technical %}Tech{% else %}Non-Tech{% endif %})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Picked Status -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Selection / Call Status</label>
+              <select name="picked_status" class="form-select fw-bold">
+                <option value="not_picked" class="text-danger fw-bold">&#x25CF; Not Picked (Red)</option>
+                <option value="picked" class="text-success fw-bold">&#x25CF; Picked (Green)</option>
+              </select>
+            </div>
+
+            <!-- Paid Amount -->
+            <div class="col-md-6">
+              <label class="form-label fw-bold small">Paid Amount (₹)</label>
+              <div class="input-group">
+                <span class="input-group-text">₹</span>
+                <input type="number" name="paid_amount" class="form-control" placeholder="e.g. 500">
+              </div>
+            </div>
+
+            <div class="col-md-6 d-flex align-items-center pt-3">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="is_paid" id="modalPaidSwitch">
+                <label class="form-check-label fw-bold small ms-1" for="modalPaidSwitch">
+                  Mark as Fee Paid
+                </label>
+              </div>
+            </div>
+
+            <!-- Immediate Round 1 Email Dispatch -->
+            <div class="col-12 mt-3 pt-3 border-top">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="send_round1_now" id="checkSendR1" checked>
+                <label class="form-check-label fw-bold text-primary" for="checkSendR1" style="font-size: 0.875rem;">
+                  <i class="fa-solid fa-paper-plane me-1"></i> Send Round 1 Examination Invitation Email Immediately
+                </label>
+                <div class="text-muted small ms-4">
+                  Dispatches official branded invitation email with secure access token link right after adding.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn-korlance py-2 px-4">
+            <i class="fa-solid fa-check me-1"></i> Register Candidate
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
