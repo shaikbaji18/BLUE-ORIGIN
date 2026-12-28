@@ -23,7 +23,7 @@ if not exist "venv\Scripts\python.exe" (
 )
 
 if not exist ".env" (
-    echo [INFO] Creating local dev .env ^(excluded from git^)...
+    echo [INFO] Using local dev environment variables ^(DJANGO_DEBUG=True^)...
     set DJANGO_DEBUG=True
     set DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
 )
@@ -31,8 +31,14 @@ if not exist ".env" (
 echo Running Django system check...
 python manage.py check
 
-echo Applying any pending database migrations...
-python manage.py migrate --noinput
+if not exist "db.sqlite3" (
+    echo Initializing and seeding local SQLite database...
+    python manage.py migrate --noinput
+    python seed_full_database.py
+) else (
+    echo Applying any pending database migrations...
+    python manage.py migrate --noinput
+)
 
 echo Collecting static assets...
 python manage.py collectstatic --noinput
