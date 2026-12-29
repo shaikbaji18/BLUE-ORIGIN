@@ -102,23 +102,26 @@ def seed_all():
         SystemSetting.set_value('DEFAULT_FROM_EMAIL', os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>'), 'From Email')
         print("[OK] System Settings initialized.")
 
-        # 2. Create Default Admin User
-        admin_initial_pw = os.environ.get('ADMIN_INITIAL_PASSWORD', 'Admin@BlueOrigin2026')
+        # 2. Create Default Admin User (never hardcode fallback passwords in production)
+        admin_initial_pw = os.environ.get('ADMIN_INITIAL_PASSWORD', '').strip()
         admin_user, created = User.objects.get_or_create(username='admin')
         if created:
+            if not admin_initial_pw:
+                raise RuntimeError('Set ADMIN_INITIAL_PASSWORD in .env before creating the initial admin user.')
             admin_user.set_password(admin_initial_pw)
             admin_user.email = admin_default
             admin_user.is_staff = True
             admin_user.is_superuser = True
             admin_user.save()
-            print(f"[OK] Default Admin User created: username='admin'")
+            print("[OK] Default Admin User created: username='admin'")
         else:
-            admin_user.set_password(admin_initial_pw)
+            if admin_initial_pw:
+                admin_user.set_password(admin_initial_pw)
             admin_user.email = admin_default
             admin_user.is_staff = True
             admin_user.is_superuser = True
             admin_user.save()
-            print(f"[OK] Default Admin User updated: username='admin'")
+            print("[OK] Default Admin User verified: username='admin'")
 
         # 3. Seed Domains and 1,000 Questions
         total_seeded_questions = 0

@@ -255,3 +255,77 @@ def is_sensitive_setting_key(key_name):
         tok in upper
         for tok in ('PASSWORD', 'SECRET', 'API_KEY', 'TOKEN', 'WEBHOOK', 'PRIVATE_KEY', 'CREDENTIALS', 'PIN_HASH')
     )
+
+
+_REVIEW_PROFANITY_TERMS = (
+    'fuck', 'fucking', 'fucker', 'shit', 'bullshit', 'bitch', 'asshole', 'bastard',
+    'dick', 'pussy', 'slut', 'whore', 'cunt', 'idiot', 'moron', 'stupid', 'scammer',
+    'madarchod', 'behenchod', 'bhenchod', 'chutiya', 'gaandu', 'harami', 'kutta',
+    'saala', 'randi', 'bhosdike', 'lodu',
+)
+
+_REVIEW_FALSE_CLAIM_PATTERNS = (
+    r'\b100%\s*free\s*money\b',
+    r'\bearn\s*\$?\d{4,}\s*(a\s*day|daily|per\s*day)\b',
+    r'\bguaranteed\s+crores?\b',
+    r'\bfake\s+certificate\s+for\s+sale\b',
+    r'\bbuy\s+reviews?\b',
+    r'\bclick\s+here\s+to\s+win\b',
+    r'\bcrypto\s+giveaway\b',
+    r'\btelegram\.me|t\.me/|bit\.ly/|tinyurl\.com',
+)
+
+
+def moderate_student_review(name, quote):
+    """
+    Server-side automatic review moderation filter.
+    Returns `(allowed: bool, severity: str, reason: str, flagged_terms: list[str])`.
+    """
+    import re
+
+    clean_name = (name or '').strip()
+    clean_quote = (quote or '').strip()
+    combined = f"{clean_name} {clean_quote}".strip()
+    normalized = (
+        combined.lower()
+        .replace('@', 'a')
+        .replace('4', 'a')
+        .replace('1', 'i')
+        .replace('!', 'i')
+        .replace('|', 'i')
+        .replace('0', 'o')
+        .replace('3', 'e')
+        .replace('$', 's')
+        .replace('5', 's')
+    )
+    normalized = re.sub(r'[*_\-.]+', '', normalized)
+
+    matched = []
+    for term in _REVIEW_PROFANITY_TERMS:
+        pat = re.compile(rf'\b{re.escape(term)}\b', re.IGNORECASE)
+        if pat.search(combined) or pat.search(normalized):
+            matched.append(term)
+    if matched:
+        return False, 'profanity', 'Automatically removed: contains abusive or inappropriate language.', matched
+
+    for raw_pat in _REVIEW_FALSE_CLAIM_PATTERNS:
+        m = re.search(raw_pat, combined, re.IGNORECASE)
+        if m:
+            return False, 'false-claim', 'Automatically removed: contains suspicious links or misleading claims.', [m.group(0)]
+
+    if re.search(r'https?://\S+', clean_quote, re.IGNORECASE):
+        return False, 'spam', 'Automatically removed: external links are not allowed in reviews.', ['URL']
+
+    if len(clean_name) < 2:
+        return False, 'quality', 'Please enter a valid name (at least 2 characters).', []
+
+    if len(clean_quote) < 10:
+        return False, 'quality', 'Review is too short. Please share at least 10 characters of feedback.', []
+
+    if len(clean_quote) > 1200:
+        return False, 'quality', 'Review is too long (maximum 1200 characters).', []
+
+    if re.search(r'(.)\1{5,}', clean_quote):
+        return False, 'spam', 'Automatically removed: repeated-character gibberish detected.', ['repeated-chars']
+
+    return True, '', '', []

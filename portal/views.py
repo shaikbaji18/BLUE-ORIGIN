@@ -630,3 +630,134 @@ def offer_receipt_view(request, offer_token):
         resp['Content-Disposition'] = f'attachment; filename="BlueOrigin_Receipt_{ctx["receipt_no"]}.pdf"'
         return resp
     return render(request, 'portal/receipt.html', {'receipt': ctx})
+
+
+def domains_api_view(request):
+    """Public read-only API listing all active career domains (no sensitive data)."""
+    domains = list(
+        Domain.objects.filter(is_active=True)
+        .order_by('name')
+        .values('id', 'name', 'slug', 'description')
+    )
+    return JsonResponse({'ok': True, 'count': len(domains), 'domains': domains})
+
+
+def reviews_list_api_view(request):
+    """Public read-only API returning approved student reviews and aggregate rating."""
+    from django.db.models import Avg
+    from portal.models import StudentReview
+
+    qs = StudentReview.objects.filter(is_approved=True).order_by('-created_at')
+    avg_val = qs.aggregate(avg=Avg('rating'))['avg']
+    avg_rating = round(float(avg_val), 1) if avg_val is not None else 0.0
+    reviews = [
+        {
+            'id': r.id,
+            'name': r.name,
+            'role': r.role,
+            'domain': r.domain_name,
+            'rating': r.rating,
+            'quote': r.quote,
+            'created_at': r.created_at.isoformat(),
+        }
+        for r in qs[:60]
+    ]
+    return JsonResponse({
+        'ok': True,
+        'count': qs.count(),
+        'average_rating': avg_rating,
+        'reviews': reviews,
+    })
+
+
+@require_POST
+def reviews_submit_api_view(request):
+    """
+    Rate-limited public review submission endpoint with server-side auto-moderation.
+    Blocks profanity, spam URLs, misleading claims, and gibberish automatically.
+    """
+    from core.security import moderate_student_review
+    from portal.models import ReviewModerationLog, StudentReview
+
+    ip = _client_ip(request) or 'anon'
+    if is_rate_limited('review_submit', ip, limit=5):
+        return JsonResponse(
+            {'ok': False, 'error': 'Too many review submissions. Please try again in a few minutes.'},
+            status=429,
+        )
+    record_rate_hit('review_submit', ip, window_seconds=600)
+
+    data = _parse_payload(request)
+    name = (data.get('name') or '').strip()[:120]
+    role = (data.get('role') or 'Student Learner').strip()[:160]
+    domain_name = (data.get('domain') or data.get('track') or '').strip()[:200]
+    quote = (data.get('quote') or '').strip()
+
+    try:
+        rating = int(data.get('rating', 5))
+    except (TypeError, ValueError):
+        rating = 5
+    rating = max(1, min(5, rating))
+
+    allowed, severity, reason, flagged_terms = moderate_student_review(name, quote)
+    if not allowed:
+        ReviewModerationLog.objects.create(
+            author_name=name or 'Anonymous',
+            severity=severity or 'spam',
+            reason=reason,
+            flagged_terms=', '.join(flagged_terms)[:300],
+            excerpt=quote[:240],
+            ip_address=_client_ip(request),
+        )
+        return JsonResponse(
+            {'ok': False, 'moderated': True, 'severity': severity, 'error': reason},
+            status=400,
+        )
+
+    review = StudentReview.objects.create(
+        name=name,
+        role=role or 'Student Learner',
+        domain_name=domain_name,
+        rating=rating,
+        quote=quote,
+        is_approved=True,
+        ip_address=_client_ip(request),
+    )
+    return JsonResponse(
+        {
+            'ok': True,
+            'message': 'Review passed moderation and is now published.',
+            'review': {
+                'id': review.id,
+                'name': review.name,
+                'role': review.role,
+                'domain': review.domain_name,
+                'rating': review.rating,
+                'quote': review.quote,
+                'created_at': review.created_at.isoformat(),
+            },
+        },
+        status=201,
+    )
+
+
+def reviews_moderation_log_api_view(request):
+    """Admin-only endpoint for monitoring automatically blocked/removed reviews."""
+    from portal.models import ReviewModerationLog
+
+    if not (request.user.is_authenticated and request.user.is_staff):
+        return JsonResponse({'ok': False, 'error': 'Administrator authentication required.'}, status=403)
+
+    logs = [
+        {
+            'id': log.id,
+            'author_name': log.author_name,
+            'severity': log.severity,
+            'reason': log.reason,
+            'flagged_terms': log.flagged_terms,
+            'excerpt': log.excerpt,
+            'created_at': log.created_at.isoformat(),
+        }
+        for log in ReviewModerationLog.objects.all()[:50]
+    ]
+    return JsonResponse({'ok': True, 'count': len(logs), 'logs': logs})
