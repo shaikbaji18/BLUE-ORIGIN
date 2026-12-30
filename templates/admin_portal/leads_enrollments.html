@@ -17,13 +17,13 @@
     transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   }
   .growth-stat-card:hover { transform: translateY(-2px); border-color: #CBD5E1; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
-  .growth-stat-num { font-size: 1.55rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: #001650; }
+  .growth-stat-num { font-size: 1.55rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; color: #0F172A; }
   .growth-stat-label { font-size: 0.78rem; color: #64748B; font-weight: 600; margin-top: 2px; }
   .growth-stat-icon { width: 42px; height: 42px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
   .tab-pill-link {
     border: 1px solid #CBD5E1;
     background: #FFFFFF;
-    color: #001650;
+    color: #0F172A;
     font-weight: 600;
     font-size: 0.85rem;
     padding: 0.5rem 1.1rem;
@@ -48,7 +48,7 @@
         <div class="growth-stat-num" data-count="{{ total_leads }}">{{ total_leads }}</div>
         <div class="growth-stat-label">Total Internship Leads ({{ new_leads }} New)</div>
       </div>
-      <div class="growth-stat-icon" style="background: #F3E8FF; color: #7C3AED;">
+      <div class="growth-stat-icon" style="background: #F3E8FF; color: #C89B2C;">
         <i class="fa-solid fa-user-plus"></i>
       </div>
     </div>
@@ -537,7 +537,7 @@
         labels: JSON.parse(document.getElementById('le-lead-domain-labels').textContent),
         datasets: [{
           data: JSON.parse(document.getElementById('le-lead-domain-values').textContent),
-          backgroundColor: ['#2563EB', '#059669', '#D97706', '#0284C7', '#001650', '#DC2626', '#475569', '#94A3B8'],
+          backgroundColor: ['#2563EB', '#059669', '#D97706', '#0284C7', '#0F172A', '#DC2626', '#475569', '#94A3B8'],
           borderWidth: 2,
           borderColor: '#FFFFFF'
         }]

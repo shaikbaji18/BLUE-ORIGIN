@@ -1,213 +1,153 @@
-# BLUE ORIGIN — Recruitment, Internship & Assessment Platform
+<div align="center">
 
-Full-stack platform combining a **Django 5 backend** (repository root) with a **modern Vite 6 + React 19 + TypeScript frontend** (`launchpad/`).
+# BLUE ORIGIN — EdTech, Recruitment, Internship & Assessment Platform
 
----
-
-## Architecture
-
-| Layer | Location | Tech Stack | Local URL |
-| --- | --- | --- | --- |
-| **Frontend** | `launchpad/` | Vite 6, React 19, TypeScript, Tailwind CSS v4, Motion (`motion/react`), GSAP ScrollTrigger, Lucide React | `http://127.0.0.1:5173/` |
-| **Backend** | Repository root | Django 5, SQLite (local) / PostgreSQL (production via env vars), WhiteNoise, ReportLab, OpenPyXL, `python-dotenv` | `http://127.0.0.1:8000/` |
-| **Admin Portal** | `/thuu/` | Protected by staff auth, 30-min sliding session timeout, and 6-digit PIN gate on `/thuu/database/` & `/thuu/settings/` | `http://127.0.0.1:8000/thuu/` |
+*Full-Screen 1080p60 Hero Experience (`/homepage/`), Warm Champagne Gold & Ivory Design System, 23 Specialized Domains, Startup Partners Ecosystem, Google Sheets Lead Capture, Razorpay & UPI Checkout with PDF Receipts, Daily Payment Link Monitor, Async Admin Mail & Invite-Only AI Proctored Assessments*
 
 ---
 
-## Folder Structure
+![Python](https://img.shields.io/badge/PYTHON-3.14%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/DJANGO-6.1.4-092E20?style=for-the-badge&logo=django&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/BOOTSTRAP-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLITE-DATABASE-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Chart.js](https://img.shields.io/badge/CHART.JS-ANALYTICS-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white)
+![Email](https://img.shields.io/badge/EMAIL-SMTP%20%2F%20HTTPS%20API-EA4335?style=for-the-badge&logo=gmail&logoColor=white)
+![ReportLab](https://img.shields.io/badge/REPORTLAB-OFFICIAL%20PDF-C0392B?style=for-the-badge)
+![OpenPyXL](https://img.shields.io/badge/OPENPYXL-EXCEL%20SUITE-217346?style=for-the-badge)
+![Security](https://img.shields.io/badge/SECURITY-INVITE--ONLY%20%2B%20PASSKEY-4CAF50?style=for-the-badge)
+![License](https://img.shields.io/badge/LICENSE-PROPRIETARY-1976D2?style=for-the-badge&logo=github&logoColor=white)
+
+---
+
+</div>
+
+---
+
+## Key Features
+
+- **Unified Design System (`static/css/blue_origin_theme.css`):**
+  - Warm Champagne Gold (`#d4af37` / `#e8d8b9` / `#f3e6c2`) & Ivory (`#faf6ef`) on Obsidian (`#05070a`) applied across **all** public, course, student, payment, and `/thuu/` admin pages.
+  - High-contrast WCAG-compliant typography (`DM Sans` / `Space Grotesk` / `Samsung Sharp Sans` stack) and silky **iOS-style native `@view-transition`** page navigation (`cubic-bezier(0.32, 0.72, 0, 1)`).
+- **Cinematic 1080p60 Full-Screen Hero (`templates/portal/home.html`):**
+  - Watermark-free, full-bleed `1920×1080 @ 60fps` video (`static/video/korlance_vision.mp4`) with celebration/portal ring cleanly removed.
+  - Choreographed particle-dust-to-headline reveal timed directly to the video playback loop (starts pure video, champagne-gold dust forms the headline after the bag throw, info card & CTAs glide in at the desk).
+  - Transparent borderless floating header (`BLUE ORIGIN` 3-diamond geometric mark + crisp font wordmark).
+- **23 Career Domains & Interactive Course Previews:**
+  - Full-width domain catalog (`/domains/`), individual course detail pages (`/courses/<slug>/`) with interactive `01 · Learn / 02 · Build / 03 · Certify` preview panels, syllabus accordions, and enrollment flow (`/enroll/`).
+- **Assessment & Recruitment Automation:**
+  - Candidate management, Excel batch uploads, Round 1 / Round 2 / Round 3 invitations, timed proctored online exams, question bank management, automated results, and consolidated Excel/PDF reports.
+- **Payments, UPI Verification & Offer Letters:**
+  - Razorpay checkout & signed webhooks, dynamic UPI checkout with screenshot validation, payment link health checks, downloadable PDF receipts, and admin-released offer letters.
+- **Hardened Admin Executive Portal (`/thuu/`):**
+  - Staff-only authorization, 30-minute sliding inactivity timeout, superuser-gated `/thuu/database/` & `/thuu/settings/`, **6-digit PIN gate** with brute-force lockouts & navigation auto-lock, and masked secret storage.
+  - Full security review documented in **[BLUE_ORIGIN_SECURITY_AUDIT.md](BLUE_ORIGIN_SECURITY_AUDIT.md)**.
+
+---
+
+## Project Structure
 
 ```text
-BLUE-ORIGIN/
-├── .env.example                 # Safe template for backend environment variables
-├── .gitignore                   # Excludes .env, db.sqlite3, venv/, media/, staticfiles/
-├── manage.py                    # Django CLI entrypoint
-├── requirements.txt             # Python backend dependencies
-├── run_blue_origin.bat          # One-click Windows backend launcher
-├── seed_full_database.py        # Seeds 23 domains & question bank (reads ADMIN_INITIAL_PASSWORD from .env)
-├── test_all_pages.py            # Public, disabled-route (404), and admin route checks
-├── test_security_hardening.py   # 10-point security regression suite
-├── korlance_portal/             # Django settings, root URLs, WSGI
-├── core/                        # Shared security helpers (rate limiting, formula sanitization, review moderation)
-├── portal/                      # Courses, leads, enrollments, receipts, domains & moderated reviews APIs
-├── payments/                    # Payment offers, Razorpay/UPI checkout & webhooks, offer letters
-├── admin_dashboard/             # Admin Executive Portal (/thuu/) + session security middleware
-├── domains/, students/, ...     # Core platform Django apps
-└── launchpad/                   # Standalone Vite 6 + React 19 + TypeScript frontend
-    ├── .gitignore               # Excludes node_modules/, dist/, .env
-    ├── public/
-    │   └── hero-story.mp4       # Upscaled 1080p looping hero video (celebration/portal trimmed)
-    └── src/
-        ├── index.css            # Tailwind v4 tokens & dark studio theme (#050608)
-        ├── data/content.ts      # All 23 domains, FAQ, How It Works, placeholders
-        ├── utils/
-        │   └── reviewModeration.ts  # Client-side profanity/spam/false-claim filter
-        └── components/
-            ├── Navbar.tsx           # Transparent floating navbar over hero video
-            ├── ParticleLogo.tsx     # 3-diamond mark + crisp BLUE ORIGIN wordmark
-            ├── HeroStory.tsx        # Full-screen (100vw x 100dvh) auto-looping 1080p video hero
-            ├── ParticleQuote.tsx    # Interactive hover/touch particle dust quote (sr-only accessible)
-            ├── FeatureCards.tsx     # Project-first, 23 Domains, and Auto-Moderated Reviews cards
-            ├── ReviewSection.tsx    # Dynamic review feed + Write a Review form + Moderation Log
-            ├── LowerPage.tsx        # How It Works, searchable 23 domains, FAQ, CTA, Footer
-            └── Modals.tsx           # Accessible Apply, Get Started, Learn More, Stories modals
+BlueOrigin Main/
+├── .env.example                     # Safe template for backend environment variables
+├── .gitignore                       # Excludes .env, db.sqlite3, venv/, media/, staticfiles/
+├── BLUE_ORIGIN_SECURITY_AUDIT.md    # 30-category security audit report & test results
+├── manage.py                        # Django CLI entrypoint
+├── requirements.txt                 # Python dependencies
+├── run_blue_origin.bat              # One-click Windows launcher
+├── seed_full_database.py            # Seeds 23 domains & question bank
+├── test_all_pages.py                # Automated route check (public, student, admin)
+├── test_security_hardening.py       # 10-point security regression suite
+├── korlance_portal/                 # Django settings, root URLs, WSGI
+├── core/                            # Context processors, theme tokens & security helpers
+├── portal/                          # Homepage, 23 domains, courses, enrollments, receipts
+├── payments/                        # Payment offers, Razorpay/UPI webhooks, offer letters
+├── admin_dashboard/                 # Executive Admin Portal (/thuu/) & session middleware
+├── domains/, students/, questions/  # Domain, candidate & question bank apps
+├── examinations/, proctoring/       # Exam delivery, anti-cheat & proctoring logs
+├── results/, email_service/         # Scoring, PDF/Excel reports & SMTP/API mailer
+├── templates/                       # Unified HTML templates (public, student, admin, emails)
+└── static/
+    ├── css/blue_origin_theme.css    # Single-source-of-truth design system
+    ├── js/                          # 3D scenes, transitions & async helpers
+    └── video/korlance_vision.mp4    # Full 1080p60 hero video (watermark removed)
 ```
 
 ---
 
-## Prerequisites
+## Quick Start (Local Development)
 
-- **Python 3.11+** (tested locally on Python `3.14.2`)
-- **Node.js 20+** and **npm 10+** (tested locally on Node `v24.18.0`)
+### Prerequisites
+- **Python 3.11+** (tested on Python `3.14.2`)
 - **Git**
 
----
+### Option A — One-Click (Windows)
+Double-click **`run_blue_origin.bat`**. It activates/creates `venv`, runs `manage.py check`, applies migrations, collects static assets, and starts the server at `http://127.0.0.1:8000/`.
 
-## 1. Run the Backend (Django)
-
-### Step 1 — Create `.env` (never commit this file)
-Copy `.env.example` to `.env` in the repository root and set a strong secret key:
-
+### Option B — Manual PowerShell (Windows)
 ```powershell
-Copy-Item .env.example .env
-```
+git clone https://github.com/shaikbaji18/BLUE-ORIGIN-OG.git
+cd BLUE-ORIGIN-OG
 
-Generate a random `DJANGO_SECRET_KEY`:
-```powershell
-python -c "import secrets; print(secrets.token_urlsafe(50))"
-```
-
-For local development inside `.env`:
-```env
-DJANGO_SECRET_KEY=<paste-generated-key>
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-SITE_BASE_URL=http://127.0.0.1:8000
-CSRF_TRUSTED_ORIGINS=http://127.0.0.1:8000,http://localhost:8000
-ADMIN_INITIAL_PASSWORD=<choose-a-strong-local-password>
-```
-
-### Step 2 — Run (Option A: One-Click on Windows)
-Double-click **`run_blue_origin.bat`**. It automatically creates/activates `venv`, runs `manage.py check`, applies migrations, collects static files, and starts the server at `http://127.0.0.1:8000/`.
-
-### Step 2 — Run (Option B: Manual PowerShell)
-```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+
+Copy-Item .env.example .env
+# Generate a strong secret key and paste it into DJANGO_SECRET_KEY in .env:
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+
 python manage.py check
 python manage.py migrate --noinput
-python seed_full_database.py    # First-time setup only (requires ADMIN_INITIAL_PASSWORD in .env)
 python manage.py collectstatic --noinput
 python manage.py runserver 127.0.0.1:8000
 ```
 
-### macOS / Linux
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python manage.py migrate --noinput
-python seed_full_database.py
-python manage.py runserver 127.0.0.1:8000
-```
+### Local URLs
+| Page | URL |
+| --- | --- |
+| **Homepage (1080p60 Video Hero)** | `http://127.0.0.1:8000/homepage/` |
+| **All 23 Domains** | `http://127.0.0.1:8000/domains/` |
+| **Course Detail Example** | `http://127.0.0.1:8000/courses/ai-ml/` |
+| **Course Enrollment** | `http://127.0.0.1:8000/enroll/` |
+| **Executive Admin Portal** | `http://127.0.0.1:8000/thuu/` |
 
 ---
 
-## 2. Run the Frontend (`launchpad/`)
+## Environment Variables (`.env`)
 
-Open a second terminal:
+Never commit `.env` to Git. Copy `.env.example` → `.env` and fill in your values:
 
-```powershell
-cd launchpad
-npm install
-npm run dev          # Starts Vite at http://127.0.0.1:5173/
-```
-
-To type-check and create a production build:
-```powershell
-cd launchpad
-npm run build        # Runs tsc -b && vite build -> dist/
-npm run preview      # Preview production bundle locally
-```
-
----
-
-## Backend API Endpoints (Added & Active)
-
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/domains/` | Public | Returns all **23 active domains** (`id`, `name`, `slug`, `description`). |
-| `GET` | `/api/reviews/` | Public | Returns approved student reviews, count, and average rating (no IPs exposed). |
-| `POST` | `/api/reviews/submit/` | Public (rate-limited: `5 / 10 min` per IP) | Runs server-side auto-moderation (`moderate_student_review`). Blocks profanity, spam URLs, misleading claims, and gibberish (`400`) and logs them; publishes clean reviews (`201`). |
-| `GET` | `/api/reviews/moderation-log/` | **Admin only** (`403` otherwise) | Returns the latest 50 automatically blocked/flagged review attempts. |
-| `POST` | `/api/leads/apply/` | Public | Internship application lead submission endpoint. |
+| Variable | Purpose |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | Strong unique random key (required when `DEBUG=False`) |
+| `DJANGO_DEBUG` | `True` for local dev, **`False`** in production |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated allowed domain names |
+| `SITE_BASE_URL` | Canonical HTTPS base URL |
+| `CSRF_TRUSTED_ORIGINS` | Trusted origins for CSRF protection |
+| `EMAIL_HOST_USER` / `EMAIL_HOST_PASSWORD` | SMTP credentials (or `RESEND_API_KEY` / `BREVO_API_KEY`) |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET` | Razorpay server-side keys |
+| `GOOGLE_SHEETS_WEBHOOK_URL` / `GOOGLE_SHEET_ID` | Optional Google Sheets lead sync |
+| `PG_DB_HOST` / `PG_DB_NAME` / `PG_DB_USER` / `PG_DB_PASSWORD` | Optional PostgreSQL config for production |
 
 ---
 
-## Testing & Verification Commands
+## Testing & Security Verification
 
-Run inside the activated Python `venv`:
+Run inside the activated `venv`:
 
 ```powershell
 python manage.py check
 python manage.py makemigrations --check --dry-run
-python test_all_pages.py            # Verifies all public, disabled-exam (404), and /thuu/ admin routes
-python test_security_hardening.py   # Runs all 10 security regression checks
+python test_all_pages.py            # Verifies all public, student, course & /thuu/ admin routes
+python test_security_hardening.py   # Runs all 10 security regression checks (Sec-01..Sec-10)
 ```
 
-> During `test_security_hardening.py`, the `DisallowedHost: Invalid HTTP_HOST header: 'evil-phisher.com'` error log is **expected** — it verifies forged `Host` headers are rejected with HTTP `400`.
+See **[BLUE_ORIGIN_SECURITY_AUDIT.md](BLUE_ORIGIN_SECURITY_AUDIT.md)** for full findings, evidence, test outputs, and production hardening recommendations.
 
 ---
 
-## Security Built In
+## License & Collaboration
 
-- **Secrets isolated in `.env`:** Verified excluded by `.gitignore`. `settings.py` refuses to start with `DEBUG=False` if `DJANGO_SECRET_KEY` is missing or weak.
-- **No hardcoded admin password:** `seed_full_database.py` reads strictly from `ADMIN_INITIAL_PASSWORD` in `.env` and will not overwrite an existing admin password when unset.
-- **IDOR protection:** Public checkout, offer, and receipt URLs use unguessable tokens (`enrollment_token`, `offer_token`, `token`) rather than sequential numeric IDs.
-- **Admin access control:** `/thuu/` requires staff auth; `/thuu/database/`, `/thuu/settings/`, and `/django-admin/` require superuser access plus a **6-digit PIN gate** with brute-force lockouts (`429`) and auto-lock on navigation.
-- **Injection & upload safety:** Parameterized Django ORM queries, `json_script` XSS escaping, CSV/Sheets formula sanitization, raster-only image uploads (blocks SVG/HTML XSS), Razorpay amount/signature verification, CSP, `X-Frame-Options: DENY`, and `nosniff`.
-
----
-
-## Make This Repo Private & Collaborate With Your Team
-
-GitHub repository settings cannot be changed from local Git commands — do these 2 quick steps in your browser:
-
-### 1. Make the Repo Private
-1. Open **`https://github.com/shaikbaji18/BLUE-ORIGIN`**
-2. Click **Settings** (top tab) → scroll to **Danger Zone** at the bottom.
-3. Click **Change repository visibility** → select **Change to private**.
-4. Type `shaikbaji18/BLUE-ORIGIN` to confirm.
-
-### 2. Invite Your Teammates
-1. Still in **Settings**, click **Collaborators** (left sidebar under *Access*).
-2. Click **Add people** and enter each teammate's GitHub username or email.
-3. Once they accept the email invite, they can clone the private repo:
-   ```bash
-   git clone https://github.com/shaikbaji18/BLUE-ORIGIN.git
-   ```
-
-### 3. Safe Team Workflow Rules
-- **Never commit** `.env`, `db.sqlite3`, `venv/`, `media/`, `launchpad/node_modules/`, or `launchpad/dist/`. Share dev credentials privately (not via Git).
-- **Use feature branches** so teammates don't overwrite each other's work:
-  ```bash
-  git checkout -b feat/your-feature-name
-  # edit & test
-  git add .
-  git commit -m "feat: clear description"
-  git push -u origin feat/your-feature-name
-  ```
-  Then open a **Pull Request** on GitHub to review and merge into `main`.
-
----
-
-## Production Deployment Checklist
-
-Before sharing a live URL for day-to-day verification:
-- Set `DJANGO_DEBUG=False` in server environment variables.
-- Set a strong unique `DJANGO_SECRET_KEY`, exact `DJANGO_ALLOWED_HOSTS`, `SITE_BASE_URL`, and `CSRF_TRUSTED_ORIGINS`.
-- Configure PostgreSQL (`PG_DB_HOST`, `PG_DB_NAME`, `PG_DB_USER`, `PG_DB_PASSWORD`, `PG_DB_PORT`) for multi-user production traffic.
-- Fill in real SMTP / Resend / Brevo, Razorpay, and Google Sheets keys **only** in the hosting platform's environment variables.
-- Run `python manage.py check --deploy` on the server (with `DEBUG=False`, all 5 SSL/cookie/HSTS warnings resolve automatically).
-- Verify your live admin dashboard at `https://<your-domain>/thuu/`.
+- Keep `.env`, `db.sqlite3`, `venv/`, `media/`, `staticfiles/`, and `private_exports/` **out of Git**.
+- Use feature branches and Pull Requests for team collaboration (`git checkout -b feat/your-change`).
+- Enable **Private visibility**, **Secret Scanning**, and **Dependabot** in GitHub repository settings.

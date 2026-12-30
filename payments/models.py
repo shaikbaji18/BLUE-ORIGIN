@@ -397,7 +397,7 @@ def sync_payment_record_for_enrollment(enrollment):
             defaults={
                 'student': matched_student,
                 'domain': domain,
-                'offer_code': f"BO-CE-{dl['issue_date'].year}-{enrollment.id:04d}",
+                'offer_code': f"KL-CE-{dl['issue_date'].year}-{enrollment.id:04d}",
                 'candidate_name': enrollment.name,
                 'candidate_email': enrollment.email,
                 'candidate_phone': enrollment.phone or '',

@@ -33,8 +33,8 @@ from email_service.mailer import dispatch_email_message
 logger = logging.getLogger(__name__)
 
 DEFAULT_MERCHANT_UPI_ID = 'heisenberg00@pytes'
-DEFAULT_MERCHANT_UPI_NAME = 'BLUE ORIGIN PVT LTD'
-DEFAULT_REMINDER_GMAIL = 'blueoriginhr@gmail.com'
+DEFAULT_MERCHANT_UPI_NAME = 'KORLANCE PVT LTD'
+DEFAULT_REMINDER_GMAIL = 'korlancehr@gmail.com'
 
 STRICT_CREDIT_PHRASES = (
     'credited to',
@@ -192,7 +192,7 @@ def build_upi_uri_for_amount(amount, ref_code='', scheme='upi://pay', upi_id='')
     payee_name = get_merchant_upi_name()
     amt = Decimal(str(amount)).quantize(Decimal('0.01'))
     raw_ref = re.sub(r'[^A-Za-z0-9 ]+', '', str(ref_code or ''))
-    note = f"BLUE ORIGIN PVT LTD {raw_ref}".strip()[:40]
+    note = f"KORLANCE PVT LTD {raw_ref}".strip()[:40]
     params = {
         'pa': target_upi_id,
         'pn': payee_name,
@@ -406,12 +406,12 @@ def _extract_email_text(msg):
 
 
 def _is_self_or_internal_email(sender_header, subject):
-    """Reject any email sent by BLUE ORIGIN itself or the admin's own mailbox to prevent self-approval loops."""
+    """Reject any email sent by KORLANCE itself or the admin's own mailbox to prevent self-approval loops."""
     sender_lower = (sender_header or '').lower()
     subj_lower = (subject or '').lower()
     if '[korlance]' in subj_lower or '[action needed]' in subj_lower or 'korlance' in subj_lower:
         return True
-    internal_markers = ('korlance.in', 'korlanceexam', 'inevitableskorlance@gmail.com', 'blueoriginhr@gmail.com')
+    internal_markers = ('korlance.in', 'korlanceexam', 'inevitableskorlance@gmail.com', 'korlancehr@gmail.com')
     gmail_user, _ = get_upi_gmail_imap_credentials()
     if gmail_user and gmail_user.lower() in sender_lower:
         return True
@@ -498,7 +498,7 @@ def send_admin_upi_verified_alert(offer):
         <tr><td style="padding: 6px 0; color: #64748b;">UTR / Ref</td><td>{offer.upi_utr or offer.razorpay_payment_id or 'Matched by amount'}</td></tr>
         <tr><td style="padding: 6px 0; color: #64748b;">Verified At</td><td>{timezone.localtime(offer.paid_at).strftime('%d %b %Y, %I:%M %p IST') if offer.paid_at else '-'}</td></tr>
       </table>
-      <p style="font-size: 13px; color: #475569;">Candidate status is now <strong>Paid</strong> in BLUE ORIGIN Admin.</p>
+      <p style="font-size: 13px; color: #475569;">Candidate status is now <strong>Paid</strong> in KORLANCE Admin.</p>
     </div>
     """
     return dispatch_email_message(
@@ -506,7 +506,7 @@ def send_admin_upi_verified_alert(offer):
         html_content=html,
         text_content=strip_tags(html),
         recipient_email=recipient,
-        recipient_name='Blue Origin Admin',
+        recipient_name='Korlance Admin',
         inline_logo=False,
     )
 
@@ -539,7 +539,7 @@ def send_admin_enrollment_upi_verified_alert(enrollment):
         html_content=html,
         text_content=strip_tags(html),
         recipient_email=recipient,
-        recipient_name='Blue Origin Admin',
+        recipient_name='Korlance Admin',
         inline_logo=False,
     )
 
@@ -868,7 +868,7 @@ def send_admin_utr_submitted_alert(offer=None, utr='', base_url='', enrollment=N
 
     try:
         wa_caption = (
-            f"BLUE ORIGIN Payment Verification\n"
+            f"KORLANCE Payment Verification\n"
             f"{role_label}: {payer_name} ({payer_email})\n"
             f"Program: {program_name}\n"
             f"Amount: Rs.{amt}\n"
@@ -887,7 +887,7 @@ def send_admin_utr_submitted_alert(offer=None, utr='', base_url='', enrollment=N
     subject = f"[ACTION NEEDED] Verify ₹{amt} from {payer_name} (UTR: {utr})"
     html = f"""
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 22px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-      <div style="font-size: 12px; font-weight: bold; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">BLUE ORIGIN PVT LTD &middot; Quick Payment Verification</div>
+      <div style="font-size: 12px; font-weight: bold; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px;">KORLANCE PVT LTD &middot; Quick Payment Verification</div>
       <h2 style="color: #0f172a; margin: 8px 0 12px;">Did you receive ₹{amt} in Paytm?</h2>
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 14px;">
         <tr><td style="padding: 6px 0; color: #64748b;">{role_label}</td><td style="font-weight: bold; color: #0f172a;">{payer_name}</td></tr>
@@ -918,7 +918,7 @@ def send_admin_utr_submitted_alert(offer=None, utr='', base_url='', enrollment=N
         html_content=html,
         text_content=strip_tags(html),
         recipient_email=recipient,
-        recipient_name='Blue Origin Admin',
+        recipient_name='Korlance Admin',
         attachment_path=shot_fs_path,
         attachment_mime='image/jpeg',
         inline_logo=False,
@@ -938,7 +938,7 @@ def send_admin_partial_request_alert(offer, requested_amount):
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
       <h3 style="color: #7c3aed; margin-top: 0;">Partial Payment Request</h3>
       <p><strong>{student.full_name}</strong> ({student.email}) requested to pay <strong>₹{req_amt}</strong> now (Remaining balance: <strong>₹{rem_after}</strong> out of ₹{offer.remaining_amount}).</p>
-      <p style="font-size: 13px; color: #475569;">Open <strong>BLUE ORIGIN Admin → Send Payment Link</strong> to approve or reject this request in the popup.</p>
+      <p style="font-size: 13px; color: #475569;">Open <strong>KORLANCE Admin → Send Payment Link</strong> to approve or reject this request in the popup.</p>
     </div>
     """
     return dispatch_email_message(
@@ -946,7 +946,7 @@ def send_admin_partial_request_alert(offer, requested_amount):
         html_content=html,
         text_content=strip_tags(html),
         recipient_email=recipient,
-        recipient_name='Blue Origin Admin',
+        recipient_name='Korlance Admin',
         inline_logo=False,
     )
 

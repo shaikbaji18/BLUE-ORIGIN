@@ -1,6 +1,6 @@
 {% extends 'admin_portal/base_admin.html' %}
 
-{% block admin_title %}Specialization Domains &amp; Enrollment Status{% endblock %}
+{% block admin_title %}Domain Repository & Examination Readiness{% endblock %}
 
 {% block admin_content %}
 <div class="korlance-card">
@@ -8,16 +8,16 @@
   <div class="korlance-card-header">
     <div>
       <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
-        <i class="fa-solid fa-layer-group text-primary me-2"></i> All {{ domains|length|default:23 }} Official BLUE ORIGIN
-        Internship Domains
+        <i class="fa-solid fa-layer-group text-primary me-2"></i> All {{ domains|length|default:23 }} Official KORLANCE
+        Assessment Domains
       </h3>
       <span class="text-muted" style="font-size: 0.8rem;">
-        Active technical &amp; management tracks available across the public catalog and offer portal
+        Requirements: Minimum 50 active questions per domain required for examination readiness
       </span>
     </div>
     <div>
       <span class="badge bg-success p-2 fs-6">{{ domains|length|default:23 }} / {{ domains|length|default:23 }} Domains
-        Active</span>
+        Active & Ready</span>
     </div>
   </div>
 
@@ -28,8 +28,10 @@
           <th>#</th>
           <th>Domain Name</th>
           <th>Slug Identifier</th>
+          <th class="text-center">Questions Count</th>
           <th class="text-center">Enrolled Students</th>
-          <th class="text-center">Status</th>
+          <th class="text-center">Readiness Status</th>
+          <th class="text-center">Action</th>
         </tr>
       </thead>
       <tbody>
@@ -41,9 +43,26 @@
             <div class="text-muted" style="font-size: 0.75rem;">{{ d.description|truncatechars:70 }}</div>
           </td>
           <td><code style="font-size: 0.75rem;">{{ d.slug }}</code></td>
+          <td class="text-center">
+            <span class="fw-bold {% if d.q_count >= 50 %}text-success{% else %}text-danger{% endif %}">
+              {{ d.q_count }} / 50
+            </span>
+          </td>
           <td class="text-center fw-bold">{{ d.student_count }}</td>
           <td class="text-center">
-            <span class="badge bg-success" style="font-size: 0.75rem;"><i class="fa-solid fa-check me-1"></i> Active</span>
+            {% if d.q_count >= 50 %}
+            <span class="badge bg-success" style="font-size: 0.75rem;"><i class="fa-solid fa-check me-1"></i> Exam
+              Ready</span>
+            {% else %}
+            <span class="badge bg-danger" style="font-size: 0.75rem;"><i
+                class="fa-solid fa-triangle-exclamation me-1"></i> Incomplete</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <a href="{% url 'admin_dashboard:questions' %}?domain={{ d.slug }}" class="btn btn-sm btn-outline-secondary"
+              style="font-size: 0.775rem;">
+              <i class="fa-solid fa-database me-1"></i> View Bank
+            </a>
           </td>
         </tr>
         {% endfor %}

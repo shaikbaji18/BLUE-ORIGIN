@@ -1,6 +1,6 @@
 """
 Daily & On-Demand Payment Link Verification Engine + Multi-Admin Alert Notifier.
-Always includes blueoriginhr@gmail.com alongside all configured admin emails whenever
+Always includes korlancehr@gmail.com alongside all configured admin emails whenever
 any payment link is broken, unreachable, invalid, or reports issues.
 """
 
@@ -21,7 +21,7 @@ from payments.models import PaymentOffer
 from portal.models import Course, PaymentLinkHealthLog
 
 
-REQUIRED_ALERT_EMAIL = 'blueoriginhr@gmail.com'
+REQUIRED_ALERT_EMAIL = 'korlancehr@gmail.com'
 VALID_RAZORPAY_HOSTS = ('rzp.io', 'pages.razorpay.com', 'razorpay.me', 'api.razorpay.com', 'razorpay.com')
 
 
@@ -96,7 +96,7 @@ def verify_all_payment_links_and_notify(triggered_by='manual', always_send_summa
     """
     Verify all configured Course payment links, global default link, and active Offer links.
     Whenever ANY issue is found (or always_send_summary=True), dispatches an alert email to
-    all admin email addresses AND blueoriginhr@gmail.com.
+    all admin email addresses AND korlancehr@gmail.com.
     Returns summary dict.
     """
     targets = []
@@ -136,9 +136,9 @@ def verify_all_payment_links_and_notify(triggered_by='manual', always_send_summa
     emailed_count = 0
     if should_email and recipients:
         subject = (
-            f"[ACTION REQUIRED] {len(broken_items)} Payment Link Issue(s) Detected | BLUE ORIGIN"
+            f"[ACTION REQUIRED] {len(broken_items)} Payment Link Issue(s) Detected | KORLANCE"
             if broken_items
-            else f"[DAILY VERIFIED] All {len(results)} Payment Links Healthy | BLUE ORIGIN"
+            else f"[DAILY VERIFIED] All {len(results)} Payment Links Healthy | KORLANCE"
         )
         html_body = render_to_string(
             'emails/payment_link_alert_email.html',
@@ -152,13 +152,13 @@ def verify_all_payment_links_and_notify(triggered_by='manual', always_send_summa
             },
         )
         text_body = strip_tags(html_body)
-        default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>')
+        default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>')
         from_email = SystemSetting.get_value('DEFAULT_FROM_EMAIL', default_from)
 
         for rcpt in recipients:
             log = EmailDeliveryLog.objects.create(
                 recipient_email=rcpt,
-                recipient_name='Blue Origin Admin Alert',
+                recipient_name='Korlance Admin Alert',
                 email_type='payment_link_alert',
                 subject=subject,
                 status='pending',
@@ -168,7 +168,7 @@ def verify_all_payment_links_and_notify(triggered_by='manual', always_send_summa
                 html_content=html_body,
                 text_content=text_body,
                 recipient_email=rcpt,
-                recipient_name='Blue Origin Administrator',
+                recipient_name='Korlance Administrator',
                 from_email=from_email,
                 inline_logo=True,
             )

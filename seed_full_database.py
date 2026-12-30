@@ -1,6 +1,6 @@
 """
-Master Database Seeder for BLUE ORIGIN Internship & Recruitment Platform
-Populates all 23 domains and 1,150 domain-specific items (50 per domain).
+Master Database Seeder for KORLANCE Online Examination Platform
+Populates all 23 domains and 1,150 domain-specific MCQs (50 per domain).
 Also creates initial system settings and superuser.
 """
 
@@ -59,7 +59,7 @@ DOMAIN_METADATA = [
 
 def seed_all():
     print("=" * 70)
-    print("BLUE ORIGIN PRIVATE LIMITED - PLATFORM DATABASE SEEDER")
+    print("KORLANCE PRIVATE LIMITED - ASSESSMENT PLATFORM DATABASE SEEDER")
     print("=" * 70)
 
     # Combine all question sources
@@ -89,39 +89,36 @@ def seed_all():
 
     with transaction.atomic():
         # 1. Initialize System Settings
-        admin_default = os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com')
+        admin_default = os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com')
         SystemSetting.set_value('ADMIN_NOTIFICATION_EMAIL', admin_default, 'Admin email for consolidated Excel reports')
         SystemSetting.set_value('EXAM_DURATION_MINUTES', '30', 'Official exam duration in minutes')
         SystemSetting.set_value('QUESTIONS_PER_EXAM', '30', 'Number of questions presented per exam')
         SystemSetting.set_value('MARKS_PER_QUESTION', '2', 'Marks awarded for each correct answer')
         SystemSetting.set_value('SMTP_HOST', 'smtp.gmail.com', 'SMTP Host')
         SystemSetting.set_value('SMTP_PORT', '587', 'SMTP Port')
-        SystemSetting.set_value('SMTP_USER', os.environ.get('EMAIL_HOST_USER', 'blueoriginhr@gmail.com'), 'SMTP Username/Email')
+        SystemSetting.set_value('SMTP_USER', os.environ.get('EMAIL_HOST_USER', 'korlancehr@gmail.com'), 'SMTP Username/Email')
         SystemSetting.set_value('SMTP_PASSWORD', os.environ.get('EMAIL_HOST_PASSWORD', ''), 'SMTP App Password')
         SystemSetting.set_value('SMTP_USE_TLS', 'True', 'Use TLS for SMTP')
-        SystemSetting.set_value('DEFAULT_FROM_EMAIL', os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>'), 'From Email')
+        SystemSetting.set_value('DEFAULT_FROM_EMAIL', os.environ.get('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>'), 'From Email')
         print("[OK] System Settings initialized.")
 
-        # 2. Create Default Admin User (never hardcode fallback passwords in production)
-        admin_initial_pw = os.environ.get('ADMIN_INITIAL_PASSWORD', '').strip()
+        # 2. Create Default Admin User
+        admin_initial_pw = os.environ.get('ADMIN_INITIAL_PASSWORD', 'Admin@Korlance2026')
         admin_user, created = User.objects.get_or_create(username='admin')
         if created:
-            if not admin_initial_pw:
-                raise RuntimeError('Set ADMIN_INITIAL_PASSWORD in .env before creating the initial admin user.')
             admin_user.set_password(admin_initial_pw)
             admin_user.email = admin_default
             admin_user.is_staff = True
             admin_user.is_superuser = True
             admin_user.save()
-            print("[OK] Default Admin User created: username='admin'")
+            print(f"[OK] Default Admin User created: username='admin'")
         else:
-            if admin_initial_pw:
-                admin_user.set_password(admin_initial_pw)
+            admin_user.set_password(admin_initial_pw)
             admin_user.email = admin_default
             admin_user.is_staff = True
             admin_user.is_superuser = True
             admin_user.save()
-            print("[OK] Default Admin User verified: username='admin'")
+            print(f"[OK] Default Admin User updated: username='admin'")
 
         # 3. Seed Domains and 1,000 Questions
         total_seeded_questions = 0

@@ -950,7 +950,7 @@ def _grouped_partner_marquee_items():
     for p in partners:
         meta = PARTNER_BRAND_LOOKUP.get((p.name or '').lower(), {})
         p.website_domain = meta.get('website_domain', '')
-        p.brand_color = meta.get('brand_color', '#002080')
+        p.brand_color = meta.get('brand_color', '#5213B3')
         p.initials = ''.join(ch for ch in (p.name or 'P').upper() if ch.isalnum())[:2] or 'KP'
 
         slug = ''.join(ch if ch.isalnum() else '_' for ch in (p.name or '').lower()).strip('_')
@@ -977,7 +977,7 @@ def candidate_offer_view(request, token):
     offer = get_object_or_404(PaymentOffer.objects.select_related('student', 'student__domain'), offer_token=token)
     if offer.is_expired:
         return HttpResponse(
-            "This offer link has expired. Please contact Blue Origin admissions support for an updated link.",
+            "This offer link has expired. Please contact Korlance admissions support for an updated link.",
             status=410,
         )
     if offer.status != 'paid':
@@ -990,7 +990,7 @@ def candidate_offer_view(request, token):
         'PAYMENT_SUPPORT_EMAIL',
         SystemSetting.get_value(
             'ADMIN_NOTIFICATION_EMAIL',
-            os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com'),
+            os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com'),
         ),
     )
 
@@ -1077,7 +1077,7 @@ def candidate_upi_checkout_view(request, token):
         return redirect('payments:candidate_welcome', token=offer.offer_token)
     if offer.is_expired:
         return HttpResponse(
-            "This offer link has expired. Please contact Blue Origin admissions support for an updated link.",
+            "This offer link has expired. Please contact Korlance admissions support for an updated link.",
             status=410,
         )
 
@@ -1639,7 +1639,7 @@ def candidate_payment_welcome_view(request, token):
     offer = get_object_or_404(PaymentOffer.objects.select_related('student', 'student__domain'), offer_token=token)
     if offer.is_expired:
         return HttpResponse(
-            "This offer link has expired. Please contact Blue Origin admissions support for an updated link.",
+            "This offer link has expired. Please contact Korlance admissions support for an updated link.",
             status=410,
         )
     if offer.status != 'paid' and offer.partial_status != 'partial_paid':
@@ -1666,7 +1666,7 @@ def candidate_offer_letter_view(request, token):
     """
     get_object_or_404(PaymentOffer, offer_token=token)
     return HttpResponse(
-        "Offer Letters cannot be viewed or downloaded from the candidate portal. Your official Offer Letter will only be sent directly by BLUE ORIGIN Administration to your registered email.",
+        "Offer Letters cannot be viewed or downloaded from the candidate portal. Your official Offer Letter will only be sent directly by KORLANCE Administration to your registered email.",
         status=403,
     )
 
@@ -1767,12 +1767,12 @@ def admin_offer_letters_view(request, offer_id=None):
 
 @user_passes_test(is_admin, login_url='admin_dashboard:login')
 def admin_offer_letter_pdf_view(request, offer_id):
-    """Download exact 3-page BLUE ORIGIN Internship Offer Letter PDF from Admin console."""
+    """Download exact 3-page KORLANCE Internship Offer Letter PDF from Admin console."""
     offer = get_object_or_404(PaymentOffer.objects.select_related('student', 'student__domain'), id=offer_id)
     letter = _build_letter_ctx(offer, request.GET)
     sync_offer_letter_record_from_offer(offer, letter, increment_pdf=True)
     pdf_bytes = generate_offer_letter_pdf_bytes(letter)
     safe_name = ''.join(ch if ch.isalnum() else '_' for ch in offer.student.full_name).strip('_') or 'Candidate'
     resp = HttpResponse(pdf_bytes, content_type='application/pdf')
-    resp['Content-Disposition'] = f'attachment; filename="BlueOrigin_Offer_Letter_{safe_name}.pdf"'
+    resp['Content-Disposition'] = f'attachment; filename="Korlance_Offer_Letter_{safe_name}.pdf"'
     return resp

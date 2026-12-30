@@ -1,5 +1,5 @@
 """
-Course Enrollment & Razorpay Order/Signature Services for BLUE ORIGIN PRIVATE LIMITED.
+Course Enrollment & Razorpay Order/Signature Services for KORLANCE PRIVATE LIMITED.
 Never stores card data; signature and payment verification stay strictly on the server.
 """
 
@@ -38,7 +38,7 @@ def create_razorpay_order_for_enrollment(enrollment):
     body = {
         'amount': amount_paise,
         'currency': enrollment.currency or 'INR',
-        'receipt': f"blueorigin_enr_{enrollment.id}",
+        'receipt': f"korlance_enr_{enrollment.id}",
         'notes': {
             'enrollment_token': enrollment.enrollment_token,
             'course_slug': enrollment.course.slug,
@@ -76,22 +76,22 @@ def verify_razorpay_payment_signature(order_id, payment_id, signature):
 
 def send_enrollment_confirmation_email(enrollment, base_url=''):
     """Send branded course enrollment confirmation email via Resend / Brevo / SMTP."""
-    subject = f"Enrollment Confirmed: {enrollment.course.title} | BLUE ORIGIN PRIVATE LIMITED"
+    subject = f"Enrollment Confirmed: {enrollment.course.title} | KORLANCE PRIVATE LIMITED"
     context = {
         'enrollment': enrollment,
         'course': enrollment.course,
         'year': timezone.now().year,
-        'COMPANY_NAME': 'BLUE ORIGIN PRIVATE LIMITED',
+        'COMPANY_NAME': 'KORLANCE PRIVATE LIMITED',
         'COMPANY_TAGLINE': 'BUILD TODAY, LEAD TOMORROW.',
         'support_email': SystemSetting.get_value(
             'PAYMENT_SUPPORT_EMAIL',
-            os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com'),
+            os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com'),
         ),
         'base_url': base_url,
     }
     html_content = render_to_string('emails/course_enrollment_email.html', context)
     text_content = strip_tags(html_content)
-    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>')
+    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>')
     from_email = SystemSetting.get_value('DEFAULT_FROM_EMAIL', default_from)
 
     log = EmailDeliveryLog.objects.create(

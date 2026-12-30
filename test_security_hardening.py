@@ -1,8 +1,8 @@
 """
-Dedicated Security Regression Test Suite for BLUE ORIGIN Platform.
+Dedicated Security Regression Test Suite for KORLANCE Platform.
 Verifies access control, IDOR protection, privilege escalation blocking,
-rate limiting, XSS encoding, upload safety, formula sanitization, disabled exam/interview routes,
-and payment integrity using isolated temporary test records (safe rollback/cleanup).
+rate limiting, XSS encoding, upload safety, formula sanitization, and payment integrity
+using isolated temporary test records (safe rollback/cleanup).
 """
 
 import hashlib
@@ -34,7 +34,7 @@ from students.models import Student
 
 def run_security_tests():
     print('=' * 70)
-    print('RUNNING BLUE ORIGIN SECURITY HARDENING REGRESSION SUITE')
+    print('RUNNING KORLANCE SECURITY HARDENING REGRESSION SUITE')
     print('=' * 70)
     cache.clear()
     suffix = uuid.uuid4().hex[:8]
@@ -156,57 +156,83 @@ def run_security_tests():
         assert super_client.get('/thuu/settings/').status_code == 302
         print('[PASS] Sec-03: 6-hole PIN protects DB & Settings, Back/navigation auto-lock, brute-force lockouts (429), mobile check, and secret masking verified.')
 
-        # Test 4: Dangerous GET Mutations Blocked (405 Method Not Allowed) + Exam/Interview Routes Disabled (404)
+        # Test 4: Dangerous GET Mutations Blocked (405 Method Not Allowed)
         s_del = Student.objects.create(
             full_name=f'GetDel {suffix}', email=f'getdel_{suffix}@example.com', mobile_number='9876543210', domain=domain
         )
         created_objs.append(s_del)
         assert super_client.get(f'/thuu/students/{s_del.id}/delete/').status_code == 405
-        assert super_client.get(f'/thuu/students/{s_del.id}/toggle-paid/').status_code == 405
+        assert super_client.get(f'/thuu/students/{s_del.id}/send-interview/').status_code == 405
+        assert super_client.get(f'/thuu/students/{s_del.id}/send-telephonic/').status_code == 405
         assert Student.objects.filter(id=s_del.id).exists()
-        for removed_url in (
-            '/instructions/',
-            '/results/',
-            '/exam/verify-passkey/',
-            '/api/exam/save-answer/',
-            '/api/proctoring/log/',
-            '/thuu/invitations/',
-            '/thuu/send-interview-individual/',
-            '/thuu/proctoring/',
-            '/thuu/questions/',
-        ):
-            assert super_client.get(removed_url).status_code == 404, f'Removed route still active: {removed_url}'
-        print('[PASS] Sec-04: State-changing GET mutations blocked (405) & disabled Exam/Interview pages return 404.')
+        print('[PASS] Sec-04: State-changing GET requests blocked cleanly (405 Method Not Allowed).')
 
-        # Test 5: Offer Letter Admin-Only Access Control & Invalid Token Handling
+        # Test 5: Exam Save-Answer & Proctoring API IDOR Protection
         s1 = Student.objects.create(
-            full_name=f'Candidate {suffix}',
-            email=f'cand_{suffix}@example.com',
+            full_name=f'Victim {suffix}',
+            email=f'victim_{suffix}@example.com',
             mobile_number='9111111111',
             domain=domain,
+            invitation_sent=True,
+            passkey_required=True,
         )
-        created_objs.append(s1)
-        cand_offer = PaymentOffer.objects.create(
-            student=s1,
-            razorpay_link='',
-            actual_price=7999,
-            discounted_price=4999,
-            status='paid',
-            offer_letter_released=True,
+        s2 = Student.objects.create(
+            full_name=f'Attacker {suffix}',
+            email=f'attacker_{suffix}@example.com',
+            mobile_number='9222222222',
+            domain=domain,
+            invitation_sent=True,
+            passkey_required=True,
         )
-        created_objs.append(cand_offer)
-        assert anon.get(f'/offer/{cand_offer.offer_token}/letter/').status_code == 403
-        assert anon.get('/thuu/offer-letters/').status_code == 302
-        print('[PASS] Sec-05: Candidate direct offer letter download blocked (403); admin-only release enforced.')
+        created_objs.extend([s1, s2])
+        victim_attempt = ExaminationAttempt.objects.create(
+            student=s1, domain=domain, total_questions=30, expires_at=timezone.now() + timedelta(minutes=30)
+        )
+        created_objs.append(victim_attempt)
 
-        # Test 6: Brute-Force Lockout on Admin Login
+        # Unauthenticated API call -> 401
+        assert anon.post(
+            '/api/exam/save-answer/',
+            data=json.dumps({'attempt_uuid': str(victim_attempt.attempt_uuid), 'question_id': 1, 'selected_option': 'A'}),
+            content_type='application/json',
+        ).status_code == 401
+        assert anon.post(
+            '/api/proctoring/log/',
+            data=json.dumps({'attempt_uuid': str(victim_attempt.attempt_uuid), 'incident_type': 'tab_switch'}),
+            content_type='application/json',
+        ).status_code == 401
+
+        # Cross-student IDOR -> 403
+        att_client = Client()
+        att_client.get(f'/exam/invite/{s2.invitation_token}/')
+        att_client.post('/exam/verify-passkey/', {'passkey': s2.exam_passkey})
+        assert att_client.post(
+            '/api/exam/save-answer/',
+            data=json.dumps({'attempt_uuid': str(victim_attempt.attempt_uuid), 'question_id': 1, 'selected_option': 'A'}),
+            content_type='application/json',
+        ).status_code == 403
+        assert att_client.post(
+            '/api/proctoring/log/',
+            data=json.dumps({'attempt_uuid': str(victim_attempt.attempt_uuid), 'incident_type': 'tab_switch'}),
+            content_type='application/json',
+        ).status_code == 403
+        print('[PASS] Sec-05: Unauthenticated & cross-student IDOR on exam/proctoring APIs blocked (401/403).')
+
+        # Test 6: Brute-Force Lockout on Passkey Verification & Admin Login
         cache.clear()
+        s_lock = Client()
+        s_lock.get(f'/exam/invite/{s1.invitation_token}/')
+        for _ in range(5):
+            s_lock.post('/exam/verify-passkey/', {'passkey': '000000'})
+        locked_resp = s_lock.post('/exam/verify-passkey/', {'passkey': s1.exam_passkey})
+        assert locked_resp.status_code == 429, f'Expected 429 passkey lockout, got {locked_resp.status_code}'
+
         login_anon = Client()
         for _ in range(6):
             login_anon.post('/thuu/login/', {'username': super_user.username, 'password': 'wrong-password'})
         locked_login = login_anon.post('/thuu/login/', {'username': super_user.username, 'password': 'Str0ng!SuperPass#99'})
         assert locked_login.status_code == 429, f'Expected 429 admin login lockout, got {locked_login.status_code}'
-        print('[PASS] Sec-06: Brute-force rate limits enforced on Admin Login (429).')
+        print('[PASS] Sec-06: Brute-force rate limits enforced on Admin Login and 6-Digit Passkey (429).')
 
         # Test 7: Stored XSS Neutralization in Admin Dashboard & Leads Charts (json_script)
         cache.clear()

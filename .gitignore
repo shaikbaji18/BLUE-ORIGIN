@@ -1,6 +1,6 @@
 # ==============================================================================
-# Git Ignore Configuration for BLUE ORIGIN Recruitment & Internship Platform
-# Prevents sensitive credentials, database files, venv, and media from leaking to GitHub
+# Git Ignore Configuration for KORLANCE Examination Platform
+# Prevents sensitive credentials, database files, and media from leaking to GitHub
 # ==============================================================================
 
 # Environment variables and sensitive credentials (MUST NEVER BE COMMITTED)

@@ -1,5 +1,5 @@
 """
-Enterprise Email Automation Service for BLUE ORIGIN PRIVATE LIMITED
+Enterprise Email Automation Service for KORLANCE PRIVATE LIMITED
 Handles:
 - Branded HTML Examination Invitation Emails
 - Automatic Examination Completion Emails
@@ -114,7 +114,7 @@ def format_email_error(e):
     if 'connection unexpectedly closed' in lowered or 'smtpserverdisconnected' in lowered:
         return (
             "Connection unexpectedly closed by mail server during SMTP auth/send. "
-            "On Gmail (blueoriginhr@gmail.com), verify your Google security alerts ('Critical security alert / Was this you?') "
+            "On Gmail (korlancehr@gmail.com), verify your Google security alerts ('Critical security alert / Was this you?') "
             "and save a newly generated 16-character Google App Password in System & SMTP Settings."
         )
     if any(k in lowered for k in ['timed out', 'timeout', '110', '111', 'connection refused', 'getaddrinfo']):
@@ -167,22 +167,22 @@ def _get_primary_sender_email():
     """Return the active primary sending email configured in Admin SMTP Settings."""
     return (
         SystemSetting.get_value('SMTP_USER', '').strip().strip('"\'')
-        or os.environ.get('EMAIL_HOST_USER', 'blueoriginhr@gmail.com').strip().strip('"\'')
-        or 'blueoriginhr@gmail.com'
+        or os.environ.get('EMAIL_HOST_USER', 'korlancehr@gmail.com').strip().strip('"\'')
+        or 'korlancehr@gmail.com'
     )
 
 
 def _get_primary_from_email():
     """
-    Build a DMARC/Gmail-aligned recruitment sender header (`BLUE ORIGIN Recruitment <primary_email>`)
+    Build a DMARC/Gmail-aligned recruitment sender header (`KORLANCE Recruitment <primary_email>`)
     ensuring the display email always matches the authenticated SMTP_USER.
     """
     sender_email = _get_primary_sender_email()
     raw_from = (
         SystemSetting.get_value('DEFAULT_FROM_EMAIL', '').strip()
-        or os.environ.get('DEFAULT_FROM_EMAIL', f'BLUE ORIGIN Recruitment <{sender_email}>').strip()
+        or os.environ.get('DEFAULT_FROM_EMAIL', f'KORLANCE Recruitment <{sender_email}>').strip()
     )
-    display_name = 'BLUE ORIGIN Recruitment'
+    display_name = 'KORLANCE Recruitment'
     if '<' in raw_from:
         cand = raw_from.split('<', 1)[0].strip().strip('"\'')
         if cand:
@@ -202,7 +202,7 @@ def get_dynamic_email_backend(custom_host=None, custom_port=None, custom_user=No
     except (ValueError, TypeError):
         port = 587
 
-    user = (custom_user or SystemSetting.get_value('SMTP_USER', os.environ.get('EMAIL_HOST_USER', 'blueoriginhr@gmail.com'))).strip().strip('"\'')
+    user = (custom_user or SystemSetting.get_value('SMTP_USER', os.environ.get('EMAIL_HOST_USER', 'korlancehr@gmail.com'))).strip().strip('"\'')
     password = custom_password or SystemSetting.get_value('SMTP_PASSWORD', os.environ.get('EMAIL_HOST_PASSWORD', ''))
     if not password:
         password = os.environ.get('EMAIL_HOST_PASSWORD', '')
@@ -302,7 +302,7 @@ def dispatch_email_message(
     resend_key = (os.environ.get('RESEND_API_KEY', '').strip() or SystemSetting.get_value('RESEND_API_KEY', '').strip()).strip('"\'')
     brevo_key = (os.environ.get('BREVO_API_KEY', '').strip() or SystemSetting.get_value('BREVO_API_KEY', '').strip()).strip('"\'')
     sender_user = _get_primary_sender_email()
-    sender_name = "BLUE ORIGIN Recruitment"
+    sender_name = "KORLANCE Recruitment"
     recipients_list = [recipient_email] if isinstance(recipient_email, str) else list(recipient_email)
 
     if len(recipients_list) == 1:
@@ -322,7 +322,7 @@ def dispatch_email_message(
                 'Authorization': f'Bearer {resend_key}',
                 'Content-Type': 'application/json'
             }
-            resend_sender = os.environ.get('RESEND_FROM_EMAIL', 'BLUE ORIGIN Recruitment <onboarding@resend.dev>')
+            resend_sender = os.environ.get('RESEND_FROM_EMAIL', 'KORLANCE Recruitment <onboarding@resend.dev>')
             payload = {
                 'from': resend_sender,
                 'to': recipients_list,
@@ -589,11 +589,11 @@ def test_smtp_connection(recipient_email, host=None, port=None, user=None, passw
     if err:
         return False, err
 
-    sender_email = user or SystemSetting.get_value('SMTP_USER', os.environ.get('EMAIL_HOST_USER', 'blueoriginhr@gmail.com'))
-    from_email = f"BLUE ORIGIN Recruitment <{sender_email}>"
+    sender_email = user or SystemSetting.get_value('SMTP_USER', os.environ.get('EMAIL_HOST_USER', 'korlancehr@gmail.com'))
+    from_email = f"KORLANCE Recruitment <{sender_email}>"
     subject = "KORLANCE – SMTP Configuration Verification Test"
     content = (
-        f"BLUE ORIGIN PRIVATE LIMITED – SMTP TEST\n\n"
+        f"KORLANCE PRIVATE LIMITED – SMTP TEST\n\n"
         f"Congratulations!\n"
         f"Your Google SMTP Mail Gateway is successfully configured and active.\n\n"
         f"Configured SMTP Host: {host or 'smtp.gmail.com'}\n"
@@ -643,9 +643,9 @@ def send_invitation_email(student, base_url="", smtp_connection=None, http_sessi
     When `regenerate_passkey=True` (default), rotates to a brand-new unique passkey and token on every send/resend.
     """
     if is_retest:
-        subject = f"Re-Test Approved & New Passkey: {student.domain.name} – BLUE ORIGIN"
+        subject = f"Re-Test Approved & New Passkey: {student.domain.name} – KORLANCE"
     else:
-        subject = f"Examination Invitation: {student.domain.name} – BLUE ORIGIN"
+        subject = f"Examination Invitation: {student.domain.name} – KORLANCE"
 
     is_valid, val_err = validate_recipient_email(student.email)
     if not is_valid:
@@ -680,7 +680,7 @@ def send_invitation_email(student, base_url="", smtp_connection=None, http_sessi
         'max_marks': 60,
         'support_email': _get_primary_sender_email(),
         'year': timezone.now().year,
-        'COMPANY_NAME': 'BLUE ORIGIN PRIVATE LIMITED',
+        'COMPANY_NAME': 'KORLANCE PRIVATE LIMITED',
         'COMPANY_TAGLINE': 'BUILD TODAY, LEAD TOMORROW.',
         'LOGO_URL': f"{base_url}/static/images/korlance_logo.png",
     }
@@ -742,7 +742,7 @@ def send_completion_email(result, base_url=""):
     Sends automatic assessment completion confirmation email upon exam submission.
     """
     student = result.student
-    subject = "Examination Successfully Completed – BLUE ORIGIN"
+    subject = "Examination Successfully Completed – KORLANCE"
     from_email = _get_primary_from_email()
 
     context = {
@@ -752,7 +752,7 @@ def send_completion_email(result, base_url=""):
         'submitted_at': result.created_at,
         'support_email': _get_primary_sender_email(),
         'year': timezone.now().year,
-        'COMPANY_NAME': 'BLUE ORIGIN PRIVATE LIMITED',
+        'COMPANY_NAME': 'KORLANCE PRIVATE LIMITED',
         'COMPANY_TAGLINE': 'BUILD TODAY, LEAD TOMORROW.',
         'LOGO_URL': f"{base_url}/static/images/korlance_logo.png",
     }
@@ -804,7 +804,7 @@ def send_completion_email(result, base_url=""):
 def send_admin_report_email(excel_file_path, recipient_email=None, base_url=""):
     """
     Sends the consolidated Excel examination report to the Administrator.
-    Default Admin: blueoriginhr@gmail.com
+    Default Admin: korlancehr@gmail.com
     """
     admin_email = recipient_email or SystemSetting.get_value('ADMIN_NOTIFICATION_EMAIL', _get_primary_sender_email())
     subject = "KORLANCE – Consolidated Online Examination Results Report"
@@ -814,7 +814,7 @@ def send_admin_report_email(excel_file_path, recipient_email=None, base_url=""):
         'admin_email': admin_email,
         'generated_at': timezone.now(),
         'year': timezone.now().year,
-        'COMPANY_NAME': 'BLUE ORIGIN PRIVATE LIMITED',
+        'COMPANY_NAME': 'KORLANCE PRIVATE LIMITED',
         'COMPANY_TAGLINE': 'BUILD TODAY, LEAD TOMORROW.',
         'LOGO_URL': f"{base_url}/static/images/korlance_logo.png",
     }
@@ -851,7 +851,7 @@ def send_admin_report_email(excel_file_path, recipient_email=None, base_url=""):
         log.save()
         return False, msg
 
-def send_candidate_result_notification_email(result, recipient_email='blueoriginhr@gmail.com', base_url=""):
+def send_candidate_result_notification_email(result, recipient_email='korlancehr@gmail.com', base_url=""):
     """
     Sends a candidate assessment summary notification copy to Admin/Team mail via multi-channel dispatcher.
     """
@@ -859,11 +859,11 @@ def send_candidate_result_notification_email(result, recipient_email='blueorigin
     total_q = result.total_questions or 30
     max_marks = total_q * 2
     subject = f"Candidate Assessment Completed: {student.full_name} ({result.domain.name}) – Score: {result.total_marks_obtained}/{max_marks}"
-    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>')
+    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>')
     from_email = SystemSetting.get_value('DEFAULT_FROM_EMAIL', default_from)
     completed_str = timezone.now().strftime('%d %B %Y, %H:%M:%S UTC')
 
-    content = f"""BLUE ORIGIN PRIVATE LIMITED – EXAMINATION COMPLETION NOTIFICATION
+    content = f"""KORLANCE PRIVATE LIMITED – EXAMINATION COMPLETION NOTIFICATION
 
 Candidate Profile:
 - Full Name: {student.full_name}
@@ -880,12 +880,12 @@ Assessment Performance:
 - Unanswered Questions: {result.unanswered_questions}
 - Completed At: {completed_str}
 
-BLUE ORIGIN PRIVATE LIMITED
+KORLANCE PRIVATE LIMITED
 BUILD TODAY, LEAD TOMORROW.
 """
     html_body = (
         f"<div style='font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;border:1px solid #e5e7eb;border-radius:10px;'>"
-        f"<h2 style='color:#002080;margin-top:0;'>Examination Completion Notification</h2>"
+        f"<h2 style='color:#3B1A8F;margin-top:0;'>Examination Completion Notification</h2>"
         f"<p><strong>Candidate:</strong> {student.full_name} ({student.email} | {student.mobile_number})<br>"
         f"<strong>Domain:</strong> {result.domain.name}</p>"
         f"<p><strong>Score:</strong> {result.total_marks_obtained} / {max_marks} ({result.percentage}%)<br>"
@@ -893,14 +893,14 @@ BUILD TODAY, LEAD TOMORROW.
         f"<strong>Breakdown:</strong> {result.correct_answers} Correct / {result.incorrect_answers} Incorrect / {result.unanswered_questions} Unanswered<br>"
         f"<strong>Completed At:</strong> {completed_str}</p>"
         f"<hr style='border:none;border-top:1px solid #eee;'>"
-        f"<small style='color:#6b7280;'>BLUE ORIGIN PRIVATE LIMITED &mdash; BUILD TODAY, LEAD TOMORROW.</small></div>"
+        f"<small style='color:#6b7280;'>KORLANCE PRIVATE LIMITED &mdash; BUILD TODAY, LEAD TOMORROW.</small></div>"
     )
     return dispatch_email_message(
         subject=subject,
         html_content=html_body,
         text_content=content,
         recipient_email=recipient_email,
-        recipient_name='BLUE ORIGIN Admin',
+        recipient_name='KORLANCE Admin',
         from_email=from_email,
         inline_logo=False,
     )
@@ -931,7 +931,7 @@ def resend_email_log(log_id, base_url=""):
 def send_day_sheet_team_email(excel_file_path, target_date=None, attempt_count=0, team_email=None, base_url=""):
     """
     Sends the Day Sheet Excel report for a specific date with attachment to the corporate team email.
-    Recipients: team_email (default: blueoriginhr@gmail.com) and admin email.
+    Recipients: team_email (default: korlancehr@gmail.com) and admin email.
     """
     if target_date is None:
         target_date = timezone.localdate()
@@ -960,7 +960,7 @@ def send_day_sheet_team_email(excel_file_path, target_date=None, attempt_count=0
         'recipients': ", ".join(recipients),
         'generated_at': timezone.now(),
         'year': timezone.now().year,
-        'COMPANY_NAME': 'BLUE ORIGIN PRIVATE LIMITED',
+        'COMPANY_NAME': 'KORLANCE PRIVATE LIMITED',
         'COMPANY_TAGLINE': 'BUILD TODAY, LEAD TOMORROW.',
         'LOGO_URL': f"{base_url}/static/images/korlance_logo.png",
     }
@@ -1014,7 +1014,7 @@ def send_day_sheet_team_email(excel_file_path, target_date=None, attempt_count=0
 def send_month_report_team_email(excel_file_path, year=None, month=None, candidate_count=0, team_email=None, base_url=""):
     """
     Sends the Full Monthly Excel report to the corporate team email.
-    Recipients: team_email (default: blueoriginhr@gmail.com) and admin email.
+    Recipients: team_email (default: korlancehr@gmail.com) and admin email.
     """
     today = timezone.localdate()
     y = int(year) if year else today.year
@@ -1039,7 +1039,7 @@ def send_month_report_team_email(excel_file_path, year=None, month=None, candida
         'recipients': ", ".join(recipients),
         'generated_at': timezone.now(),
         'year': timezone.now().year,
-        'COMPANY_NAME': 'BLUE ORIGIN PRIVATE LIMITED',
+        'COMPANY_NAME': 'KORLANCE PRIVATE LIMITED',
         'COMPANY_TAGLINE': 'BUILD TODAY, LEAD TOMORROW.',
         'LOGO_URL': f"{base_url}/static/images/korlance_logo.png",
     }

@@ -118,7 +118,7 @@ class AutoUpiFallbackTests(TestCase):
         welcome_url = reverse('payments:candidate_welcome', kwargs={'token': offer.offer_token})
         welcome_resp = self.client.get(welcome_url)
         self.assertEqual(welcome_resp.status_code, 200)
-        self.assertContains(welcome_resp, 'Welcome to the Blue Origin Family')
+        self.assertContains(welcome_resp, 'Welcome to the Korlance Family')
         self.assertNotContains(welcome_resp, 'Download Offer Letter PDF')
         self.assertNotContains(welcome_resp, 'View Offer Letter')
 
@@ -184,17 +184,17 @@ class AutoUpiFallbackTests(TestCase):
             'smtp_password': 'abcd efgh ijkl mnop',
             'smtp_use_tls': 'on',
             'sync_primary_email': 'on',
-            'default_from_email': 'BLUE ORIGIN Recruitment <old@gmail.com>',
+            'default_from_email': 'KORLANCE Recruitment <old@gmail.com>',
             'admin_notification_email': 'old@gmail.com',
         })
         self.assertEqual(resp.status_code, 302)
         self.assertEqual(SystemSetting.get_value('SMTP_USER'), 'newrecruit@gmail.com')
-        self.assertEqual(SystemSetting.get_value('DEFAULT_FROM_EMAIL'), 'BLUE ORIGIN Recruitment <newrecruit@gmail.com>')
+        self.assertEqual(SystemSetting.get_value('DEFAULT_FROM_EMAIL'), 'KORLANCE Recruitment <newrecruit@gmail.com>')
         self.assertEqual(SystemSetting.get_value('ADMIN_NOTIFICATION_EMAIL'), 'newrecruit@gmail.com')
         self.assertEqual(SystemSetting.get_value('TEAM_EMAIL'), 'newrecruit@gmail.com')
         self.assertEqual(SystemSetting.get_value('PAYMENT_SUPPORT_EMAIL'), 'newrecruit@gmail.com')
         self.assertEqual(SystemSetting.get_value('UPI_GMAIL_USER'), 'newrecruit@gmail.com')
-        self.assertEqual(_get_primary_from_email(), 'BLUE ORIGIN Recruitment <newrecruit@gmail.com>')
+        self.assertEqual(_get_primary_from_email(), 'KORLANCE Recruitment <newrecruit@gmail.com>')
 
         django_mail.outbox.clear()
         ok, msg = dispatch_email_message(
@@ -208,8 +208,8 @@ class AutoUpiFallbackTests(TestCase):
         self.assertTrue(ok, msg)
         self.assertEqual(len(django_mail.outbox), 1)
         sent = django_mail.outbox[0]
-        self.assertEqual(sent.from_email, 'BLUE ORIGIN Recruitment <newrecruit@gmail.com>')
-        self.assertEqual(sent.reply_to, ['BLUE ORIGIN Recruitment <newrecruit@gmail.com>'])
+        self.assertEqual(sent.from_email, 'KORLANCE Recruitment <newrecruit@gmail.com>')
+        self.assertEqual(sent.reply_to, ['KORLANCE Recruitment <newrecruit@gmail.com>'])
         self.assertTrue(sent.extra_headers.get('Message-ID', '').endswith('@gmail.com>'))
 
     def test_signed_1tap_admin_approve_and_reject_flow(self):
@@ -308,17 +308,17 @@ class AutoUpiFallbackTests(TestCase):
         self.assertIn('already been used', err_dup)
 
     def test_self_emails_and_promos_never_trigger_false_positive_paid(self):
-        # BLUE ORIGIN's own alert emails must ALWAYS be rejected
+        # KORLANCE's own alert emails must ALWAYS be rejected
         for subj, body, sender in [
             (
                 '[ACTION NEEDED] Verify ₹5.00 from Candidate (UTR: 635686244567)',
                 'Did you receive ₹5.00 in Paytm? Payment received check.',
-                'blueoriginhr@gmail.com',
+                'korlancehr@gmail.com',
             ),
             (
-                '[BLUE ORIGIN] UPI Payment Verified: ₹5.00 from Candidate',
+                '[KORLANCE] UPI Payment Verified: ₹5.00 from Candidate',
                 'INR 5.00 credited to your account via UPI.',
-                'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>',
+                'KORLANCE Recruitment <korlancehr@gmail.com>',
             ),
             (
                 'Cashback offer: Win up to Rs. 500 on UPI',
@@ -341,7 +341,7 @@ class AutoUpiFallbackTests(TestCase):
         upi_url = reverse('payments:candidate_upi_checkout', kwargs={'token': offer.offer_token})
         resp = self.client.get(upi_url)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, f"BLUE_ORIGIN_UPI_QR_{resp.context['qr_tr_code']}.png")
+        self.assertContains(resp, f"KORLANCE_UPI_QR_{resp.context['qr_tr_code']}.png")
         self.assertContains(resp, 'Rotates in')
         self.assertContains(resp, 'Save QR to Gallery')
         self.assertContains(resp, '₹500')
@@ -547,13 +547,13 @@ class AutoUpiFallbackTests(TestCase):
         with patch('payments.whatsapp_service.requests.post', return_value=_OkResp()) as mock_wa:
             ok_wa, msg_wa = send_whatsapp_auto_notification(
                 'UTR: 728194650123',
-                image_url='https://blueorigin.pythonanywhere.com/media/shot.jpg',
+                image_url='https://korlancerecruitment.pythonanywhere.com/media/shot.jpg',
             )
             self.assertTrue(ok_wa)
             self.assertIn('+919494422654', msg_wa)
             sent_data = mock_wa.call_args.kwargs['data']
             self.assertEqual(sent_data['To'], 'whatsapp:+919494422654')
-            self.assertEqual(sent_data['MediaUrl'], 'https://blueorigin.pythonanywhere.com/media/shot.jpg')
+            self.assertEqual(sent_data['MediaUrl'], 'https://korlancerecruitment.pythonanywhere.com/media/shot.jpg')
 
         # 2. Twilio SMS OTP delivery to +919494422654
         with patch('core.sms_service.requests.post', return_value=_OkResp()) as mock_sms:

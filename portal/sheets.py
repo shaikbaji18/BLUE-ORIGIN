@@ -1,5 +1,5 @@
 """
-Google Sheets Lead Sync Service for BLUE ORIGIN Internship Leads.
+Google Sheets Lead Sync Service for KORLANCE Internship Leads.
 Supports:
 1. Google Apps Script Web App Webhook (GOOGLE_SHEETS_WEBHOOK_URL) - zero extra libraries
 2. Google Service Account + Sheets API v4 (GOOGLE_SERVICE_ACCOUNT_JSON + GOOGLE_SHEETS_SPREADSHEET_ID)

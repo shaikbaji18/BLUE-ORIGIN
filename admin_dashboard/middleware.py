@@ -17,7 +17,7 @@ def _is_ajax_request(request):
 
 class AdminSessionSecurityMiddleware:
     """
-    Enterprise Security Middleware for BLUE ORIGIN Administrator Portal:
+    Enterprise Security Middleware for KORLANCE Administrator Portal:
     1. Enforces a 30-minute sliding inactivity timeout before requiring re-login
        (active work keeps extending the window seamlessly without unexpected logouts).
     2. Throttles session timestamp writes (>=15s) to prevent SQLite write contention on refresh/parallel assets.

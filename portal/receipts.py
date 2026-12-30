@@ -20,7 +20,7 @@ def build_receipt_context(tx_type, obj):
     """Build normalized dictionary for either CourseEnrollment ('course') or PaymentOffer ('offer')."""
     support_email = SystemSetting.get_value(
         'PAYMENT_SUPPORT_EMAIL',
-        os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com'),
+        os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com'),
     )
     if tx_type == 'course':
         paid_ts = obj.paid_at or obj.updated_at or obj.created_at
@@ -42,7 +42,7 @@ def build_receipt_context(tx_type, obj):
             'status_display': obj.get_status_display(),
             'is_paid': obj.status == 'paid',
             'paid_at': timezone.localtime(paid_ts) if paid_ts else timezone.localtime(timezone.now()),
-            'company_name': 'BLUE ORIGIN PRIVATE LIMITED',
+            'company_name': 'KORLANCE PRIVATE LIMITED',
             'tagline': 'BUILD TODAY. LEAD TOMORROW.',
             'support_email': support_email,
         }
@@ -66,7 +66,7 @@ def build_receipt_context(tx_type, obj):
         'status_display': obj.get_status_display(),
         'is_paid': obj.status == 'paid',
         'paid_at': timezone.localtime(paid_ts) if paid_ts else timezone.localtime(timezone.now()),
-        'company_name': 'BLUE ORIGIN PRIVATE LIMITED',
+        'company_name': 'KORLANCE PRIVATE LIMITED',
         'tagline': 'BUILD TODAY. LEAD TOMORROW.',
         'support_email': support_email,
     }
@@ -88,14 +88,14 @@ def generate_transaction_receipt_pdf(ctx):
         'KorlanceTitle',
         parent=styles['Heading1'],
         fontSize=18,
-        textColor=colors.HexColor('#002080'),
+        textColor=colors.HexColor('#3B1A8F'),
         spaceAfter=4,
     )
     sub_style = ParagraphStyle(
         'KorlanceSub',
         parent=styles['Normal'],
         fontSize=9,
-        textColor=colors.HexColor('#0070F8'),
+        textColor=colors.HexColor('#6D28D9'),
         spaceAfter=10,
     )
     normal_style = ParagraphStyle(
@@ -103,11 +103,11 @@ def generate_transaction_receipt_pdf(ctx):
         parent=styles['Normal'],
         fontSize=10,
         leading=14,
-        textColor=colors.HexColor('#172B4D'),
+        textColor=colors.HexColor('#0B0714'),
     )
 
     elements = []
-    logo_path = os.path.join(settings.BASE_DIR, 'static', 'images', 'korlance_logo.png')
+    logo_path = os.path.join(settings.BASE_DIR, 'korlance_logo.png')
     if os.path.exists(logo_path):
         elements.append(Image(logo_path, width=42 * mm, height=13 * mm, hAlign='LEFT'))
         elements.append(Spacer(1, 4))
@@ -132,13 +132,13 @@ def generate_transaction_receipt_pdf(ctx):
     table = Table(rows, colWidths=[42 * mm, 48 * mm, 40 * mm, 44 * mm])
     table.setStyle(
         TableStyle([
-            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F4F8FF')),
-            ('BACKGROUND', (2, 0), (2, -1), colors.HexColor('#F4F8FF')),
-            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#172B4D')),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F3EFFE')),
+            ('BACKGROUND', (2, 0), (2, -1), colors.HexColor('#F3EFFE')),
+            ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#0B0714')),
             ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
             ('FONTNAME', (2, 0), (2, -1), 'Helvetica-Bold'),
             ('FONTSIZE', (0, 0), (-1, -1), 9),
-            ('GRID', (0, 0), (-1, -1), 0.6, colors.HexColor('#DCE7F5')),
+            ('GRID', (0, 0), (-1, -1), 0.6, colors.HexColor('#DDD6FE')),
             ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
             ('TOPPADDING', (0, 0), (-1, -1), 7),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
@@ -152,7 +152,7 @@ def generate_transaction_receipt_pdf(ctx):
     elements.append(
         Paragraph(
             f"<b>Verification Note:</b> Payment status is strictly verified server-side via Razorpay signatures/webhooks. "
-            f"Card or netbanking credentials are never stored on Blue Origin servers.<br/>"
+            f"Card or netbanking credentials are never stored on Korlance servers.<br/>"
             f"Support: {ctx['support_email']}",
             normal_style,
         )

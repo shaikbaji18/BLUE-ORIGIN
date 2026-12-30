@@ -21,7 +21,7 @@
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <!-- BLUE ORIGIN Styles -->
+  <!-- BLUE ORIGIN Unified Color Science Theme -->
   <link rel="stylesheet" href="/static/css/korlance.css?v=7.0">
   <link rel="stylesheet" href="/static/css/korlance_admin.css?v=1.1">
   <link rel="stylesheet" href="/static/css/blue_origin_theme.css?v=2.6">
@@ -29,7 +29,7 @@
   {% block extra_head %}{% endblock %}
 </head>
 
-<body class="korlance-admin-shell">
+<body class="korlance-admin-shell bo-admin-theme">
   <script>
     if (window.innerWidth >= 992 && localStorage.getItem('korlance_admin_sidebar_folded') === 'true') {
       document.body.classList.add('sidebar-folded');
@@ -49,14 +49,21 @@
     <!-- Sidebar -->
     <aside class="admin-sidebar" id="adminSidebar">
       <div class="admin-sidebar-header d-flex align-items-center justify-content-between">
-        <a href="{% url 'admin_dashboard:dashboard' %}" class="text-decoration-none d-inline-flex align-items-center gap-2"><span class="position-relative d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px;" aria-hidden="true"><span style="position:absolute; top:2px; left:50%; width:7px; height:7px; background:#fff; transform:translateX(-50%) rotate(45deg); border-radius:1.5px;"></span><span style="position:absolute; bottom:3px; left:3px; width:7px; height:7px; background:#d4af37; transform:rotate(45deg); border-radius:1.5px;"></span><span style="position:absolute; bottom:3px; right:3px; width:7px; height:7px; background:#fbbf24; transform:rotate(45deg); border-radius:1.5px;"></span></span><span class="fw-bold text-white" style="font-size: 0.98rem; letter-spacing: 0.06em;">BLUE <span style="color:#d4af37;">ORIGIN</span></span></a>
+        <a href="{% url 'admin_dashboard:dashboard' %}" class="text-decoration-none d-inline-flex align-items-center gap-2">
+          <span class="position-relative d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px;" aria-hidden="true">
+            <span style="position:absolute; top:2px; left:50%; width:7px; height:7px; background:#fff; transform:translateX(-50%) rotate(45deg); border-radius:1.5px;"></span>
+            <span style="position:absolute; bottom:3px; left:3px; width:7px; height:7px; background:#d4af37; transform:rotate(45deg); border-radius:1.5px;"></span>
+            <span style="position:absolute; bottom:3px; right:3px; width:7px; height:7px; background:#fbbf24; transform:rotate(45deg); border-radius:1.5px;"></span>
+          </span>
+          <span class="fw-bold text-white" style="font-size: 0.98rem; letter-spacing: 0.06em;">BLUE <span style="color:#d4af37;">ORIGIN</span></span>
+        </a>
         <button type="button" class="btn btn-sm btn-outline-light d-lg-none" id="sidebarCloseBtn" title="Close Menu">
           <i class="fa-solid fa-arrow-left"></i>
         </button>
       </div>
 
       <div class="admin-nav-group-label px-3 py-2">
-        Recruitment &amp; Offers
+        Assessment operations
       </div>
 
       <nav class="admin-nav">
@@ -76,6 +83,18 @@
           class="admin-nav-item {% if request.resolver_match.url_name == 'excel_upload' %}active{% endif %}">
           <i class="fa-solid fa-file-excel"></i>
           <span>Excel Batch Upload</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:invitations' %}"
+          class="admin-nav-item {% if request.resolver_match.url_name == 'invitations' %}active{% endif %}">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>Email Invitations</span>
+        </a>
+
+        <a href="{% url 'admin_dashboard:send_interview_individual' %}"
+          class="admin-nav-item {% if request.resolver_match.url_name == 'send_interview_individual' %}active{% endif %}">
+          <i class="fa-solid fa-video"></i>
+          <span>Send Interview Individual</span>
         </a>
 
         <a href="{% url 'admin_dashboard:send_payment_link' %}"
@@ -102,6 +121,12 @@
           <span>Payment Link Manager</span>
         </a>
 
+        <a href="{% url 'admin_dashboard:proctoring_logs' %}"
+          class="admin-nav-item {% if request.resolver_match.url_name == 'proctoring_logs' %}active{% endif %}">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Proctoring Incidents</span>
+        </a>
+
         <a href="{% url 'admin_dashboard:reports' %}"
           class="admin-nav-item {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
           <i class="fa-solid fa-file-invoice"></i>
@@ -109,8 +134,14 @@
         </a>
 
         <div class="admin-nav-group-label px-3 py-2 mt-3">
-          System &amp; Domains
+          Academic administration
         </div>
+
+        <a href="{% url 'admin_dashboard:questions' %}"
+          class="admin-nav-item {% if request.resolver_match.url_name in 'questions question_add question_edit' %}active{% endif %}">
+          <i class="fa-solid fa-database"></i>
+          <span>Question Bank (1,100)</span>
+        </a>
 
         <a href="{% url 'admin_dashboard:domains' %}"
           class="admin-nav-item {% if request.resolver_match.url_name == 'domains' %}active{% endif %}">
@@ -178,7 +209,7 @@
           <h1 class="h4 font-weight-bold text-dark mb-0">{% block admin_title %}Administrator Dashboard{% endblock %}
           </h1>
           <div class="text-muted" style="font-size: 0.825rem;">
-            BLUE ORIGIN Recruitment, Internship & Payment Architecture
+            KORLANCE Enterprise Online Assessment & Proctored Examination Architecture
           </div>
         </div>
 

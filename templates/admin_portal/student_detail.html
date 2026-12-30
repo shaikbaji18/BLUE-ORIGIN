@@ -98,7 +98,7 @@
     </div>
   </div>
 
-  <!-- Candidate Action Bar (Payment Link, Edit & Delete) -->
+  <!-- Candidate Action Bar (Interview Dispatch, Resend, Edit & Delete) -->
   <div class="d-flex flex-wrap justify-content-between align-items-center pt-3 mt-3 border-top gap-2">
     <div class="d-flex flex-wrap gap-2 align-items-center">
       <!-- Edit Candidate Button -->
@@ -106,15 +106,68 @@
         <i class="fa-solid fa-pen-to-square me-1"></i> Edit Details / Email
       </a>
 
-      <!-- Open Candidate in Send Payment Link -->
-      <a href="{% url 'admin_dashboard:send_payment_link' %}?q={{ student.email|urlencode }}" class="btn btn-primary btn-sm fw-bold shadow-sm" title="Manage Payment Offer &amp; 6-Month Offer Letter">
-        <i class="fa-solid fa-credit-card me-1"></i> Manage Payment / Offer Letter
-      </a>
+      <!-- Resend Round 1 Email -->
+      <form method="POST" action="{% url 'admin_dashboard:resend_email' student.id 'round1' %}" class="d-inline" data-async-mail="true"
+            data-confirm="Resend Round 1 examination token link to {{ student.email }}?">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-info text-dark btn-sm fw-bold shadow-sm" title="Resend Round 1 Exam Link">
+          <i class="fa-solid fa-paper-plane me-1"></i> Resend Round 1
+        </button>
+      </form>
+
+      <!-- Grant Re-Test with New Passkey (Visible after attempt/result) -->
+      {% if attempt or result %}
+      <form method="POST" action="{% url 'admin_dashboard:student_retest' student.id %}" class="d-inline" data-async-mail="true"
+            data-confirm="Approve Re-Test for {{ student.full_name }}? This clears their previous attempt, generates a NEW 6-digit passkey, and emails the Re-Test invite.">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm fw-bold shadow-sm" title="Clear previous attempt and email a fresh Re-Test invitation with a new 6-digit passkey">
+          <i class="fa-solid fa-unlock-keyhole me-1"></i> Grant Re-Test (New Passkey)
+        </button>
+      </form>
+      {% endif %}
+
+      <!-- Send / Resend Round 2 Invite -->
+      {% if student.round2_sent %}
+        <form method="POST" action="{% url 'admin_dashboard:resend_email' student.id 'round2' %}" class="d-inline" data-async-mail="true"
+              data-confirm="Resend Round 2 interview invitation email to {{ student.email }}?">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-primary btn-sm fw-bold shadow-sm" title="Round 2 was sent. Click to resend.">
+            <i class="fa-solid fa-rotate-right me-1"></i> Resend Round 2
+          </button>
+        </form>
+      {% else %}
+        <form method="POST" action="{% url 'admin_dashboard:send_interview_invitation' student.id %}" class="d-inline" data-async-mail="true"
+              data-confirm="Send Round 2 ({{ student.domain.interview_type }}) invitation email to {{ student.full_name }} ({{ student.email }})?">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary btn-sm fw-bold shadow-sm">
+            <i class="fa-solid fa-user-tie me-1"></i> Send Round 2 ({{ student.domain.interview_type }}) Invite
+          </button>
+        </form>
+      {% endif %}
+
+      <!-- Send / Resend Round 3 Invite -->
+      {% if student.round3_sent %}
+        <form method="POST" action="{% url 'admin_dashboard:resend_email' student.id 'round3' %}" class="d-inline" data-async-mail="true"
+              data-confirm="Resend Round 3 Telephonic schedule email to {{ student.email }}?">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-warning text-dark btn-sm fw-bold shadow-sm" title="Round 3 was sent. Click to resend.">
+            <i class="fa-solid fa-rotate-right me-1"></i> Resend Round 3
+          </button>
+        </form>
+      {% else %}
+        <form method="POST" action="{% url 'admin_dashboard:send_telephonic_invitation' student.id %}" class="d-inline" data-async-mail="true"
+              data-confirm="Send Round 3 (Telephonic Interview) invitation email to {{ student.full_name }} ({{ student.email }})?">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-warning btn-sm fw-bold text-dark shadow-sm">
+            <i class="fa-solid fa-phone me-1"></i> Send Round 3 (Telephonic Interview) Invite
+          </button>
+        </form>
+      {% endif %}
     </div>
 
     <!-- Admin Delete Candidate Button -->
     <form method="POST" action="{% url 'admin_dashboard:student_delete' student.id %}" class="d-inline"
-          onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ student.full_name }} ({{ student.email }})?');">
+          onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ student.full_name }} ({{ student.email }}) and all their assessment data?');">
       {% csrf_token %}
       <button type="submit" class="btn btn-outline-danger btn-sm fw-bold">
         <i class="fa-solid fa-trash-can me-1"></i> Delete Candidate Record

@@ -282,7 +282,7 @@
   <!-- Internship Leads -->
   <div class="col-xl-4 col-md-6">
     <div class="metric-card">
-      <div class="metric-icon-box" style="background-color: #F3E8FF; color: #7C3AED;">
+      <div class="metric-icon-box" style="background-color: #F3E8FF; color: #C89B2C;">
         <i class="fa-solid fa-user-plus"></i>
       </div>
       <div>
@@ -400,7 +400,7 @@
         <canvas id="domainChart"></canvas>
       </div>
       <div class="text-center mt-3 pt-2 border-top text-muted" style="font-size: 0.8rem;">
-        Evaluated across active BLUE ORIGIN domains
+        Evaluated across active KORLANCE domains
       </div>
     </div>
   </div>
@@ -516,11 +516,11 @@
     <div class="korlance-card h-100">
       <div class="korlance-card-header">
         <h3 class="h6 font-weight-bold mb-0" style="color: var(--deep-purple);">
-          <i class="fa-solid fa-shield-halved text-primary me-2"></i> Recent Activity Alerts
+          <i class="fa-solid fa-shield-halved text-danger me-2"></i> Recent Proctoring Alerts
         </h3>
-        <a href="{% url 'admin_dashboard:students' %}" class="btn-korlance-outline"
+        <a href="{% url 'admin_dashboard:proctoring_logs' %}" class="btn-korlance-outline"
           style="font-size: 0.775rem; padding: 0.3rem 0.7rem;">
-          View Candidates
+          View All Flags
         </a>
       </div>
 
@@ -698,7 +698,7 @@
         labels: JSON.parse(document.getElementById('dash-lead-domain-labels').textContent),
         datasets: [{
           data: JSON.parse(document.getElementById('dash-lead-domain-counts').textContent),
-          backgroundColor: ['#2563EB', '#059669', '#D97706', '#0284C7', '#001650', '#DC2626', '#475569', '#94A3B8'],
+          backgroundColor: ['#2563EB', '#059669', '#D97706', '#0284C7', '#0F172A', '#DC2626', '#475569', '#94A3B8'],
           borderWidth: 2,
           borderColor: '#FFFFFF'
         }]

@@ -400,7 +400,7 @@ def admin_payment_links_view(request):
     """
     Dedicated Admin Payment Link Manager & Daily Verification Console.
     Allows editing per-course payment links, default fallback payment link,
-    offer links, alert recipients (including blueoriginhr@gmail.com), and running health checks.
+    offer links, alert recipients (including korlancehr@gmail.com), and running health checks.
     """
     if request.method == 'POST':
         action = (request.POST.get('action') or '').strip()

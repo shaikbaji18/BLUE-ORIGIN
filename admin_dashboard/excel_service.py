@@ -1,5 +1,5 @@
 """
-Excel Processing Service for BLUE ORIGIN PRIVATE LIMITED
+Excel Processing Service for KORLANCE PRIVATE LIMITED
 Handles:
 1. Validating and previewing uploaded Excel files (.xlsx / .xls)
 2. Importing validated students into the database
@@ -538,7 +538,7 @@ def import_validated_students(valid_rows):
                 email_type='invitation',
                 defaults={
                     'recipient_name': student.full_name,
-                    'subject': f"BLUE ORIGIN Online Assessment Invitation - {domain.name}",
+                    'subject': f"KORLANCE Online Assessment Invitation - {domain.name}",
                     'status': 'pending',
                 }
             )
@@ -616,7 +616,7 @@ def generate_team_inevitable_report(domain_filter=None, status_filter=None):
     ws_master.views.sheetView[0].showGridLines = True
 
     ws_master.merge_cells("A1:AF1")
-    ws_master["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws_master["A1"] = "KORLANCE PRIVATE LIMITED"
     ws_master["A1"].font = font_banner_title
     ws_master["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -811,7 +811,7 @@ def generate_team_inevitable_report(domain_filter=None, status_filter=None):
     ws_month.views.sheetView[0].showGridLines = True
 
     ws_month.merge_cells("A1:N1")
-    ws_month["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws_month["A1"] = "KORLANCE PRIVATE LIMITED"
     ws_month["A1"].font = font_banner_title
     ws_month["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -892,7 +892,7 @@ def generate_team_inevitable_report(domain_filter=None, status_filter=None):
     ws_paid = wb.create_sheet(title="Paid Candidates")
     ws_paid.views.sheetView[0].showGridLines = True
     ws_paid.merge_cells("A1:L1")
-    ws_paid["A1"] = "BLUE ORIGIN PRIVATE LIMITED - VERIFIED PAID CANDIDATES ROSTER"
+    ws_paid["A1"] = "KORLANCE PRIVATE LIMITED - VERIFIED PAID CANDIDATES ROSTER"
     ws_paid["A1"].font = font_banner_title
     ws_paid["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -941,7 +941,7 @@ def generate_team_inevitable_report(domain_filter=None, status_filter=None):
     ws_not = wb.create_sheet(title="Not Attempted")
     ws_not.views.sheetView[0].showGridLines = True
     ws_not.merge_cells("A1:J1")
-    ws_not["A1"] = "BLUE ORIGIN PRIVATE LIMITED - NOT ATTEMPTED CANDIDATES ROSTER"
+    ws_not["A1"] = "KORLANCE PRIVATE LIMITED - NOT ATTEMPTED CANDIDATES ROSTER"
     ws_not["A1"].font = font_banner_title
     ws_not["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -985,7 +985,7 @@ def generate_team_inevitable_report(domain_filter=None, status_filter=None):
     ws_r1 = wb.create_sheet(title="Round 1 Assessment")
     ws_r1.views.sheetView[0].showGridLines = True
     ws_r1.merge_cells("A1:L1")
-    ws_r1["A1"] = "BLUE ORIGIN PRIVATE LIMITED - ROUND 1 ONLINE ASSESSMENT RESULTS"
+    ws_r1["A1"] = "KORLANCE PRIVATE LIMITED - ROUND 1 ONLINE ASSESSMENT RESULTS"
     ws_r1["A1"].font = font_banner_title
     ws_r1["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -1031,7 +1031,7 @@ def generate_team_inevitable_report(domain_filter=None, status_filter=None):
     ws_r2 = wb.create_sheet(title="Round 2 Interviews")
     ws_r2.views.sheetView[0].showGridLines = True
     ws_r2.merge_cells("A1:K1")
-    ws_r2["A1"] = "BLUE ORIGIN PRIVATE LIMITED - ROUND 2 TECHNICAL & PERSONAL INTERVIEWS"
+    ws_r2["A1"] = "KORLANCE PRIVATE LIMITED - ROUND 2 TECHNICAL & PERSONAL INTERVIEWS"
     ws_r2["A1"].font = font_banner_title
     ws_r2["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -1077,7 +1077,7 @@ def generate_team_inevitable_report(domain_filter=None, status_filter=None):
     ws_r3 = wb.create_sheet(title="Round 3 Telephonic")
     ws_r3.views.sheetView[0].showGridLines = True
     ws_r3.merge_cells("A1:K1")
-    ws_r3["A1"] = "BLUE ORIGIN PRIVATE LIMITED - ROUND 3 TELEPHONIC FINAL DISCUSSIONS"
+    ws_r3["A1"] = "KORLANCE PRIVATE LIMITED - ROUND 3 TELEPHONIC FINAL DISCUSSIONS"
     ws_r3["A1"].font = font_banner_title
     ws_r3["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -1232,7 +1232,7 @@ def generate_day_sheet_report(target_date=None):
 
     # 1. Company Banner Header
     ws.merge_cells("A1:L1")
-    ws["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws["A1"] = "KORLANCE PRIVATE LIMITED"
     ws["A1"].font = font_title
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -1404,7 +1404,7 @@ def generate_month_report(target_year=None, target_month=None):
 
     # 1. Company Banner Header
     ws.merge_cells("A1:L1")
-    ws["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws["A1"] = "KORLANCE PRIVATE LIMITED"
     ws["A1"].font = font_title
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -1575,7 +1575,7 @@ def generate_not_attempted_candidates_report(domain_filter=None):
 
     # 1. Company Banner Header
     ws.merge_cells("A1:I1")
-    ws["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws["A1"] = "KORLANCE PRIVATE LIMITED"
     ws["A1"].font = font_title
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -1716,7 +1716,7 @@ def generate_paid_candidates_report(domain_filter=None):
 
     # 1. Company Banner Header
     ws.merge_cells("A1:M1")
-    ws["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws["A1"] = "KORLANCE PRIVATE LIMITED"
     ws["A1"].font = font_title
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -1917,7 +1917,7 @@ def generate_telephonic_interview_report(target_date=None, student_ids=None):
 
     # 1. Company Banner Header
     ws.merge_cells("A1:M1")
-    ws["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws["A1"] = "KORLANCE PRIVATE LIMITED"
     ws["A1"].font = font_title
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
 
@@ -2115,7 +2115,7 @@ def generate_round2_interview_report(target_date=None, student_ids=None):
 
     # 1. Company Banner Header
     ws.merge_cells("A1:N1")
-    ws["A1"] = "BLUE ORIGIN PRIVATE LIMITED"
+    ws["A1"] = "KORLANCE PRIVATE LIMITED"
     ws["A1"].font = font_title
     ws["A1"].alignment = Alignment(horizontal="center", vertical="center")
 

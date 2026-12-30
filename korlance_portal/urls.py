@@ -14,22 +14,26 @@ from portal.views import home_view
 admin.site.has_permission = lambda request: bool(request.user.is_active and request.user.is_superuser)
 
 urlpatterns = [
-    # Clean Homepage Routes (/homepage/, /hompage, /, /blue-origin/homepage/ all work smoothly)
+    # Clean Homepage Routes (/homepage/, /hompage, /, /korlance/homepage/ all work smoothly)
     path('', lambda request: redirect('home', permanent=False), name='root_redirect'),
     path('homepage', lambda request: redirect('home', permanent=False)),
     path('homepage/', home_view, name='home'),
     path('hompage', lambda request: redirect('home', permanent=False)),
     path('hompage/', lambda request: redirect('home', permanent=False)),
-    path('blue-origin/homepage', lambda request: redirect('home', permanent=False)),
-    path('blue-origin/homepage/', lambda request: redirect('home', permanent=False)),
+    path('korlance/homepage', lambda request: redirect('home', permanent=False)),
+    path('korlance/homepage/', lambda request: redirect('home', permanent=False)),
 
-    # Public Portal (Leads API + Course Enrollment + Dynamic UPI Checkout)
+    # Public Portal (Leads API + Course Enrollment + Razorpay Checkout)
     path('', include(('portal.urls', 'portal'), namespace='portal')),
 
-    # Payment Offers, Dynamic UPI Checkout & Offer Letters (Exam/Interview routes removed)
+    # Korlance Invite-Only Exam Portal (Passkey + Exam + Results + Offer)
+    path('', include(('students.urls', 'students'), namespace='students')),
+    path('', include(('examinations.urls', 'examinations'), namespace='examinations')),
+    path('', include(('results.urls', 'results'), namespace='results')),
     path('', include(('payments.urls', 'payments'), namespace='payments')),
+    path('api/proctoring/', include(('proctoring.urls', 'proctoring'), namespace='proctoring')),
 
-    # Corporate Admin Portal mapped strictly to /thuu/ and /thuu (/admin removed -> 404)
+    # Korlance Corporate Admin Portal mapped strictly to /thuu/ and /thuu (/admin removed -> 404)
     path('thuu', lambda request: redirect('/thuu/', permanent=False)),
     path('thuu/', include(('admin_dashboard.urls', 'admin_dashboard'), namespace='admin_dashboard')),
     

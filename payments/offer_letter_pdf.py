@@ -1,5 +1,5 @@
 """
-Exact 3-Page BLUE ORIGIN Internship Offer Letter PDF Generator (ReportLab).
+Exact 3-Page KORLANCE Internship Offer Letter PDF Generator (ReportLab).
 Matches the corporate Offer Letter visual template (top purple wave header,
 circular white logo cutout, centered pale K watermark, footer icons & address bar,
 HR stamp, 6-month / 45-day training terms, Rs.15,000/- stipend, and 5 domain paid tools).
@@ -22,9 +22,9 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-PURPLE_MAIN = colors.HexColor("#0070F8")
-PURPLE_DARK = colors.HexColor("#002080")
-PURPLE_WATERMARK = colors.HexColor("#F4F8FF")
+PURPLE_MAIN = colors.HexColor("#7C1CE2")
+PURPLE_DARK = colors.HexColor("#5213B3")
+PURPLE_WATERMARK = colors.HexColor("#EDE6FA")
 INK_TEXT = colors.HexColor("#111827")
 MUTED_TEXT = colors.HexColor("#374151")
 
@@ -41,7 +41,7 @@ def _find_static_img(filename):
 
 
 def _draw_offer_page_chrome(canvas, doc):
-    """Draw the exact official BLUE ORIGIN Offer Letter stationary background across every A4 page."""
+    """Draw the exact official KORLANCE Offer Letter stationary background across every A4 page."""
     canvas.saveState()
     w, h = A4
 
@@ -82,7 +82,7 @@ def _draw_offer_page_chrome(canvas, doc):
 
 def generate_offer_letter_pdf_bytes(ctx):
     """
-    Generate the exact 3-page BLUE ORIGIN Internship Offer Letter PDF in memory.
+    Generate the exact 3-page KORLANCE Internship Offer Letter PDF in memory.
     `ctx` keys: candidate_name, position, offer_code, start_date_str, end_date_str,
     issue_date_str, domain_short, stipend_monthly, tools_featured_5.
     """
@@ -94,8 +94,8 @@ def generate_offer_letter_pdf_bytes(ctx):
         rightMargin=18 * mm,
         topMargin=35 * mm,
         bottomMargin=32 * mm,
-        title=f"BLUE ORIGIN Offer Letter - {ctx.get('candidate_name', 'Candidate')}",
-        author="BLUE ORIGIN PRIVATE LIMITED",
+        title=f"KORLANCE Offer Letter - {ctx.get('candidate_name', 'Candidate')}",
+        author="KORLANCE PRIVATE LIMITED",
     )
 
     styles = getSampleStyleSheet()
@@ -168,7 +168,7 @@ def generate_offer_letter_pdf_bytes(ctx):
     story.append(Paragraph(f"Dear <b>{ctx['candidate_name']}</b>,", body))
     story.append(Spacer(1, 2))
     story.append(Paragraph(
-        f"We are pleased to offer you an internship as a <b>{pos}</b> with <b>Blue Origin Private Limited</b>. "
+        f"We are pleased to offer you an internship as a <b>{pos}</b> with <b>Korlance Private Limited</b>. "
         f"This internship will provide practical experience, exposure to modern {domain_short} development, "
         f"and opportunities to work on real-world projects.",
         body,
@@ -247,7 +247,7 @@ def generate_offer_letter_pdf_bytes(ctx):
     story.append(Paragraph("5. Intellectual property", heading_p2))
     story.append(Paragraph(
         "Work products created as part of assigned internship activities, including documentation, scripts, reports, "
-        "configurations, and research notes, will belong to Blue Origin Technologies Private Limited to the extent "
+        "configurations, and research notes, will belong to Korlance Technologies Private Limited to the extent "
         "permitted by applicable law.",
         body_p2,
     ))
@@ -273,8 +273,8 @@ def generate_offer_letter_pdf_bytes(ctx):
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
         ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
         ("FONTSIZE", (0, 0), (-1, -1), 8.0),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#DCE7F5")),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F4F8FF")]),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#D8B4FE")),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#FAF5FF")]),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
         ("TOPPADDING", (0, 0), (-1, -1), 2.8),
@@ -283,7 +283,7 @@ def generate_offer_letter_pdf_bytes(ctx):
     story.append(tool_tbl)
     story.append(Spacer(1, 3))
     story.append(Paragraph(
-        "<i>Note: 50% of organization tool licensing is paid by Blue Origin Pvt Ltd and 50% is refundable per policy; "
+        "<i>Note: 50% of organization tool licensing is paid by Korlance Pvt Ltd and 50% is refundable per policy; "
         "the remaining adjustment is debited in your first month's stipend.</i>",
         ParagraphStyle("OLNote", parent=body_p2, fontSize=8.0, leading=10.5, spaceAfter=0, textColor=MUTED_TEXT),
     ))
@@ -292,20 +292,20 @@ def generate_offer_letter_pdf_bytes(ctx):
 
     # ==================== PAGE 3 ====================
     story.append(Paragraph(
-        "By accepting this offer, you agree to adhere to the policies of <b>Blue Origin Private Limited</b>, including "
+        "By accepting this offer, you agree to adhere to the policies of <b>Korlance Private Limited</b>, including "
         "our anti-harassment, workplace conduct, and confidentiality policies, which apply to all interns.",
         body,
     ))
     story.append(Spacer(1, 4))
     story.append(Paragraph(
-        "This letter constitutes the entire and exclusive agreement between you and <b>Blue Origin Private Limited</b> "
+        "This letter constitutes the entire and exclusive agreement between you and <b>Korlance Private Limited</b> "
         "regarding your internship. It supersedes all previous discussions and agreements. Any changes or "
         "amendments must be made in writing and signed by both parties.",
         body,
     ))
     story.append(Spacer(1, 4))
     story.append(Paragraph(
-        "We are excited to welcome you to the <b>Blue Origin Private Limited</b> team and look forward to your valuable "
+        "We are excited to welcome you to the <b>Korlance Private Limited</b> team and look forward to your valuable "
         "contributions. We believe this internship will provide you with a rewarding and enriching experience.",
         body,
     ))
@@ -317,7 +317,7 @@ def generate_offer_letter_pdf_bytes(ctx):
     ))
     story.append(Spacer(1, 14))
     story.append(Paragraph(
-        "<b>I accept the internship with Blue Origin Private Limited under the terms and conditions set out in this letter.</b>",
+        "<b>I accept the internship with Korlance Private Limited under the terms and conditions set out in this letter.</b>",
         body,
     ))
     story.append(Spacer(1, 14))
@@ -346,13 +346,13 @@ def generate_offer_letter_pdf_bytes(ctx):
                 )
             else:
                 cx, cy = 18 * mm, 34 * mm
-                ink_seal = colors.HexColor("#001650")
+                ink_seal = colors.HexColor("#1A0038")
                 c.setStrokeColor(ink_seal)
                 c.setLineWidth(1.5)
                 c.circle(cx, cy, 14.5 * mm, stroke=1, fill=0)
                 c.setFillColor(ink_seal)
                 c.setFont("Helvetica-Bold", 6.0)
-                c.drawCentredString(cx, cy, "BLUE ORIGIN PVT LTD")
+                c.drawCentredString(cx, cy, "KORLANCE PVT LTD")
 
             c.setFillColor(INK_TEXT)
             c.setFont("Helvetica", 10.0)

@@ -345,6 +345,7 @@
           <th class="text-center">Exam Status</th>
           <th class="text-center">Score</th>
           <th class="text-center">Category</th>
+          <th class="text-center">Interview Dispatch</th>
           <th class="text-center">Actions</th>
         </tr>
       </thead>
@@ -553,7 +554,49 @@
             {% endif %}
           </td>
 
-          <!-- Actions: View, Edit, Delete -->
+          <!-- Interview Dispatch (Round 2 & Round 3) -->
+          <td class="text-center">
+            <div class="d-inline-flex gap-1">
+              <!-- Round 2 Invite -->
+              {% if s.round2_sent %}
+              <button class="btn btn-sm btn-secondary disabled" disabled
+                style="font-size: 0.725rem; padding: 0.2rem 0.5rem;"
+                title="Round 2 Invitation Sent on {{ s.round2_sent_at|date:'d M Y' }}">
+                <i class="fa-solid fa-check me-1"></i> Sent R2
+              </button>
+              {% else %}
+              <form method="POST" action="{% url 'admin_dashboard:send_interview_invitation' s.id %}" class="d-inline" data-async-mail="true"
+                data-confirm="Send Round 2 ({{ s.domain.interview_type }}) invitation email to {{ s.full_name }} ({{ s.email }})?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-primary fw-bold"
+                  style="font-size: 0.725rem; padding: 0.2rem 0.5rem;"
+                  title="Send Round 2: {{ s.domain.interview_type }}">
+                  <i class="fa-solid fa-user-tie me-1"></i>{% if s.domain.is_technical %}Tech{% else %}PI{% endif %}
+                </button>
+              </form>
+              {% endif %}
+
+              <!-- Round 3 Invite -->
+              {% if s.round3_sent %}
+              <button class="btn btn-sm btn-secondary disabled" disabled
+                style="font-size: 0.725rem; padding: 0.2rem 0.5rem;"
+                title="Round 3 Invitation Sent on {{ s.round3_sent_at|date:'d M Y' }}">
+                <i class="fa-solid fa-check me-1"></i> Sent R3
+              </button>
+              {% else %}
+              <form method="POST" action="{% url 'admin_dashboard:send_telephonic_invitation' s.id %}" class="d-inline" data-async-mail="true"
+                data-confirm="Send Round 3 (Telephonic Interview) invitation email to {{ s.full_name }} ({{ s.email }})?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-bold"
+                  style="font-size: 0.725rem; padding: 0.2rem 0.5rem;" title="Send Round 3: Telephonic Interview">
+                  <i class="fa-solid fa-phone me-1"></i>Telephonic
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+
+          <!-- Actions: View, Edit, Resend Email, Delete -->
           <td class="text-center">
             <div class="d-inline-flex gap-1 align-items-center">
               <!-- View Detail -->
@@ -562,15 +605,25 @@
                 <i class="fa-solid fa-eye"></i>
               </a>
 
-              <!-- Edit Candidate (Fix wrong email, update details) -->
+              <!-- 6. Edit Candidate (Fix wrong email, update details) -->
               <a href="{% url 'admin_dashboard:student_edit' s.id %}" class="btn btn-sm btn-outline-primary"
                 style="padding: 0.2rem 0.5rem;" title="Edit Candidate Details / Correct Email">
                 <i class="fa-solid fa-pen-to-square"></i>
               </a>
 
+              <!-- Resend Round 1 Email Quick Button -->
+              <form method="POST" action="{% url 'admin_dashboard:resend_email' s.id 'round1' %}" class="d-inline" data-async-mail="true"
+                data-confirm="Resend Round 1 examination invitation link to {{ s.email }}?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-info text-dark" style="padding: 0.2rem 0.5rem;"
+                  title="Resend Round 1 Exam Email">
+                  <i class="fa-solid fa-paper-plane"></i>
+                </button>
+              </form>
+
               <!-- Admin Delete Button -->
               <form method="POST" action="{% url 'admin_dashboard:student_delete' s.id %}" class="d-inline"
-                onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+                onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }}) and all their assessment data?');">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-sm btn-outline-danger" style="padding: 0.2rem 0.5rem;"
                   title="Delete Candidate Entry">
@@ -583,7 +636,7 @@
         {% endwith %}
         {% empty %}
         <tr>
-          <td colspan="14" class="text-center py-5 text-muted">
+          <td colspan="15" class="text-center py-5 text-muted">
             <i class="fa-solid fa-user-slash fs-2 mb-2 d-block text-muted"></i>
             No candidate records found matching the filter criteria.
           </td>
@@ -599,7 +652,7 @@
 <div class="modal fade" id="modalAddStudent" tabindex="-1" aria-labelledby="modalAddStudentLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
     <div class="modal-content border-0 shadow">
-      <div class="modal-header" style="background: #F8FAFC; color: #001650; border-bottom: 1px solid #E2E8F0;">
+      <div class="modal-header" style="background: #F8FAFC; color: #0F172A; border-bottom: 1px solid #E2E8F0;">
         <h5 class="modal-title fw-semibold" id="modalAddStudentLabel">
           <i class="fa-solid fa-user-plus me-2 text-primary"></i> Add Candidate Manually
         </h5>

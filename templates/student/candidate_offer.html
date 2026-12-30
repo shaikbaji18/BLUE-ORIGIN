@@ -7,7 +7,7 @@
 {% block extra_head %}
 <style>
   :root {
-    --offer-purple: #002080;
+    --offer-purple: #B08A24;
     --offer-deep: #25084E;
     --offer-accent: #A100FF;
     --offer-soft: #F8F5FE;
@@ -77,7 +77,7 @@
 
   .deck-controls { display: flex; justify-content: center; align-items: center; gap: 0.65rem; margin-top: 1.4rem; }
   .deck-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.35); transition: all 0.25s ease; }
-  .deck-dot.active { width: 22px; background: #DCE7F5; }
+  .deck-dot.active { width: 22px; background: #F3E6C2; }
 
   /* Benefits & Feedback Cards */
   .reveal-item { opacity: 0; transform: translateY(18px); transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -135,7 +135,7 @@
     box-shadow: 0 4px 12px rgba(37, 8, 78, 0.04);
     transition: border-color 0.2s ease, transform 0.2s ease;
   }
-  .partner-chip-card:hover { border-color: #A855F7; transform: translateY(-2px); }
+  .partner-chip-card:hover { border-color: #D4AF37; transform: translateY(-2px); }
   .partner-logo-wrap { height: 34px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
   .partner-emblem {
     width: 30px;
@@ -167,24 +167,22 @@
 {% endblock %}
 
 {% block content %}
-<!-- Hero Banner with SINGLE Blue Origin Logo + Stacked Swipable Card Deck -->
+<!-- Hero Banner with SINGLE Korlance Logo + Stacked Swipable Card Deck -->
 <section class="offer-hero">
   <div class="offer-hero-orb" data-parallax="0.18" style="width: 320px; height: 320px; background: #A100FF; top: -80px; right: -60px;"></div>
-  <div class="offer-hero-orb" data-parallax="-0.12" style="width: 240px; height: 240px; background: #38BDF8; bottom: -70px; left: -50px;"></div>
+  <div class="offer-hero-orb" data-parallax="-0.12" style="width: 240px; height: 240px; background: #E8D8B9; bottom: -70px; left: -50px;"></div>
 
   <div class="container position-relative">
     <!-- Single Clean Company Header Bar -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-      <span class="bg-white rounded-3 px-3 py-1 shadow-sm d-inline-block">
-        <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="height: 30px; object-fit: contain;">
-      </span>
+      <span class="d-inline-flex align-items-center gap-2"><span class="position-relative d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;" aria-hidden="true"><span style="position:absolute;top:2px;left:50%;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;left:3px;width:7px;height:7px;background:#d4af37;transform:rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;right:3px;width:7px;height:7px;background:#fbbf24;transform:rotate(45deg);border-radius:1.5px;"></span></span><span class="fw-bold text-white" style="font-size:1.05rem;letter-spacing:0.06em;line-height:1;">BLUE <span style="color:#d4af37;">ORIGIN</span></span></span>
       <span class="badge rounded-pill px-3 py-2" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); font-size: 0.78rem;">
         <i class="fa-solid fa-lock me-1"></i> Personal Candidate Offer
       </span>
     </div>
 
-    <!-- Continuous Left-to-Right Partner Companies Logo Marquee Right Below Blue Origin Logo -->
-    <div class="mb-4 p-3 rounded-3 shadow-sm" style="background: rgba(255, 255, 255, 0.97); color: #172B4D;">
+    <!-- Continuous Left-to-Right Partner Companies Logo Marquee Right Below Korlance Logo -->
+    <div class="mb-4 p-3 rounded-3 shadow-sm" style="background: rgba(255, 255, 255, 0.97); color: #211A2E;">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
         <div>
           <h2 class="h6 fw-bold mb-0" style="color: var(--offer-deep);">All {{ partners|length }} Tied-Up Startup &amp; Technology Partners</h2>
@@ -247,10 +245,10 @@
         <h1 class="display-6 fw-bold mb-2 hero-candidate-name" style="color: #FFFFFF !important; line-height: 1.15; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);">
           Welcome, {{ student.full_name }}
         </h1>
-        <div class="fw-semibold mb-3" style="color: #DCE7F5 !important; font-size: 1rem;">
+        <div class="fw-semibold mb-3" style="color: #F3E6C2 !important; font-size: 1rem;">
           Domain Track: <span style="color: #FFFFFF !important;">{{ domain.name }}</span>
         </div>
-        <p class="lead mb-4" style="color: #DCE7F5; font-size: 1rem;">
+        <p class="lead mb-4" style="color: #F3E6C2; font-size: 1rem;">
           Based on your verified performance across all evaluation rounds with <strong>{{ COMPANY_NAME }}</strong>, your custom fee waiver and official career credentials are unlocked below.
         </p>
 
@@ -261,7 +259,7 @@
           </div>
           <div class="px-4 py-2 rounded-3" style="background: #FFFFFF; color: #25084E;">
             <div class="small text-muted fw-semibold">Your Fee After Performance</div>
-            <div class="fs-4 fw-bold" style="color: #002080;">₹{{ offer.discounted_price }} <span class="badge bg-success ms-1" style="font-size: 0.72rem;">Save ₹{{ offer.savings_amount }}</span></div>
+            <div class="fs-4 fw-bold" style="color: #B08A24;">₹{{ offer.discounted_price }} <span class="badge bg-success ms-1" style="font-size: 0.72rem;">Save ₹{{ offer.savings_amount }}</span></div>
           </div>
         </div>
       </div>
@@ -269,7 +267,7 @@
       <!-- Interactive Stacked Card Deck -->
       <div class="col-lg-6">
         <div class="deck-stage" id="offerCardDeck" aria-label="Program Highlights Card Deck">
-          <div class="deck-card" data-pos="0" style="background: linear-gradient(135deg, #0070F8 0%, #4C1D95 100%);">
+          <div class="deck-card" data-pos="0" style="background: linear-gradient(135deg, #C89B2C 0%, #4C1D95 100%);">
             <div class="d-flex justify-content-between align-items-center">
               <span class="badge bg-white text-dark fw-bold">01 / CREDENTIALS</span>
               <i class="fa-solid fa-file-signature fs-3"></i>
@@ -309,7 +307,7 @@
             </div>
             <div>
               <h3 class="h5 fw-bold mb-2">32+ Partner Startups</h3>
-              <p class="small mb-0 opacity-90">Blue Origin Pvt Ltd is tied up with 32+ startups across domains with Pre-Placement Assurance.</p>
+              <p class="small mb-0 opacity-90">Korlance Pvt Ltd is tied up with 32+ startups across domains with Pre-Placement Assurance.</p>
             </div>
           </div>
 
@@ -391,7 +389,7 @@
         <div class="p-3 rounded-3" style="background: var(--offer-soft); border: 1.5px solid #D8B4FE;">
           <div class="small text-muted text-decoration-line-through">Original Price: ₹{{ offer.actual_price }}</div>
           <div class="fs-3 fw-bold" style="color: var(--offer-purple);">Actual Payable: ₹{{ offer.discounted_price }}</div>
-          <div class="badge bg-success">50% Blue Origin Organization Share &bull; Save ₹{{ offer.savings_amount }}</div>
+          <div class="badge bg-success">50% Korlance Organization Share &bull; Save ₹{{ offer.savings_amount }}</div>
           <div class="small text-muted mt-1">Varies based on performance across rounds, program requirements &amp; college collaborations</div>
         </div>
       </div>
@@ -403,7 +401,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <div>
         <span class="badge-domain mb-1 d-inline-block">{{ domain.name }} Stack</span>
-        <h2 class="h5 fw-bold mb-1" style="color: var(--offer-deep);">Trending Market Enterprise Paid Tools Used at Blue Origin</h2>
+        <h2 class="h5 fw-bold mb-1" style="color: var(--offer-deep);">Trending Market Enterprise Paid Tools Used at Korlance</h2>
         <p class="small text-muted mb-0">5 trending industry tools (rarely taught in college) provisioned for your track with rough Monthly &amp; Yearly subscription numbers</p>
       </div>
       <span class="badge bg-primary-subtle text-primary px-3 py-2">{{ tools_all_10|length }} Paid Tools Catalog</span>
@@ -479,13 +477,13 @@
         <h3 class="h6 fw-bold mb-0" style="color: var(--offer-deep);">
           <i class="fa-solid fa-circle-info me-1 text-primary"></i> Key Points: Organization Tools Fee, Sponsorship &amp; Offer Letter
         </h3>
-        <a href="mailto:{{ support_email }}?subject=Query%20Regarding%20Blue Origin%20Payment%20and%20Tools%20({{ domain.name|urlencode }})" class="btn btn-sm btn-outline-primary fw-semibold">
+        <a href="mailto:{{ support_email }}?subject=Query%20Regarding%20Korlance%20Payment%20and%20Tools%20({{ domain.name|urlencode }})" class="btn btn-sm btn-outline-primary fw-semibold">
           <i class="fa-regular fa-circle-question me-1"></i> Raise a Query Anytime
         </a>
       </div>
       <ul class="small mb-0 ps-3" style="line-height: 1.65; color: #334155;">
         <li><strong>Original Price vs Actual Payable Price:</strong> Original tools &amp; program value is <strong>₹{{ offer.actual_price }}</strong>; your payable amount now is <strong>₹{{ offer.discounted_price }}</strong>.</li>
-        <li><strong>50% Paid by BLUE ORIGIN Pvt Ltd &amp; 50% Refundable Share:</strong> <strong>50%</strong> of the internship organization tools cost is paid by BLUE ORIGIN, and <strong>50%</strong> is the actual fee you pay now — and it is <strong>100% refundable</strong>.</li>
+        <li><strong>50% Paid by KORLANCE Pvt Ltd &amp; 50% Refundable Share:</strong> <strong>50%</strong> of the internship organization tools cost is paid by KORLANCE, and <strong>50%</strong> is the actual fee you pay now — and it is <strong>100% refundable</strong>.</li>
         <li><strong>First Month Stipend Adjustment:</strong> The remaining <strong>50%</strong> tools amount will be debited in your <strong>first month's stipend (₹15,000/-)</strong> during the <strong>6-month internship</strong> (45 days training period included in internship tenure).</li>
         <li><strong>PPO &amp; Direct Referrals (32+ Collaborated Companies):</strong> High-performing interns can earn a <strong>PPO offer with our 32+ collaborated companies</strong> and get <strong>direct referrals from those companies</strong>.</li>
         <li><strong>Offer Letter Issuance:</strong> Your official signed <strong>Internship Offer Letter</strong> will be received <strong>after payment and slot completion</strong>.</li>
@@ -521,7 +519,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <div>
         <h2 class="h5 fw-bold mb-1" style="color: var(--offer-deep);">Your Included Program Benefits &amp; Credentials</h2>
-        <p class="small text-muted mb-0">Blue Origin Pvt Ltd is tied up with <strong>32+ startups across domains</strong></p>
+        <p class="small text-muted mb-0">Korlance Pvt Ltd is tied up with <strong>32+ startups across domains</strong></p>
       </div>
       <span class="badge bg-primary-subtle text-primary px-3 py-2">7 Official Deliverables</span>
     </div>
@@ -530,7 +528,7 @@
       <div class="col-12 col-sm-6 col-md-4">
         <div class="benefit-tile">
           <div class="d-flex align-items-center gap-2 mb-2">
-            <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white" style="width: 30px; height: 30px; background: linear-gradient(135deg, #002080, #A100FF); font-size: 0.78rem; flex-shrink: 0;">
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center text-white" style="width: 30px; height: 30px; background: linear-gradient(135deg, #B08A24, #A100FF); font-size: 0.78rem; flex-shrink: 0;">
               <i class="fa-solid fa-check"></i>
             </span>
             <h3 class="h6 fw-bold mb-0" style="color: var(--offer-deep);">{{ title }}</h3>
@@ -590,14 +588,14 @@
     </div>
   </div>
 
-  <!-- About Blue Origin Section -->
+  <!-- About Korlance Section -->
   <div class="korlance-card mb-4 reveal-item" style="background: linear-gradient(135deg, #FFFFFF 0%, #F8F5FE 100%);">
     <div class="row g-3 g-md-4 align-items-center">
       <div class="col-md-8">
-        <div class="small fw-bold text-uppercase mb-1" style="color: var(--offer-accent); letter-spacing: 1px;">About Blue Origin Pvt Ltd</div>
+        <div class="small fw-bold text-uppercase mb-1" style="color: var(--offer-accent); letter-spacing: 1px;">About Korlance Pvt Ltd</div>
         <h2 class="h5 fw-bold mb-2" style="color: var(--offer-deep);">{{ COMPANY_NAME }} &mdash; {{ COMPANY_TAGLINE }}</h2>
         <p class="small text-muted mb-0">
-          Blue Origin Pvt Ltd operates an enterprise-grade multi-domain assessment, proctoring, and industry-readiness ecosystem spanning {{ domains|length }} specialized engineering and business domains. High-performing candidates unlock performance-evaluated fee waivers, verified credentials, and direct placement connects across our startup partner network.
+          Korlance Pvt Ltd operates an enterprise-grade multi-domain assessment, proctoring, and industry-readiness ecosystem spanning {{ domains|length }} specialized engineering and business domains. High-performing candidates unlock performance-evaluated fee waivers, verified credentials, and direct placement connects across our startup partner network.
         </p>
       </div>
       <div class="col-md-4 text-md-center">
@@ -616,7 +614,7 @@
       {% csrf_token %}
       <h2 class="h6 fw-bold mb-1" style="color: var(--offer-deep);">Verify Details (Auto-Filled on Razorpay Checkout)</h2>
       <p class="small text-muted mb-3">Confirm or edit your details below &mdash; they will prefill automatically alongside your fee (<strong>₹{{ offer.discounted_price|floatformat:0 }}</strong>) on the next payment screen.</p>
-      <div class="row g-2 mb-3 p-3 rounded-3" style="background: #F8F5FE; border: 1px solid #DCE7F5;">
+      <div class="row g-2 mb-3 p-3 rounded-3" style="background: #F8F5FE; border: 1px solid #F3E6C2;">
         <div class="col-12 col-md-4">
           <label class="form-label small fw-semibold mb-1" for="prefillName">Name *</label>
           <input type="text" id="prefillName" name="prefill_name" value="{{ student.full_name }}" class="form-control form-control-sm" required>

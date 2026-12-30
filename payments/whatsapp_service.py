@@ -51,7 +51,7 @@ def build_whatsapp_payment_share_url(payer_name, program, amount, utr, screensho
     """Build a 1-tap `https://wa.me/...` link pre-filled with payment & screenshot verification details."""
     wa_digits = normalize_whatsapp_digits(target_number or get_admin_whatsapp_number())
     lines = [
-        "BLUE ORIGIN Payment Verification",
+        "KORLANCE Payment Verification",
         f"Name: {payer_name}",
         f"Program: {program}",
         f"Amount Paid: Rs.{amount}",

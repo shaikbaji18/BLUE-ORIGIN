@@ -1,5 +1,5 @@
 """
-Admin Dashboard Views for BLUE ORIGIN Online Examination Platform
+Admin Dashboard Views for KORLANCE Online Examination Platform
 Enterprise Management Portal for:
 - Executive Analytics & Chart.js Metrics
 - Student Management & Answer Key Review
@@ -1739,7 +1739,7 @@ def domains_view(request):
 def reports_view(request):
     """
     Generates official Excel reports, Google Sheets exports, dynamic calendar inspection,
-    Day Sheet downloads/emails, and Month Report downloads/emails to blueoriginhr@gmail.com.
+    Day Sheet downloads/emails, and Month Report downloads/emails to korlancehr@gmail.com.
     """
     domain_filter = request.GET.get('domain', '')
     status_filter = request.GET.get('status', '')
@@ -1784,8 +1784,8 @@ def reports_view(request):
 
     current_month_label = datetime(cal_year, cal_month, 1).strftime('%B %Y')
 
-    admin_email = SystemSetting.get_value('ADMIN_NOTIFICATION_EMAIL', 'blueoriginhr@gmail.com')
-    team_email = SystemSetting.get_value('TEAM_EMAIL', 'blueoriginhr@gmail.com')
+    admin_email = SystemSetting.get_value('ADMIN_NOTIFICATION_EMAIL', 'korlancehr@gmail.com')
+    team_email = SystemSetting.get_value('TEAM_EMAIL', 'korlancehr@gmail.com')
 
     # Handle POST Actions
     if request.method == 'POST':
@@ -2060,7 +2060,7 @@ def settings_view(request):
         action = request.POST.get('action', 'save')
 
         if action == 'test_email':
-            test_recipient = request.POST.get('test_recipient', '').strip() or SystemSetting.get_value('SMTP_USER', 'blueoriginhr@gmail.com')
+            test_recipient = request.POST.get('test_recipient', '').strip() or SystemSetting.get_value('SMTP_USER', 'korlancehr@gmail.com')
             smtp_host = request.POST.get('smtp_host', '').strip()
             smtp_port = request.POST.get('smtp_port', '587').strip()
             smtp_user = request.POST.get('smtp_user', '').strip()
@@ -2169,7 +2169,7 @@ def settings_view(request):
             clean_smtp_user = smtp_user.strip()
             SystemSetting.set_value('SMTP_USER', clean_smtp_user, 'SMTP Username')
             if sync_primary_email:
-                display_prefix = 'BLUE ORIGIN Recruitment'
+                display_prefix = 'KORLANCE Recruitment'
                 if from_email and '<' in from_email:
                     cand_prefix = from_email.split('<', 1)[0].strip().strip('"\'')
                     if cand_prefix:
@@ -2184,7 +2184,7 @@ def settings_view(request):
                     SystemSetting.set_value('ADMIN_NOTIFICATION_EMAIL', admin_email, 'Admin notification email')
                 if from_email:
                     if old_smtp_user and old_smtp_user in from_email.lower() and clean_smtp_user.lower() != old_smtp_user:
-                        display_prefix = from_email.split('<', 1)[0].strip().strip('"\'') or 'BLUE ORIGIN Recruitment'
+                        display_prefix = from_email.split('<', 1)[0].strip().strip('"\'') or 'KORLANCE Recruitment'
                         SystemSetting.set_value('DEFAULT_FROM_EMAIL', f"{display_prefix} <{clean_smtp_user}>", 'From Email')
                     else:
                         SystemSetting.set_value('DEFAULT_FROM_EMAIL', from_email, 'From Email')
@@ -2242,18 +2242,18 @@ def settings_view(request):
     from payments.whatsapp_service import get_admin_whatsapp_number
     upi_user, upi_pwd = get_upi_gmail_imap_credentials()
     sms_creds = get_sms_credentials()
-    admin_default = os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com')
+    admin_default = os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com')
     has_smtp_password = bool(SystemSetting.get_value('SMTP_PASSWORD', '') or os.environ.get('EMAIL_HOST_PASSWORD', ''))
     has_wa_token = bool(SystemSetting.get_value('WHATSAPP_CLOUD_TOKEN', '') or os.environ.get('WHATSAPP_CLOUD_TOKEN', ''))
     context = {
         'ADMIN_NOTIFICATION_EMAIL': SystemSetting.get_value('ADMIN_NOTIFICATION_EMAIL', admin_default),
         'SMTP_HOST': SystemSetting.get_value('SMTP_HOST', 'smtp.gmail.com'),
         'SMTP_PORT': SystemSetting.get_value('SMTP_PORT', '587'),
-        'SMTP_USER': SystemSetting.get_value('SMTP_USER', 'blueoriginhr@gmail.com'),
+        'SMTP_USER': SystemSetting.get_value('SMTP_USER', 'korlancehr@gmail.com'),
         'SMTP_PASSWORD': '',
         'HAS_SMTP_PASSWORD': has_smtp_password,
         'SMTP_USE_TLS': SystemSetting.get_value('SMTP_USE_TLS', 'True').lower() == 'true',
-        'DEFAULT_FROM_EMAIL': SystemSetting.get_value('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>'),
+        'DEFAULT_FROM_EMAIL': SystemSetting.get_value('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>'),
         'UPI_MERCHANT_ID': get_merchant_upi_id(),
         'UPI_GMAIL_USER': upi_user,
         'HAS_UPI_GMAIL_PASSWORD': bool(upi_pwd),
@@ -2459,13 +2459,13 @@ def database_pin_reset_view(request):
                     else:
                         admin_email = (
                             SystemSetting.get_value('ADMIN_NOTIFICATION_EMAIL', '').strip()
-                            or os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com')
+                            or os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com')
                         )
                         html = f"""
                         <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px;">
                           <h3 style="color:#4c1d95;margin-top:0;">Database &amp; Settings Passcode Reset OTP</h3>
                           <p>Mobile number verification passed for <strong>******{rec_mobile[-4:]}</strong>.</p>
-                          <div style="font-size:28px;font-weight:800;letter-spacing:6px;padding:14px 18px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;text-align:center;color:#002080;margin:16px 0;">
+                          <div style="font-size:28px;font-weight:800;letter-spacing:6px;padding:14px 18px;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;text-align:center;color:#3b1a8f;margin:16px 0;">
                             {otp_code}
                           </div>
                           <p style="font-size:13px;color:#475569;">This OTP expires in <strong>10 minutes</strong>. Configure Twilio/Fast2SMS in Admin Settings to send this directly via SMS.</p>
@@ -2557,13 +2557,45 @@ DATABASE_MODELS = {
         'form_fields': ['full_name', 'college_name', 'mobile_number', 'email', 'domain', 'picked_status', 'assigned_interviewer', 'is_paid', 'paid_amount'],
         'search_fields': ['full_name', 'email', 'mobile_number', 'college_name'],
     },
+    'results': {
+        'name': 'Examination Results',
+        'model': ExaminationResult,
+        'icon': 'fa-solid fa-square-poll-vertical',
+        'display_fields': ['id', 'student', 'domain', 'total_marks_obtained', 'percentage', 'performance_category', 'created_at'],
+        'form_fields': ['student', 'domain', 'total_questions', 'correct_answers', 'incorrect_answers', 'unanswered_questions', 'total_marks_obtained', 'percentage', 'performance_category', 'category_code'],
+        'search_fields': ['student__full_name', 'student__email'],
+    },
+    'attempts': {
+        'name': 'Exam Attempts',
+        'model': ExaminationAttempt,
+        'icon': 'fa-solid fa-user-clock',
+        'display_fields': ['id', 'student', 'domain', 'status', 'submission_type', 'started_at', 'submitted_at'],
+        'form_fields': ['student', 'domain', 'status', 'submission_type', 'total_questions'],
+        'search_fields': ['student__full_name', 'student__email'],
+    },
+    'questions': {
+        'name': 'Question Bank',
+        'model': Question,
+        'icon': 'fa-solid fa-database',
+        'display_fields': ['id', 'question_text', 'question_type', 'domain', 'difficulty', 'correct_option', 'is_active'],
+        'form_fields': ['domain', 'question_type', 'difficulty', 'question_text', 'option_a', 'option_b', 'option_c', 'option_d', 'correct_option', 'marks', 'is_active'],
+        'search_fields': ['question_text'],
+    },
     'domains': {
-        'name': 'Specialization Domains',
+        'name': 'Technical Domains',
         'model': Domain,
         'icon': 'fa-solid fa-layer-group',
         'display_fields': ['id', 'name', 'slug', 'interview_type', 'is_active'],
         'form_fields': ['name', 'slug', 'interview_type', 'is_technical', 'is_active'],
         'search_fields': ['name', 'slug'],
+    },
+    'proctoring': {
+        'name': 'Proctoring Logs',
+        'model': ProctoringLog,
+        'icon': 'fa-solid fa-shield-halved',
+        'display_fields': ['id', 'student', 'incident_type', 'severity', 'reviewed', 'timestamp'],
+        'form_fields': ['student', 'attempt', 'incident_type', 'severity', 'details', 'reviewed', 'admin_notes'],
+        'search_fields': ['student__full_name', 'incident_type', 'details'],
     },
     'emails': {
         'name': 'Email Delivery Logs',

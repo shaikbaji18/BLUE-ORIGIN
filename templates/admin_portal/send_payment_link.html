@@ -85,7 +85,7 @@
   <div class="col-6 col-sm-4 col-xl-2">
     <a href="{% url 'admin_dashboard:send_payment_link' %}" class="offer-kpi-card {% if not selected_status %}is-active{% endif %}">
       <div>
-        <div class="offer-kpi-num" style="color: #001650;">{{ counts.total }}</div>
+        <div class="offer-kpi-num" style="color: #0F172A;">{{ counts.total }}</div>
         <div class="offer-kpi-label">Total Roster</div>
       </div>
       <span class="offer-kpi-icon" style="background: #EFF6FF; color: #2563EB;"><i class="fa-solid fa-users"></i></span>
@@ -112,10 +112,10 @@
   <div class="col-6 col-sm-4 col-xl-2">
     <a href="{% url 'admin_dashboard:send_payment_link' %}?status=opened" class="offer-kpi-card {% if selected_status == 'opened' %}is-active{% endif %}">
       <div>
-        <div class="offer-kpi-num" style="color: #7C3AED;">{{ counts.opened }}</div>
+        <div class="offer-kpi-num" style="color: #C89B2C;">{{ counts.opened }}</div>
         <div class="offer-kpi-label">Opened Offer</div>
       </div>
-      <span class="offer-kpi-icon" style="background: #F5F3FF; color: #7C3AED;"><i class="fa-solid fa-eye"></i></span>
+      <span class="offer-kpi-icon" style="background: #F5F3FF; color: #C89B2C;"><i class="fa-solid fa-eye"></i></span>
     </a>
   </div>
   <div class="col-6 col-sm-4 col-xl-2">
@@ -446,7 +446,7 @@
 <div class="modal fade" id="modalEmailPreviewConfirm" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
-      <div class="modal-header" style="background: #F8FAFC; color: #001650; border-bottom: 1px solid #E2E8F0;">
+      <div class="modal-header" style="background: #F8FAFC; color: #0F172A; border-bottom: 1px solid #E2E8F0;">
         <h5 class="modal-title fs-6 fw-semibold"><i class="fa-solid fa-envelope-open-text me-2 text-primary"></i> <span id="previewModalHeading">Confirm &amp; Preview Official Payment Offer Email</span></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>

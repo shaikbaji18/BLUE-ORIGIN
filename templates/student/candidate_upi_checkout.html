@@ -297,7 +297,7 @@
 
 <div class="pg-init-overlay" id="pgInitOverlay">
   <div class="spinner-border text-info mb-3" style="width: 2.6rem; height: 2.6rem;" role="status"></div>
-  <div class="fw-bold fs-5 mb-1">BLUE ORIGIN PVT LTD</div>
+  <div class="fw-bold fs-5 mb-1">KORLANCE PVT LTD</div>
   <div class="small text-white-50">Securing your payment session...</div>
 </div>
 
@@ -308,7 +308,7 @@
       <div>
         <div class="pg-brand-badge mb-4">
           <i class="fa-solid fa-shield-check text-info"></i>
-          <span>BLUE ORIGIN PVT LTD</span>
+          <span>KORLANCE PVT LTD</span>
         </div>
 
         <div class="small text-uppercase text-white-50 fw-semibold mb-1">Payable Now</div>
@@ -483,7 +483,7 @@
 
         <div class="mb-3 d-lg-none">
           <div class="d-grid gap-2 mb-2">
-            <a id="saveQrDownloadBtn" href="{{ qr_data_uri }}" download="BLUE_ORIGIN_UPI_QR_{{ qr_tr_code }}.png" class="btn btn-primary btn-lg fw-bold" style="background: #2563eb; border-color: #2563eb;">
+            <a id="saveQrDownloadBtn" href="{{ qr_data_uri }}" download="KORLANCE_UPI_QR_{{ qr_tr_code }}.png" class="btn btn-primary btn-lg fw-bold" style="background: #2563eb; border-color: #2563eb;">
               <i class="fa-solid fa-download me-2"></i>Save QR to Gallery &amp; Scan (₹<span class="qr-payable-amt">{{ upi_amount }}</span>)
             </a>
           </div>
@@ -653,11 +653,11 @@
     <div class="pg-coin-stage"><div class="pg-coin-3d"><i class="fa-solid fa-check"></i></div></div>
     <h4 class="fw-bold text-success mb-1" id="pgSuccessTitle">Payment Successful!</h4>
     <p class="text-muted small mb-3">
-      We received <strong>₹{{ upi_amount }}</strong> for <strong>BLUE ORIGIN PVT LTD</strong>.<br>
+      We received <strong>₹{{ upi_amount }}</strong> for <strong>KORLANCE PVT LTD</strong>.<br>
       <span id="pgSuccessUtr" class="font-monospace text-dark"></span>
     </p>
     <div class="alert alert-success py-2 small fw-semibold mb-3">
-      <span class="spinner-border spinner-border-sm me-1"></span>Preparing your Blue Origin Welcome Portal...
+      <span class="spinner-border spinner-border-sm me-1"></span>Preparing your Korlance Welcome Portal...
     </div>
     <button type="button" class="btn btn-success w-100 fw-bold" onclick="finishSuccessRedirect()">Continue &rarr;</button>
   </div>
@@ -810,7 +810,7 @@ function applyFreshQrPayload(qr) {
   const saveBtn = document.getElementById("saveQrDownloadBtn");
   if (saveBtn && qr.qr_data_uri) {
     saveBtn.href = qr.qr_data_uri;
-    if (qr.tr_code) saveBtn.setAttribute("download", "BLUE_ORIGIN_UPI_QR_" + qr.tr_code + ".png");
+    if (qr.tr_code) saveBtn.setAttribute("download", "KORLANCE_UPI_QR_" + qr.tr_code + ".png");
   }
   const tokInput = document.getElementById("upiQrToken");
   if (tokInput && qr.qr_token) tokInput.value = qr.qr_token;

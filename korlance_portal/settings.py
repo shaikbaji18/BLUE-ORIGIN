@@ -1,7 +1,7 @@
 """
-Django settings for BLUE ORIGIN Portal.
-Enterprise-Grade Recruitment, Internship & Assessment Architecture
-BLUE ORIGIN PRIVATE LIMITED - BUILD TODAY, LEAD TOMORROW.
+Django settings for korlance_portal project.
+Enterprise-Grade Online Examination & Proctored Assessment Platform
+KORLANCE PRIVATE LIMITED - BUILD TODAY, LEAD TOMORROW.
 """
 
 from pathlib import Path
@@ -22,17 +22,18 @@ DEBUG = _debug_raw.strip().lower() in ('true', '1', 't', 'yes')
 _raw_secret = os.environ.get('DJANGO_SECRET_KEY') or os.environ.get('SECRET_KEY') or ''
 if not DEBUG and (not _raw_secret or _raw_secret == 'replace-with-strong-random-secret-key'):
     raise ImproperlyConfigured('DJANGO_SECRET_KEY or SECRET_KEY must be set to a strong value when DEBUG is False.')
-SECRET_KEY = _raw_secret or 'blueorigin-local-dev-only-key-change-before-deploy'
+SECRET_KEY = _raw_secret or 'korlance-local-dev-only-key-change-before-deploy'
 
 _hosts_raw = os.environ.get('DJANGO_ALLOWED_HOSTS') or os.environ.get('ALLOWED_HOSTS') or ''
 if _hosts_raw.strip() and _hosts_raw.strip() != '*':
     ALLOWED_HOSTS = [h.strip() for h in _hosts_raw.split(',') if h.strip()]
 else:
     ALLOWED_HOSTS = [
-        'blueorigin.pythonanywhere.com',
-        'www.blueorigin.pythonanywhere.com',
-        'blueoriginrecruitment.pythonanywhere.com',
-        'www.blueoriginrecruitment.pythonanywhere.com',
+        'korlance.pythonanywhere.com',
+        'www.korlance.pythonanywhere.com',
+        'korlanceexam.pythonanywhere.com',
+        'korlancerecruitment.pythonanywhere.com',
+        'www.korlancerecruitment.pythonanywhere.com',
         'localhost',
         '127.0.0.1',
         '[::1]',
@@ -49,10 +50,11 @@ CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
     'https://*.koyeb.app',
     'https://*.pythonanywhere.com',
-    'https://blueorigin.pythonanywhere.com',
-    'https://www.blueorigin.pythonanywhere.com',
-    'https://blueoriginrecruitment.pythonanywhere.com',
-    'https://www.blueoriginrecruitment.pythonanywhere.com',
+    'https://korlance.pythonanywhere.com',
+    'https://www.korlance.pythonanywhere.com',
+    'https://korlanceexam.pythonanywhere.com',
+    'https://korlancerecruitment.pythonanywhere.com',
+    'https://www.korlancerecruitment.pythonanywhere.com',
 ]
 if DEBUG:
     CSRF_TRUSTED_ORIGINS.extend([
@@ -252,10 +254,10 @@ EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() == 'true'
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', 10))
-EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'blueoriginhr@gmail.com')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', 'korlancehr@gmail.com')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>').strip('"\'')
-SERVER_EMAIL = os.environ.get('SERVER_EMAIL', 'blueoriginhr@gmail.com').strip('"\'')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>').strip('"\'')
+SERVER_EMAIL = os.environ.get('SERVER_EMAIL', 'korlancehr@gmail.com').strip('"\'')
 
 # Admin notification recipient
-ADMIN_DEFAULT_EMAIL = os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com').strip('"\'')
+ADMIN_DEFAULT_EMAIL = os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com').strip('"\'')

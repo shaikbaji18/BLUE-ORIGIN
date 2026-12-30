@@ -449,7 +449,7 @@ def build_offer_letter_defaults(offer=None):
     end_d = getattr(offer, "internship_end_date", None) or _add_six_months(start_d)
     issue_d = getattr(offer, "offer_issue_date", None) or today
     offer_id_num = getattr(offer, "id", None) or 1
-    offer_code = (getattr(offer, "offer_code", "") or "").strip() or f"BO-ES-{issue_d.year}-{offer_id_num:04d}"
+    offer_code = (getattr(offer, "offer_code", "") or "").strip() or f"KL-ES-{issue_d.year}-{offer_id_num:04d}"
 
     domain_obj = getattr(getattr(offer, "student", None), "domain", None)
     tools_bundle = get_domain_tools_bundle(domain_obj)

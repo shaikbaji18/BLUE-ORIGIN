@@ -32,10 +32,10 @@
             <div class="fw-bold mb-1" style="font-size: 0.95rem;">How to configure Gmail for Automated Assessment Emails:</div>
             <ol class="mb-0 ps-3" style="font-size: 0.825rem; line-height: 1.6;">
               <li><strong>SMTP Host:</strong> Keep as <code class="px-1 bg-white rounded">smtp.gmail.com</code> (Port: <code class="px-1 bg-white rounded">587</code>, TLS: Enabled). <em>Do not put your email address in the host field.</em></li>
-              <li><strong>SMTP Username:</strong> Enter your full Gmail address (e.g. <code class="px-1 bg-white rounded">blueoriginhr@gmail.com</code>).</li>
+              <li><strong>SMTP Username:</strong> Enter your full Gmail address (e.g. <code class="px-1 bg-white rounded">korlancehr@gmail.com</code>).</li>
               <li><strong>16-Character App Password:</strong> Google prohibits your normal account password for SMTP. You must generate a 16-character <strong>App Password</strong>:
                 <br>
-                Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" class="fw-bold text-decoration-underline" style="color: var(--deep-purple);"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>myaccount.google.com/apppasswords</a> (ensure 2-Step Verification is ON), select App name "BLUE ORIGIN Exam", and paste the 16 characters into the <strong>SMTP Password</strong> field below.
+                Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" class="fw-bold text-decoration-underline" style="color: var(--deep-purple);"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>myaccount.google.com/apppasswords</a> (ensure 2-Step Verification is ON), select App name "KORLANCE Exam", and paste the 16 characters into the <strong>SMTP Password</strong> field below.
               </li>
             </ol>
           </div>
@@ -57,7 +57,7 @@
             id="admin_notification_email" 
             name="admin_notification_email" 
             value="{{ ADMIN_NOTIFICATION_EMAIL }}" 
-            placeholder="e.g. blueoriginhr@gmail.com" 
+            placeholder="e.g. korlancehr@gmail.com" 
             required
           >
           <small class="text-muted" style="font-size: 0.775rem;">
@@ -97,14 +97,14 @@
 
         <div class="form-check form-switch mb-3 p-2 ps-5 rounded border" style="background: #F5F3FF; border-color: #DDD6FE !important;">
           <input class="form-check-input" type="checkbox" id="sync_primary_email" name="sync_primary_email" checked style="cursor: pointer;">
-          <label class="form-check-label small fw-bold" for="sync_primary_email" style="cursor: pointer; color: #002080;">
+          <label class="form-check-label small fw-bold" for="sync_primary_email" style="cursor: pointer; color: #8A6D1F;">
             Use this exact email everywhere (auto-sync Sender Name, Admin Reports, Support Email &amp; UPI Bank-Alert Gmail)
           </label>
         </div>
 
         <div class="form-group mb-3">
           <label class="form-label" for="default_from_email">Default From Email / Sender Name</label>
-          <input type="text" class="form-control" id="default_from_email" name="default_from_email" value="{{ DEFAULT_FROM_EMAIL }}" placeholder="BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>">
+          <input type="text" class="form-control" id="default_from_email" name="default_from_email" value="{{ DEFAULT_FROM_EMAIL }}" placeholder="KORLANCE Recruitment <korlancehr@gmail.com>">
         </div>
 
         <div class="form-check form-switch mb-4">
@@ -125,7 +125,7 @@
           </div>
           <div class="col-md-4">
             <label class="form-label" for="upi_gmail_user">Bank-Alert Gmail (IMAP)</label>
-            <input type="email" class="form-control" id="upi_gmail_user" name="upi_gmail_user" value="{{ UPI_GMAIL_USER }}" placeholder="blueoriginhr@gmail.com">
+            <input type="email" class="form-control" id="upi_gmail_user" name="upi_gmail_user" value="{{ UPI_GMAIL_USER }}" placeholder="korlancehr@gmail.com">
             <small class="text-muted" style="font-size: 0.75rem;">Gmail receiving your bank credit alerts.</small>
           </div>
           <div class="col-md-4">
@@ -267,7 +267,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pt-3 border-top">
           <!-- Test Email Box -->
           <div class="d-flex align-items-center gap-2">
-            <input type="email" id="test_recipient_input" name="test_recipient" class="form-control form-control-sm" style="width: 230px;" value="{{ SMTP_USER|default:'blueoriginhr@gmail.com' }}" placeholder="Test recipient email">
+            <input type="email" id="test_recipient_input" name="test_recipient" class="form-control form-control-sm" style="width: 230px;" value="{{ SMTP_USER|default:'korlancehr@gmail.com' }}" placeholder="Test recipient email">
             <button type="button" class="btn btn-outline-primary btn-sm" onclick="sendTestEmail()">
               <i class="fa-solid fa-paper-plane me-1"></i> Send Test Email
             </button>
@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!smtpUserEl || !syncEl || !syncEl.checked) return;
     var em = (smtpUserEl.value || '').trim();
     if (!em || em.indexOf('@') === -1) return;
-    var prefix = 'BLUE ORIGIN Recruitment';
+    var prefix = 'KORLANCE Recruitment';
     if (fromEl && fromEl.value && fromEl.value.indexOf('<') !== -1) {
       var curPrefix = fromEl.value.split('<')[0].trim();
       if (curPrefix) prefix = curPrefix;

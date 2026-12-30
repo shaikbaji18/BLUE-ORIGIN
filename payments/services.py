@@ -1,6 +1,6 @@
 """
 Validation, Rate Limiting, Email Rendering & Verified Razorpay Sync Services
-for the BLUE ORIGIN Payment & Offer Module.
+for the KORLANCE Payment & Offer Module.
 """
 
 import hmac
@@ -34,7 +34,7 @@ RAZORPAY_ALLOWED_HOSTS = {
 }
 
 OFFER_BENEFITS = [
-    ("Offer Letter", "Official Blue Origin Pvt Ltd engagement & onboarding confirmation"),
+    ("Offer Letter", "Official Korlance Pvt Ltd engagement & onboarding confirmation"),
     ("Joining Letter", "Scheduled joining authorization for your specialized track"),
     ("Internship Certificate", "Verified completion certificate backed by project review"),
     ("Credit Certificate", "Academic credit documentation aligned to university norms"),
@@ -49,18 +49,18 @@ MAX_ADMIN_SENDS_PER_MINUTE = 60
 # Official 32 tied startup & technology partner companies across domains
 PARTNER_CATALOG_32 = [
     ("Databricks", "Data & AI", "data-science-analytics", "databricks.com", "#FF3621"),
-    ("Sarvam AI", "AI & Machine Learning", "ai-ml", "sarvam.ai", "#002080"),
+    ("Sarvam AI", "AI & Machine Learning", "ai-ml", "sarvam.ai", "#5213B3"),
     ("TrueFoundry", "AI & Cloud Ops", "cloud-computing", "truefoundry.com", "#2563EB"),
     ("Ema", "Generative AI", "ai-ml", "ema.co", "#7C3AED"),
     ("Acceldata", "Data Observability", "data-science-analytics", "acceldata.io", "#0284C7"),
-    ("Pramaana Labs", "AI & Vision", "ai-ml", "", "#0070F8"),
+    ("Pramaana Labs", "AI & Vision", "ai-ml", "", "#4F46E5"),
     ("Enterpret", "Customer Analytics", "data-science-analytics", "enterpret.com", "#059669"),
     ("100ms", "Real-Time Web SDK", "full-stack-web-development", "100ms.live", "#1D4ED8"),
     ("AiPrise", "FinTech & Risk AI", "finance-fintech", "aiprise.com", "#0F766E"),
     ("Ninjacart", "AgriTech & Supply Chain", "agriculture-technology", "ninjacart.in", "#16A34A"),
     ("FamPay", "FinTech", "finance-fintech", "fampay.in", "#EA580C"),
     ("GoSats", "FinTech Rewards", "finance-fintech", "gosats.io", "#D97706"),
-    ("Vegapay", "FinTech Infrastructure", "finance-fintech", "vegapay.tech", "#002080"),
+    ("Vegapay", "FinTech Infrastructure", "finance-fintech", "vegapay.tech", "#4338CA"),
     ("Exponent Energy", "EV & Embedded Tech", "hybrid-vehicles", "exponent.energy", "#0D9488"),
     ("Scimplify", "Specialty DeepTech", "business-management", "scimplify.com", "#0369A1"),
     ("Salad Days", "Consumer FoodTech", "food-technology", "saladdays.co", "#15803D"),
@@ -69,23 +69,23 @@ PARTNER_CATALOG_32 = [
     ("Mensa Brands", "D2C & Brand Tech", "digital-marketing", "mensabrands.com", "#312E81"),
     ("Vyapar", "Business SaaS", "business-management", "vyaparapp.in", "#DC2626"),
     ("Swiggy", "Consumer & Logistics", "full-stack-web-development", "swiggy.com", "#EA580C"),
-    ("Codingal", "EdTech Coding", "python-data-science", "codingal.com", "#0070F8"),
+    ("Codingal", "EdTech Coding", "python-data-science", "codingal.com", "#4F46E5"),
     ("Razorpay", "Payments & FinTech", "finance-fintech", "razorpay.com", "#0B5ED7"),
     ("CRED", "FinTech & Mobile", "mobile-app-development", "cred.club", "#1F2937"),
     ("Groww", "WealthTech", "finance-fintech", "groww.in", "#00B386"),
-    ("Cashfree Payments", "Payments Tech", "finance-fintech", "cashfree.com", "#0070F8"),
+    ("Cashfree Payments", "Payments Tech", "finance-fintech", "cashfree.com", "#6D28D9"),
     ("Hevo Data", "Data Pipelines", "data-science-analytics", "hevodata.com", "#2563EB"),
     ("Sigmoid", "Data & Analytics", "data-science-analytics", "sigmoid.com", "#1E40AF"),
     ("Bolna", "Voice AI", "ai-ml", "bolna.ai", "#7E22CE"),
     ("Cyble", "Cyber Security", "cyber-security", "cyble.com", "#0F172A"),
     ("Astrome Technologies", "Space & Wireless IoT", "iot", "astrome.co", "#1E3A8A"),
-    ("Analyze.ai", "AI & Analytics", "ai-ml", "analyze.ai", "#0070F8"),
+    ("Analyze.ai", "AI & Analytics", "ai-ml", "analyze.ai", "#6D28D9"),
     ("OLA Electronics", "IoT & Embedded Systems", "embedded-systems", "olaelectric.com", "#111827"),
     ("OLA Motors", "EV & Embedded Systems", "iot", "olaelectric.com", "#16A34A"),
     ("Ather Energy", "EV & Embedded IoT", "embedded-systems", "atherenergy.com", "#0D9488"),
     ("Euler Motors", "EV & IoT Systems", "iot", "eulermotors.com", "#2563EB"),
     ("Altizon", "Industrial IoT", "iot", "altizon.com", "#EA580C"),
-    ("Cavli Wireless", "Cellular IoT & Embedded", "iot", "cavliwireless.com", "#0070F8"),
+    ("Cavli Wireless", "Cellular IoT & Embedded", "iot", "cavliwireless.com", "#4F46E5"),
     ("STMicroelectronics", "Embedded Semiconductors", "embedded-systems", "st.com", "#0369A1"),
     ("Texas Instruments", "Embedded & Analog ICs", "embedded-systems", "ti.com", "#DC2626"),
 ]
@@ -290,7 +290,7 @@ def build_payment_offer_email_context(offer, base_url=''):
         'PAYMENT_SUPPORT_EMAIL',
         SystemSetting.get_value(
             'ADMIN_NOTIFICATION_EMAIL',
-            os.environ.get('ADMIN_DEFAULT_EMAIL', 'blueoriginhr@gmail.com'),
+            os.environ.get('ADMIN_DEFAULT_EMAIL', 'korlancehr@gmail.com'),
         ),
     )
     support_phone = SystemSetting.get_value(
@@ -306,7 +306,7 @@ def build_payment_offer_email_context(offer, base_url=''):
         'support_email': support_email,
         'support_phone': support_phone,
         'year': timezone.now().year,
-        'COMPANY_NAME': 'BLUE ORIGIN PRIVATE LIMITED',
+        'COMPANY_NAME': 'KORLANCE PRIVATE LIMITED',
         'COMPANY_TAGLINE': 'BUILD TODAY, LEAD TOMORROW.',
         'LOGO_URL': f"{base_url}/static/images/korlance_logo.png" if base_url else '/static/images/korlance_logo.png',
     }
@@ -387,7 +387,7 @@ def send_payment_offer_email(
 
     html_content = render_payment_offer_email_html(offer, base_url=base_url)
     text_content = strip_tags(html_content)
-    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>')
+    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>')
     from_email = SystemSetting.get_value('DEFAULT_FROM_EMAIL', default_from)
 
     log = EmailDeliveryLog.objects.create(
@@ -470,11 +470,11 @@ def send_offer_letter_release_email(
     }
     html_content = render_to_string('emails/offer_letter_release_email.html', ctx)
     text_content = strip_tags(html_content)
-    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'BLUE ORIGIN Recruitment <blueoriginhr@gmail.com>')
+    default_from = os.environ.get('DEFAULT_FROM_EMAIL', 'KORLANCE Recruitment <korlancehr@gmail.com>')
     from_email = SystemSetting.get_value('DEFAULT_FROM_EMAIL', default_from)
 
     safe_name = ''.join(ch if ch.isalnum() else '_' for ch in student.full_name).strip('_') or 'Candidate'
-    pdf_filename = f"BlueOrigin_Offer_Letter_{safe_name}.pdf"
+    pdf_filename = f"Korlance_Offer_Letter_{safe_name}.pdf"
 
     log = EmailDeliveryLog.objects.create(
         student=student,

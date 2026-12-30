@@ -25,7 +25,7 @@
     text-align: center;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #475569;
+    color: #d6cfc3;
     background: #F1F5F9;
     padding: 6px 2px;
     border: 1px solid #E2E8F0;
@@ -53,7 +53,7 @@
     border: 1px solid #E2E8F0;
     background: #FFFFFF;
     text-decoration: none;
-    color: #001650;
+    color: #0F172A;
     transition: all 0.16s ease;
   }
 
@@ -139,7 +139,7 @@
   .tab-pill {
     border: 1px solid #CBD5E1;
     background: #FFFFFF;
-    color: #001650;
+    color: #0F172A;
     font-size: 0.825rem;
     font-weight: 600;
     padding: 0.35rem 0.85rem;
@@ -471,6 +471,7 @@
           <th>Domain Chosen</th>
           <th class="text-center">Marks Obtained (/60)</th>
           <th class="text-center">Category</th>
+          <th class="text-center">Interview Invitations (R2 / R3)</th>
           <th class="text-center">Actions</th>
         </tr>
       </thead>
@@ -541,6 +542,49 @@
             <span class="badge bg-light text-muted border" style="font-size: 0.75rem;">Under Assessment</span>
             {% endif %}
           </td>
+          <!-- Interview Dispatch Buttons (with Already Sent state) -->
+          <td class="text-center">
+            <div class="d-inline-flex gap-1">
+              <!-- Send Round 2 Invite -->
+              {% if s.round2_sent %}
+              <button class="btn btn-sm btn-secondary disabled" disabled
+                style="font-size: 0.75rem; padding: 0.2rem 0.55rem;"
+                title="Round 2 Invitation Sent on {{ s.round2_sent_at|date:'d M Y' }}">
+                <i class="fa-solid fa-check me-1"></i> Sent R2
+              </button>
+              {% else %}
+              <form method="POST" action="{% url 'admin_dashboard:send_interview_invitation' s.id %}" class="d-inline"
+                onsubmit="return confirm('Send Round 2 ({{ s.domain.interview_type }}) invitation email to {{ s.full_name }} ({{ s.email }})?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-primary fw-bold"
+                  style="font-size: 0.75rem; padding: 0.2rem 0.55rem;"
+                  title="Send Round 2: {{ s.domain.interview_type }} Invitation">
+                  <i class="fa-solid fa-user-tie me-1"></i>
+                  {% if s.domain.is_technical %}Tech Interview{% else %}PI Interview{% endif %}
+                </button>
+              </form>
+              {% endif %}
+
+              <!-- Send Round 3 Invite -->
+              {% if s.round3_sent %}
+              <button class="btn btn-sm btn-secondary disabled" disabled
+                style="font-size: 0.75rem; padding: 0.2rem 0.55rem;"
+                title="Round 3 Invitation Sent on {{ s.round3_sent_at|date:'d M Y' }}">
+                <i class="fa-solid fa-check me-1"></i> Sent R3
+              </button>
+              {% else %}
+              <form method="POST" action="{% url 'admin_dashboard:send_telephonic_invitation' s.id %}" class="d-inline"
+                onsubmit="return confirm('Send Round 3 (Telephonic Interview) invitation email to {{ s.full_name }} ({{ s.email }})?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-warning text-dark fw-bold"
+                  style="font-size: 0.75rem; padding: 0.2rem 0.55rem;"
+                  title="Send Round 3: Telephonic Interview (Final Discussion)">
+                  <i class="fa-solid fa-phone me-1"></i> Telephonic
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
           <!-- Audit & Delete Actions -->
           <td class="text-center">
             <div class="d-inline-flex gap-1 align-items-center">
@@ -551,7 +595,7 @@
 
               <!-- Admin Delete Button -->
               <form method="POST" action="{% url 'admin_dashboard:student_delete' s.id %}" class="d-inline"
-                onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }})?');">
+                onsubmit="return confirm('Are you sure you want to permanently delete candidate {{ s.full_name }} ({{ s.email }}) and all their assessment data?');">
                 {% csrf_token %}
                 <button type="submit" class="btn btn-sm btn-outline-danger"
                   style="font-size: 0.75rem; padding: 0.2rem 0.5rem;" title="Delete Candidate Entry">
@@ -564,7 +608,7 @@
         {% endwith %}
         {% empty %}
         <tr>
-          <td colspan="9" class="text-center py-5 text-muted">
+          <td colspan="10" class="text-center py-5 text-muted">
             <i class="fa-solid fa-calendar-xmark fs-2 mb-2 d-block text-muted"></i>
             {% if view_mode == 'day' %}
             No candidate assessment records found for selected date: <strong>{{ selected_date_formatted }}</strong>.<br>

@@ -13,9 +13,4 @@ urlpatterns = [
     path('api/enroll/verify-payment/', views.verify_enrollment_payment_api, name='verify_enrollment_payment'),
     path('receipt/course/<str:enrollment_token>/', views.course_receipt_view, name='course_receipt'),
     path('receipt/offer/<str:offer_token>/', views.offer_receipt_view, name='offer_receipt'),
-    # Public Domains & Moderated Reviews API
-    path('api/domains/', views.domains_api_view, name='domains_api'),
-    path('api/reviews/', views.reviews_list_api_view, name='reviews_list_api'),
-    path('api/reviews/submit/', views.reviews_submit_api_view, name='reviews_submit_api'),
-    path('api/reviews/moderation-log/', views.reviews_moderation_log_api_view, name='reviews_moderation_log_api'),
 ]

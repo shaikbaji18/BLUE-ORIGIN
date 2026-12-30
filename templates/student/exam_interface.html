@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Examination Interface | KORLANCE ONLINE ASSESSMENT PORTAL</title>
+  <title>Examination Interface | BLUE ORIGIN ONLINE ASSESSMENT PORTAL</title>
   
   <!-- Google Fonts: Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@
       overflow: hidden !important;
       margin: 0 !important;
       padding: 0 !important;
-      background-color: #F8F7FC !important;
+      background-color: #05070A !important;
       font-family: 'Plus Jakarta Sans', sans-serif !important;
       user-select: none;
       -webkit-user-select: none;
@@ -43,7 +43,7 @@
       min-height: 60px !important;
       max-height: 60px !important;
       padding: 0.5rem 1.75rem !important;
-      background: linear-gradient(135deg, #400C92 0%, #5213B3 100%) !important;
+      background: linear-gradient(135deg, #05070A 0%, #B08A24 100%) !important;
       border-bottom: 2px solid rgba(168, 85, 247, 0.4) !important;
       box-shadow: 0 4px 18px rgba(64, 12, 146, 0.25) !important;
       display: flex !important;
@@ -153,7 +153,7 @@
 
     .question-progress-bar {
       height: 100%;
-      background: linear-gradient(90deg, #A855F7 0%, #5213B3 100%);
+      background: linear-gradient(90deg, #D4AF37 0%, #B08A24 100%);
       width: 2%;
       transition: width 0.35s ease;
     }
@@ -182,14 +182,14 @@
     }
 
     .option-card:hover {
-      border-color: #A855F7;
+      border-color: #D4AF37;
       background-color: #FAF5FF;
     }
 
     .option-card.selected {
-      border-color: #5213B3;
-      background-color: #F3EAFE;
-      box-shadow: 0 0 0 2px #5213B3;
+      border-color: #B08A24;
+      background-color: #0B1622;
+      box-shadow: 0 0 0 2px #B08A24;
     }
 
     .option-letter {
@@ -203,14 +203,14 @@
       justify-content: center;
       font-weight: 700;
       font-size: 0.85rem;
-      color: #5213B3;
+      color: #B08A24;
       flex-shrink: 0;
     }
 
     .option-card.selected .option-letter {
-      background: #5213B3;
+      background: #B08A24;
       color: #FFFFFF;
-      border-color: #5213B3;
+      border-color: #B08A24;
     }
 
     .action-bar {
@@ -497,7 +497,7 @@
       padding: 6px !important;
       margin-bottom: 0.65rem !important;
       scrollbar-width: thin !important;
-      scrollbar-color: #A855F7 #F1F5F9 !important;
+      scrollbar-color: #D4AF37 #F1F5F9 !important;
     }
 
     .palette-scroll-box::-webkit-scrollbar {
@@ -510,7 +510,7 @@
     }
 
     .palette-scroll-box::-webkit-scrollbar-thumb {
-      background: #A855F7;
+      background: #D4AF37;
       border-radius: 4px;
     }
 
@@ -563,15 +563,15 @@
     }
 
     .palette-btn.status-purple {
-      background-color: #5213B3 !important;
+      background-color: #B08A24 !important;
       color: #FFFFFF !important;
-      border-color: #400C92 !important;
+      border-color: #05070A !important;
     }
 
     .palette-btn.status-purple-green {
-      background-color: #5213B3 !important;
+      background-color: #B08A24 !important;
       color: #FFFFFF !important;
-      border-color: #400C92 !important;
+      border-color: #05070A !important;
     }
 
     .palette-btn.status-purple-green::after {
@@ -644,7 +644,7 @@
       overflow-y: auto !important;
       margin: auto !important;
       text-align: center !important;
-      border: 2.5px solid #A855F7 !important;
+      border: 2.5px solid #D4AF37 !important;
       padding: 2.25rem 2rem !important;
       animation: popupCenterZoom 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
@@ -657,7 +657,7 @@
     .gate-icon-pulse {
       width: 70px;
       height: 70px;
-      background: linear-gradient(135deg, #5213B3, #A855F7);
+      background: linear-gradient(135deg, #B08A24, #D4AF37);
       color: white;
       border-radius: 50%;
       display: inline-flex;
@@ -669,7 +669,7 @@
     }
 
     .btn-start-fullscreen {
-      background: linear-gradient(135deg, #5213B3 0%, #400C92 100%) !important;
+      background: linear-gradient(135deg, #B08A24 0%, #05070A 100%) !important;
       color: #FFFFFF !important;
       border: none !important;
       padding: 0.95rem 1.8rem !important;
@@ -719,6 +719,7 @@
       100% { transform: translate(-50%, 0); opacity: 1; }
     }
   </style>
+  <link rel="stylesheet" href="/static/css/blue_origin_theme.css?v=2.6">
 </head>
 <body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;" onselectstart="return false;">
 
@@ -744,10 +745,10 @@
     <!-- Candidate Badge & 40-Min Live Countdown Timer (No duplicate submit button here) -->
     <div class="d-flex align-items-center gap-3">
       <div class="d-none d-md-flex align-items-center gap-2 exam-candidate-pill">
-        <i class="fa-solid fa-user-circle fs-5" style="color: #E9D5FF;"></i>
+        <i class="fa-solid fa-user-circle fs-5" style="color: #F3E6C2;"></i>
         <div style="font-size: 0.85rem; line-height: 1.2;">
           <div class="fw-bold text-white">{{ student.full_name }}</div>
-          <div style="font-size: 0.725rem; color: #E9D5FF;">Candidate #{{ student.id|stringformat:"05d" }}</div>
+          <div style="font-size: 0.725rem; color: #F3E6C2;">Candidate #{{ student.id|stringformat:"05d" }}</div>
         </div>
       </div>
 
@@ -776,7 +777,7 @@
           <div class="question-header">
             <div>
               <div class="d-flex align-items-center gap-2">
-                <span class="fs-4 fw-bold" id="currentQuestionNumber" style="color: #400C92;">Question 1 of 30</span>
+                <span class="fs-4 fw-bold" id="currentQuestionNumber" style="color: #05070A;">Question 1 of 30</span>
                 <span class="badge-difficulty-medium ms-2" id="currentDifficultyBadge">Medium</span>
                 <span class="badge bg-light text-dark border ms-1" style="font-size: 0.75rem;">
                   <i class="fa-solid fa-award text-warning me-1"></i> 2 Marks (No Negative Marking)
@@ -788,7 +789,7 @@
             </div>
             
             <div class="text-muted" style="font-size: 0.85rem;">
-              Progress: <strong id="progressAnsweredCount" style="color: #5213B3;">0</strong> / 30 Answered
+              Progress: <strong id="progressAnsweredCount" style="color: #B08A24;">0</strong> / 30 Answered
             </div>
           </div>
 
@@ -817,10 +818,10 @@
               <button type="button" class="btn btn-outline-danger px-3 py-2 fw-bold" id="btnSubmitExamBottom" title="Submit Examination">
                 <i class="fa-solid fa-paper-plane me-1"></i> Submit Exam
               </button>
-              <button type="button" class="btn px-3 py-2 fw-semibold" id="btnMarkReview" style="background-color: #F3EAFE; color: #5213B3; border: 1px solid #D8B4FE;">
+              <button type="button" class="btn px-3 py-2 fw-semibold" id="btnMarkReview" style="background-color: #0B1622; color: #B08A24; border: 1px solid #D8B4FE;">
                 <i class="fa-solid fa-bookmark me-1"></i> Mark for Review & Next
               </button>
-              <button type="button" class="btn px-4 py-2 text-white fw-bold" id="btnSaveNext" style="background: linear-gradient(135deg, #5213B3 0%, #400C92 100%); border: none; box-shadow: 0 4px 12px rgba(82, 19, 179, 0.25);">
+              <button type="button" class="btn px-4 py-2 text-white fw-bold" id="btnSaveNext" style="background: linear-gradient(135deg, #B08A24 0%, #05070A 100%); border: none; box-shadow: 0 4px 12px rgba(82, 19, 179, 0.25);">
                 Save & Next <i class="fa-solid fa-arrow-right ms-1"></i>
               </button>
             </div>
@@ -870,7 +871,7 @@
           <!-- Square Box Question Palette (Scrollable Inside Box) -->
           <div class="palette-card-container">
             <div class="d-flex align-items-center justify-content-between pb-2 border-bottom mb-2">
-              <h4 class="h6 fw-bold mb-0" style="color: #400C92; font-size: 0.85rem;">
+              <h4 class="h6 fw-bold mb-0" style="color: #05070A; font-size: 0.85rem;">
                 <i class="fa-solid fa-table-cells me-1"></i> Palette (30)
               </h4>
               <span class="text-muted" style="font-size: 0.7rem;">Click to jump</span>
@@ -895,7 +896,7 @@
                   <span>Unans (<strong id="legendCountNotAnswered">30</strong>)</span>
                 </div>
                 <div class="col-6 d-flex align-items-center gap-1">
-                  <span style="width: 10px; height: 10px; background: #5213B3; border-radius: 2px; display: inline-block;"></span>
+                  <span style="width: 10px; height: 10px; background: #B08A24; border-radius: 2px; display: inline-block;"></span>
                   <span>Marked (<strong id="legendCountMarked">0</strong>)</span>
                 </div>
                 <div class="col-6 d-flex align-items-center gap-1">
@@ -981,7 +982,7 @@
   <div class="submit-modal-overlay" id="submitConfirmModal" style="display: none;">
     <div class="submit-modal-card">
       <div class="text-center mb-3">
-        <div class="mb-2" style="font-size: 2.5rem; color: #5213B3;">
+        <div class="mb-2" style="font-size: 2.5rem; color: #B08A24;">
           <i class="fa-solid fa-circle-question"></i>
         </div>
         <h3 class="h5 fw-bold text-dark">Submit Examination Confirmation</h3>
@@ -1004,7 +1005,7 @@
           <span>Unanswered Questions:</span>
           <strong id="modalUnansweredCount">30</strong>
         </div>
-        <div class="d-flex justify-content-between" style="color: #5213B3;">
+        <div class="d-flex justify-content-between" style="color: #B08A24;">
           <span>Marked for Review:</span>
           <strong id="modalMarkedCount">0</strong>
         </div>

@@ -21,7 +21,7 @@ class Course(models.Model):
     price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('4999.00'))
     original_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, default=Decimal('7999.00'))
     badge_text = models.CharField(max_length=80, blank=True, default='Industry Track')
-    accent_color = models.CharField(max_length=24, default='#18B0F8')
+    accent_color = models.CharField(max_length=24, default='#8B5CF6')
     payment_link_url = models.URLField(max_length=500, blank=True, default='')
     icon_class = models.CharField(max_length=80, default='fa-cube')
     theme_3d = models.CharField(max_length=40, default='icosahedron')
@@ -182,50 +182,3 @@ class PaymentLinkHealthLog(models.Model):
     def __str__(self):
         state = 'OK' if self.is_healthy else 'ISSUE'
         return f"[{state}] {self.label}: {self.url}"
-
-
-class StudentReview(models.Model):
-    """
-    Public student review entries moderated automatically on submission.
-    Never exposes submitter IP addresses or internal flags in public APIs.
-    """
-
-    name = models.CharField(max_length=120)
-    role = models.CharField(max_length=160, blank=True, default='Student Learner')
-    domain_name = models.CharField(max_length=200, blank=True, default='')
-    rating = models.PositiveSmallIntegerField(default=5)
-    quote = models.TextField(max_length=1200)
-    is_approved = models.BooleanField(default=True)
-    ip_address = models.GenericIPAddressField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['-created_at']
-        indexes = [
-            models.Index(fields=['is_approved', '-created_at']),
-            models.Index(fields=['domain_name']),
-        ]
-
-    def __str__(self):
-        state = 'APPROVED' if self.is_approved else 'HIDDEN'
-        return f"[{state}] {self.name} ({self.rating}/5) - {self.domain_name}"
-
-
-class ReviewModerationLog(models.Model):
-    """
-    Admin-only audit log recording automatically rejected/removed reviews.
-    """
-
-    author_name = models.CharField(max_length=120, blank=True, default='Anonymous')
-    severity = models.CharField(max_length=40, default='spam')
-    reason = models.CharField(max_length=300)
-    flagged_terms = models.CharField(max_length=300, blank=True, default='')
-    excerpt = models.CharField(max_length=240, blank=True, default='')
-    ip_address = models.GenericIPAddressField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['-created_at']
-
-    def __str__(self):
-        return f"[{self.severity}] {self.author_name}: {self.reason}"
