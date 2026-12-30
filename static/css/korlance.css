@@ -1,18 +1,18 @@
 /* ==========================================================================
-   BLUE ORIGIN ENTERPRISE DESIGN SYSTEM & STYLESHEET
-   BLUE ORIGIN PRIVATE LIMITED - "BUILD TODAY. LEAD TOMORROW."
+   KORLANCE ENTERPRISE DESIGN SYSTEM & STYLESHEET
+   KORLANCE PRIVATE LIMITED - "BUILD TODAY, LEAD TOMORROW."
    ========================================================================== */
 
 :root {
-  --primary-purple: #002080;
-  --deep-purple: #001650;
-  --accent-lavender: #18B0F8;
-  --light-lavender: #F4F8FF;
+  --primary-purple: #B08A24;
+  --deep-purple: #05070A;
+  --accent-lavender: #D4AF37;
+  --light-lavender: #0B1622;
   --white: #FFFFFF;
-  --bg-color: #F4F8FF;
-  --main-text: #172B4D;
-  --secondary-text: #334155;
-  --border-color: #DCE7F5;
+  --bg-color: #05070A;
+  --main-text: #FAF6EF;
+  --secondary-text: #777184;
+  --border-color: #E6E1F2;
   --card-bg: #FFFFFF;
   --success: #10B981;
   --success-bg: #ECFDF5;
@@ -25,10 +25,10 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 32, 128, 0.05);
-  --shadow-md: 0 4px 12px -2px rgba(0, 32, 128, 0.08), 0 2px 6px -1px rgba(0, 32, 128, 0.04);
-  --shadow-lg: 0 10px 25px -5px rgba(0, 32, 128, 0.12), 0 8px 10px -6px rgba(0, 32, 128, 0.04);
-  --shadow-xl: 0 20px 35px -8px rgba(0, 32, 128, 0.18);
+  --shadow-sm: 0 1px 2px 0 rgba(176, 138, 36, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(176, 138, 36, 0.08), 0 2px 6px -1px rgba(176, 138, 36, 0.04);
+  --shadow-lg: 0 10px 25px -5px rgba(176, 138, 36, 0.12), 0 8px 10px -6px rgba(176, 138, 36, 0.04);
+  --shadow-xl: 0 20px 35px -8px rgba(176, 138, 36, 0.18);
   --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -73,8 +73,8 @@ a:hover {
 
 /* Enterprise Header & Navigation - Official KORLANCE Purple Brand System */
 .korlance-navbar {
-  background: linear-gradient(135deg, #001650 0%, #002080 75%, #0070F8 100%);
-  border-bottom: 1px solid rgba(220, 231, 245, 0.25);
+  background: linear-gradient(135deg, #05070A 0%, #8A6D1F 75%, #C89B2C 100%);
+  border-bottom: 1px solid rgba(232, 216, 185, 0.25);
   padding: 0.72rem 2rem;
   display: flex;
   align-items: center;
@@ -82,8 +82,8 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 1000;
-  box-shadow: 0 10px 30px rgba(0, 22, 80, 0.35);
-  color: #FFFFFF;
+  box-shadow: 0 10px 30px rgba(5, 7, 10, 0.35);
+  color: #F9F9FB;
   backdrop-filter: blur(16px);
 }
 
@@ -132,7 +132,7 @@ a:hover {
 
 .brand-portal-sub {
   font-size: 0.75rem;
-  color: #DCE7F5;
+  color: #F3E6C2;
   font-weight: 500;
   letter-spacing: 0.5px;
 }
@@ -162,15 +162,15 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 4px 14px rgba(0, 32, 128, 0.25);
+  box-shadow: 0 4px 14px rgba(176, 138, 36, 0.25);
   transition: var(--transition);
 }
 
 .btn-korlance:hover {
-  background: linear-gradient(135deg, #0056D6 0%, #001650 100%);
+  background: linear-gradient(135deg, #5f15d1 0%, #35087c 100%);
   color: var(--white);
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(0, 32, 128, 0.35);
+  box-shadow: 0 6px 18px rgba(176, 138, 36, 0.35);
 }
 
 .btn-korlance:active {
@@ -212,7 +212,7 @@ a:hover {
 }
 
 .btn-korlance-secondary:hover {
-  background: #F4F8FF;
+  background: #ecd9fd;
   color: var(--primary-purple);
 }
 
@@ -262,7 +262,7 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border: 1px solid rgba(0, 32, 128, 0.15);
+  border: 1px solid rgba(176, 138, 36, 0.15);
 }
 
 .badge-difficulty-easy {
@@ -347,13 +347,13 @@ a:hover {
 
 .form-control:focus, .form-select:focus {
   border-color: var(--primary-purple);
-  box-shadow: 0 0 0 4px rgba(0, 32, 128, 0.12);
+  box-shadow: 0 0 0 4px rgba(176, 138, 36, 0.12);
 }
 
 /* Exam Interface Specific */
 .exam-navbar {
-  background: linear-gradient(135deg, #001650 0%, #002080 100%);
-  border-bottom: 2px solid rgba(24, 176, 248, 0.4);
+  background: linear-gradient(135deg, #05070A 0%, #B08A24 100%);
+  border-bottom: 2px solid rgba(212, 175, 55, 0.4);
   padding: 0.65rem 2rem;
   display: flex;
   align-items: center;
@@ -361,7 +361,7 @@ a:hover {
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 4px 20px rgba(0, 22, 80, 0.25);
+  box-shadow: 0 4px 20px rgba(64, 12, 146, 0.25);
   color: #FFFFFF;
 }
 
@@ -460,7 +460,7 @@ a:hover {
   margin-bottom: 0.75rem;
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
   scrollbar-width: thin;
-  scrollbar-color: #18B0F8 #E2E8F0;
+  scrollbar-color: #D4AF37 #E2E8F0;
 }
 
 .palette-scroll-box::-webkit-scrollbar {
@@ -473,12 +473,12 @@ a:hover {
 }
 
 .palette-scroll-box::-webkit-scrollbar-thumb {
-  background: #18B0F8;
+  background: #D4AF37;
   border-radius: 6px;
 }
 
 .palette-scroll-box::-webkit-scrollbar-thumb:hover {
-  background: #002080;
+  background: #B08A24;
 }
 
 .palette-grid-compact {
@@ -744,7 +744,7 @@ a:hover {
 
 .korlance-footer-tagline {
   font-weight: 700;
-  color: #002080;
+  color: #B08A24;
   letter-spacing: 1px;
 }
 
@@ -778,7 +778,7 @@ a:hover {
   left: 256px;
   width: 28px;
   height: 28px;
-  background: #6366F1;
+  background: #C89B2C;
   color: #FFFFFF;
   border: 2px solid #FFFFFF;
   border-radius: 50%;
@@ -861,7 +861,7 @@ body.sidebar-folded #sidebarFoldIcon {
 
 .admin-nav-item:hover, .admin-nav-item.active {
   color: var(--white);
-  background: rgba(24, 176, 248, 0.15);
+  background: rgba(212, 175, 55, 0.15);
   border-left: 3px solid var(--accent-lavender);
 }
 
@@ -1026,7 +1026,7 @@ body.sidebar-folded #sidebarFoldIcon {
 .dynamic-hero-section {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, #0D0722 0%, #260754 40%, #001650 75%, #180536 100%);
+  background: linear-gradient(135deg, #0D0722 0%, #260754 40%, #05070A 75%, #180536 100%);
   background-size: 300% 300%;
   animation: dynamicMeshGradient 14s ease infinite;
   padding: 4rem 1rem 5rem 1rem;
@@ -1051,7 +1051,7 @@ body.sidebar-folded #sidebarFoldIcon {
 .orb-primary {
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, rgba(24, 176, 248, 0.55) 0%, rgba(24, 176, 248, 0) 70%);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.55) 0%, rgba(212, 175, 55, 0) 70%);
   top: -80px;
   left: -60px;
   animation: orbDrift1 16s ease-in-out infinite alternate;
@@ -1060,7 +1060,7 @@ body.sidebar-folded #sidebarFoldIcon {
 .orb-secondary {
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(0, 32, 128, 0.65) 0%, rgba(0, 32, 128, 0) 70%);
+  background: radial-gradient(circle, rgba(176, 138, 36, 0.65) 0%, rgba(176, 138, 36, 0) 70%);
   bottom: -100px;
   right: -80px;
   animation: orbDrift2 20s ease-in-out infinite alternate;
@@ -1137,21 +1137,21 @@ body.sidebar-folded #sidebarFoldIcon {
 }
 
 .marquee-pill:hover {
-  background: rgba(24, 176, 248, 0.3);
-  border-color: #18B0F8;
+  background: rgba(212, 175, 55, 0.3);
+  border-color: #D4AF37;
   transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 8px 24px rgba(24, 176, 248, 0.35);
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.35);
 }
 
 .marquee-pill i {
-  color: #18B0F8;
+  color: #D4AF37;
 }
 
 /* Dynamic Glassmorphic Registration Card */
 .korlance-glass-card {
   background: #FFFFFF;
   border-radius: 20px;
-  box-shadow: 0 25px 60px rgba(15, 8, 38, 0.15), 0 0 0 1px rgba(0, 32, 128, 0.08);
+  box-shadow: 0 25px 60px rgba(15, 8, 38, 0.15), 0 0 0 1px rgba(176, 138, 36, 0.08);
   padding: 2.5rem;
   position: relative;
   z-index: 10;
@@ -1159,12 +1159,12 @@ body.sidebar-folded #sidebarFoldIcon {
 }
 
 .korlance-glass-card:hover {
-  box-shadow: 0 30px 70px rgba(15, 8, 38, 0.2), 0 0 0 1px rgba(24, 176, 248, 0.2);
+  box-shadow: 0 30px 70px rgba(15, 8, 38, 0.2), 0 0 0 1px rgba(212, 175, 55, 0.2);
 }
 
 /* Tagline Gradient Text */
 .accent-gradient-text {
-  background: linear-gradient(135deg, #FFFFFF 0%, #DCE7F5 60%, #18B0F8 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F3E6C2 60%, #D4AF37 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -1190,7 +1190,7 @@ body.sidebar-folded #sidebarFoldIcon {
 .fullscreen-gate-card {
   background: #FFFFFF;
   border-radius: 24px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(24, 176, 248, 0.3);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(212, 175, 55, 0.3);
   max-width: 580px;
   width: 92%;
   animation: zoomInGate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1205,21 +1205,21 @@ body.sidebar-folded #sidebarFoldIcon {
 .gate-icon-pulse {
   width: 76px;
   height: 76px;
-  background: linear-gradient(135deg, #002080, #18B0F8);
+  background: linear-gradient(135deg, #B08A24, #D4AF37);
   color: white;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 2.2rem;
-  box-shadow: 0 0 0 8px rgba(24, 176, 248, 0.25);
+  box-shadow: 0 0 0 8px rgba(212, 175, 55, 0.25);
   animation: gatePulse 2s infinite;
 }
 
 @keyframes gatePulse {
-  0% { box-shadow: 0 0 0 0 rgba(24, 176, 248, 0.45); }
-  70% { box-shadow: 0 0 0 18px rgba(24, 176, 248, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(24, 176, 248, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+  70% { box-shadow: 0 0 0 18px rgba(212, 175, 55, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
 }
 
 .gate-rules-summary {
@@ -1231,7 +1231,7 @@ body.sidebar-folded #sidebarFoldIcon {
 }
 
 .btn-start-fullscreen {
-  background: linear-gradient(135deg, #002080 0%, #001650 100%);
+  background: linear-gradient(135deg, #B08A24 0%, #05070A 100%);
   color: #FFFFFF;
   border: none;
   padding: 1rem 2rem;
@@ -1240,7 +1240,7 @@ body.sidebar-folded #sidebarFoldIcon {
   font-weight: 700;
   cursor: pointer;
   width: 100%;
-  box-shadow: 0 8px 24px rgba(0, 32, 128, 0.35);
+  box-shadow: 0 8px 24px rgba(176, 138, 36, 0.35);
   transition: all 0.25s ease;
   display: inline-flex;
   align-items: center;
@@ -1249,7 +1249,7 @@ body.sidebar-folded #sidebarFoldIcon {
 
 .btn-start-fullscreen:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(0, 32, 128, 0.48);
+  box-shadow: 0 14px 32px rgba(176, 138, 36, 0.48);
   background: linear-gradient(135deg, #6217d6 0%, #4b0ea6 100%);
   color: #FFFFFF;
 }

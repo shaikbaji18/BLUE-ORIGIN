@@ -1,50 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ COMPANY_NAME }} | BUILD TODAY. LEAD TOMORROW.</title>
-  <meta name="description" content="BLUE ORIGIN — Experiential engineering internships, interactive career cohorts, and placement acceleration. BUILD TODAY. LEAD TOMORROW.">
+  <meta name="description"
+    content="BLUE ORIGIN — Experiential engineering internships, interactive career cohorts, and placement acceleration. BUILD TODAY. LEAD TOMORROW.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/css/korlance_3d.css?v=7.0">
+  <link rel="stylesheet" href="/static/css/korlance_3d.css?v=bo3">
+  <link rel="stylesheet" href="/static/css/blue_origin_theme.css?v=2.6">
 </head>
+
 <body class="korlance-world-body">
 
-  <!-- 1. PORTAL ZOOM PRELOADER WITH UNALTERED BLUE ORIGIN LOGO -->
+  <!-- 1. PRELOADER WITH UNALTERED LOGO & CAMERA DIVE -->
   <div id="korlancePreloader" class="k-preloader" aria-hidden="true">
     <svg class="k-preloader-svg-ring" viewBox="0 0 60 60">
       <defs>
         <linearGradient id="kRingGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#002080"/>
-          <stop offset="50%" stop-color="#0070F8"/>
-          <stop offset="100%" stop-color="#18B0F8"/>
+          <stop offset="0%" stop-color="#c89b2c" />
+          <stop offset="50%" stop-color="#d4af37" />
+          <stop offset="100%" stop-color="#fbbf24" />
         </linearGradient>
       </defs>
-      <circle cx="30" cy="30" r="26"/>
+      <circle cx="30" cy="30" r="26" />
     </svg>
     <div class="k-logo-draw-frame">
-      <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="height: 44px; width: auto; display: block;">
+      <span class="font-display fw-bold text-white" style="font-size: 1.6rem; letter-spacing: 0.1em;">BLUE <span
+          style="color: #d4af37;">ORIGIN</span></span>
     </div>
-    <div class="font-display text-uppercase" style="letter-spacing: 0.28em; font-size: 0.72rem; color: #18B0F8;">BUILD TODAY. LEAD TOMORROW.</div>
+    <div class="font-display text-uppercase" style="letter-spacing: 0.28em; font-size: 0.72rem; color: #e8d8b9;">BUILD
+      TODAY. LEAD TOMORROW.</div>
   </div>
 
-  <!-- Continuous Fullscreen Moving 3D Crystal & Gaussian-Splat Background Layer -->
-  {% if has_hero_video %}
-  <video id="worldBgVideo" autoplay muted loop playsinline class="position-fixed top-0 start-0 w-100 h-100" style="z-index: 1; object-fit: cover; pointer-events: none; opacity: 0.72;">
+  <!-- Continuous Fullscreen 1080p BLUE ORIGIN Starting Video Hero (KORLANCE purple canvas removed) -->
+  <video id="worldBgVideo" autoplay muted loop playsinline preload="auto"
+    class="bo-hero-video position-fixed top-0 start-0 w-100 h-100" aria-hidden="true">
     <source src="/static/video/korlance_vision.mp4" type="video/mp4">
   </video>
-  {% endif %}
-  <canvas id="worldCanvas" aria-hidden="true"></canvas>
-  <div class="k-world-rays" aria-hidden="true"></div>
+  <div class="position-fixed top-0 start-0 w-100 h-100"
+    style="z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(5,6,8,0.55) 0%, rgba(5,6,8,0.18) 38%, rgba(5,6,8,0.68) 100%);"
+    aria-hidden="true"></div>
   <div class="k-grain-overlay" aria-hidden="true"></div>
 
   <!-- Dedicated Single Pause/Play Button for Continuous 3D Motion -->
   <div class="k-ios-player-pill">
-    <button type="button" id="bgMotionToggleBtn" class="btn btn-sm rounded-circle text-white d-inline-flex align-items-center justify-content-center" style="width: 34px; height: 34px; background: #0070F8; border: 1px solid #18B0F8;" aria-label="Pause 3D motion" title="Pause / Play 3D animation">
+    <button type="button" id="bgMotionToggleBtn"
+      class="btn btn-sm rounded-circle text-white d-inline-flex align-items-center justify-content-center"
+      style="width: 34px; height: 34px; background: #C89B2C; border: 1px solid rgba(232, 216, 185, 0.4);"
+      aria-label="Pause 3D motion" title="Pause / Play 3D animation">
       <i class="fa-solid fa-pause"></i>
     </button>
   </div>
@@ -52,10 +63,19 @@
   <!-- Floating Glass Header (Logo Preserved Unmodified) -->
   <header class="k-world-header">
     <div class="d-flex align-items-center justify-content-between gap-2">
-      <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-3 text-decoration-none">
-        <span class="bg-white rounded-3 px-2 py-1 d-inline-flex align-items-center shadow-sm">
-          <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="height: 30px; width: auto; display: block;">
+      <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+        <span class="position-relative d-inline-flex align-items-center justify-content-center"
+          style="width: 28px; height: 28px;" aria-hidden="true">
+          <span
+            style="position:absolute; top:2px; left:50%; width:9px; height:9px; background:#fff; transform:translateX(-50%) rotate(45deg); border-radius:2px;"></span>
+          <span
+            style="position:absolute; bottom:3px; left:3px; width:9px; height:9px; background:#d4af37; transform:rotate(45deg); border-radius:2px;"></span>
+          <span
+            style="position:absolute; bottom:3px; right:3px; width:9px; height:9px; background:#fbbf24; transform:rotate(45deg); border-radius:2px;"></span>
         </span>
+        <span class="font-display fw-bold text-white"
+          style="font-size: 1.15rem; letter-spacing: 0.06em; line-height: 1;">BLUE <span
+            style="color:#d4af37;">ORIGIN</span></span>
       </a>
 
       <nav class="d-none d-lg-flex align-items-center gap-1">
@@ -77,25 +97,35 @@
     <div class="container">
       <div class="row align-items-center">
         <div class="col-lg-8">
-          <div class="k-eyebrow mb-3">
+          <div id="heroEyebrow" class="k-eyebrow mb-3" style="opacity: 0; transform: translateX(28px); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22,1,0.36,1);">
             <span>BUILD TODAY. LEAD TOMORROW.</span>
           </div>
 
-          <h1 class="display-1 fw-semibold font-display mb-4 k-word-reveal" style="line-height: 1.04; color: #FFFFFF; letter-spacing: -0.025em;">
-            One Living Career Universe Driven by Real Engineering
-          </h1>
-
-          <div class="p-3 px-4 rounded-3 mb-4 d-inline-block" style="background: rgba(0, 22, 80, 0.76); border: 1px solid rgba(24, 176, 248, 0.28); max-width: 560px;">
-            <div id="reelActTitle" class="fw-semibold font-display text-white small tabular-nums" style="color: #18B0F8 !important;">01 &middot; Transforming Classroom Theory Into Production Systems</div>
-            <div id="reelActSub" class="small mt-1" style="color: rgba(244, 248, 255, 0.85); font-size: 0.86rem;">Students architect, test, and ship real deliverables across {{ courses|length }} domains and {{ partners|length }}+ tied-up startups.</div>
+          <div id="heroHeadlineWrap" class="position-relative mb-4">
+            <h1 id="heroHeadline" class="display-1 fw-semibold font-display mb-0"
+              style="line-height: 1.06; letter-spacing: 0.01em; opacity: 0; font-family: 'DM Sans', 'Space Grotesk', sans-serif !important; background: linear-gradient(108deg, #faf6ef 0%, #e8d8b9 42%, #d4af37 78%, #f3e6c2 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 22px rgba(212, 175, 55, 0.22));">
+              One Living Career Universe Driven by Real Engineering
+            </h1>
+            <canvas id="heroParticleCanvas" aria-hidden="true"
+              style="position: absolute; inset: -18px -24px -18px -12px; width: calc(100% + 36px); height: calc(100% + 36px); pointer-events: none; z-index: 2; opacity: 0; transition: opacity 0.45s ease;"></canvas>
           </div>
 
-          <div class="d-flex flex-wrap align-items-center gap-3">
-            <a href="#internship-form" class="k-cta-btn">
-              <span>Apply for Internship</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </a>
-            <a href="{% url 'portal:all_domains' %}" class="k-ghost-btn">Explore All {{ courses|length }} Domains</a>
+          <div id="heroDeskBlock" style="opacity: 0; transform: translateY(22px); transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22,1,0.36,1);">
+            <div class="p-3 px-4 rounded-3 mb-4 d-inline-block"
+              style="background: rgba(5, 6, 8, 0.65); border: 1px solid rgba(212, 175, 55, 0.22); max-width: 560px; backdrop-filter: blur(8px);">
+              <div id="reelActTitle" class="fw-semibold font-display text-white small tabular-nums"
+                style="color: #e8d8b9 !important;">01 &middot; Transforming Classroom Theory Into Production Systems</div>
+              <div id="reelActSub" class="small mt-1" style="color: rgba(249, 249, 251, 0.76); font-size: 0.86rem;">
+                Students architect, test, and ship real deliverables across {{ courses|length }} domains and {{ partners|length }}+ tied-up startups.</div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <a href="#internship-form" class="k-cta-btn">
+                <span>Apply for Internship</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+              <a href="{% url 'portal:all_domains' %}" class="k-ghost-btn">Explore All {{ courses|length }} Domains</a>
+            </div>
           </div>
         </div>
       </div>
@@ -110,7 +140,8 @@
     <div class="container py-5">
       <div class="text-center mb-5" data-reveal>
         <div class="k-eyebrow mb-3">Trajectory</div>
-        <h2 class="display-4 fw-bold font-display k-word-reveal" style="color: #172B4D;">Learn &rarr; Intern &rarr; Get Placed</h2>
+        <h2 class="display-4 fw-bold font-display k-word-reveal" style="color: #05070A;">Learn &rarr; Intern &rarr; Get
+          Placed</h2>
       </div>
 
       <!-- Continuously Moving & Scroll-Scrubbed Glowing 3D Vector Curve -->
@@ -118,19 +149,24 @@
         <svg viewBox="0 0 1000 100" width="100%" height="100" fill="none">
           <defs>
             <linearGradient id="journeyPathGrad" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#002080"/>
-              <stop offset="50%" stop-color="#0070F8"/>
-              <stop offset="100%" stop-color="#18B0F8"/>
+              <stop offset="0%" stop-color="#c89b2c" />
+              <stop offset="50%" stop-color="#d4af37" />
+              <stop offset="100%" stop-color="#fbbf24" />
             </linearGradient>
           </defs>
-          <path id="journeyMotionTrack" d="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50" stroke="#DCE7F5" stroke-width="4" stroke-linecap="round"/>
-          <path id="journeyPathStroke" class="k-trajectory-flow" d="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50" stroke="url(#journeyPathGrad)" stroke-width="4.5" stroke-linecap="round"/>
+          <path id="journeyMotionTrack" d="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50"
+            stroke="rgba(212,175,55,0.18)" stroke-width="4" stroke-linecap="round" />
+          <path id="journeyPathStroke" class="k-trajectory-flow"
+            d="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50" stroke="url(#journeyPathGrad)"
+            stroke-width="4.5" stroke-linecap="round" />
           <!-- Moving Light Pulses Traveling Along the Trajectory Path -->
-          <circle r="7" fill="#0070F8">
-            <animateMotion dur="3.6s" repeatCount="indefinite" path="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50" />
+          <circle r="7" fill="#d4af37">
+            <animateMotion dur="3.6s" repeatCount="indefinite"
+              path="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50" />
           </circle>
-          <circle r="4.5" fill="#18B0F8">
-            <animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50" />
+          <circle r="4.5" fill="#fbbf24">
+            <animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite"
+              path="M 40 50 C 260 6, 360 94, 500 50 C 640 6, 760 94, 960 50" />
           </circle>
         </svg>
       </div>
@@ -139,8 +175,8 @@
         <div class="col-lg-4">
           <div class="k-light-card k-trajectory-node-pulse p-4 h-100">
             <div class="k-course-icon-pill mb-3"><i class="fa-solid fa-code"></i></div>
-            <h3 class="h4 fw-bold font-display" style="color: #172B4D;">01. Learn</h3>
-            <p class="mb-0 small" style="color: #334155; line-height: 1.75;">
+            <h3 class="h4 fw-bold font-display" style="color: #05070A;">01. Learn</h3>
+            <p class="mb-0 small" style="color: #d6cfc3; line-height: 1.75;">
               Master architectures and core workflows through mentored workshops and interactive sprints.
             </p>
           </div>
@@ -148,8 +184,8 @@
         <div class="col-lg-4">
           <div class="k-light-card k-trajectory-node-pulse p-4 h-100" style="animation-delay: 0.45s;">
             <div class="k-course-icon-pill mb-3"><i class="fa-solid fa-laptop-code"></i></div>
-            <h3 class="h4 fw-bold font-display" style="color: #172B4D;">02. Intern</h3>
-            <p class="mb-0 small" style="color: #334155; line-height: 1.75;">
+            <h3 class="h4 fw-bold font-display" style="color: #05070A;">02. Intern</h3>
+            <p class="mb-0 small" style="color: #d6cfc3; line-height: 1.75;">
               Deliver production-grade features across structured 1, 2, 3, or 6 month internship tracks.
             </p>
           </div>
@@ -157,8 +193,8 @@
         <div class="col-lg-4">
           <div class="k-light-card k-trajectory-node-pulse p-4 h-100" style="animation-delay: 0.9s;">
             <div class="k-course-icon-pill mb-3"><i class="fa-solid fa-briefcase"></i></div>
-            <h3 class="h4 fw-bold font-display" style="color: #172B4D;">03. Get Placed</h3>
-            <p class="mb-0 small" style="color: #334155; line-height: 1.75;">
+            <h3 class="h4 fw-bold font-display" style="color: #05070A;">03. Get Placed</h3>
+            <p class="mb-0 small" style="color: #d6cfc3; line-height: 1.75;">
               Graduate with portfolio artifacts, performance evaluations, and referral-ready interview readiness.
             </p>
           </div>
@@ -167,32 +203,42 @@
     </div>
   </section>
 
-  <!-- 3. ABOUT BLUE ORIGIN (INCLUDES TIED-UP STARTUP COMPANIES ONLY HERE) -->
+  <!-- 3. ABOUT KORLANCE (INCLUDES TIED-UP STARTUP COMPANIES ONLY HERE) -->
   <section id="about" class="k-band-light k-ios-section py-5">
     <div class="container pt-5">
-      <!-- Startup Companies List Placed Above Inside About BLUE ORIGIN Only -->
+      <!-- Startup Companies List Placed Above Inside About Korlance Only -->
       <div class="k-dark-card p-4 p-md-5 mb-5" data-reveal>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <div>
-            <div class="k-eyebrow mb-2" style="background: rgba(0, 112, 248, 0.25); border: 1px solid rgba(24, 176, 248, 0.4); color: #18B0F8;">{{ partners|length }}+ Tied-Up Startup Partners</div>
+            <div class="k-eyebrow mb-2"
+              style="background: rgba(200, 155, 44, 0.28); border: 1px solid rgba(232, 216, 185, 0.36); color: #E8D8B9;">
+              {{ partners|length }}+ Tied-Up Startup Partners</div>
             <h2 class="h3 fw-bold font-display text-white mb-0 k-word-reveal">Startups &amp; Hiring Ecosystem</h2>
           </div>
-          <span class="small" style="color: #DCE7F5;">Scrolling Left &rarr; Right &bull; Hover to Pause</span>
+          <span class="small" style="color: #E8D8B9;">Scrolling Left &rarr; Right &bull; Hover to Pause</span>
         </div>
 
         <div class="k-marquee-wrap py-2 mb-3">
           <div class="k-marquee-track-ltr">
             {% for p in partners %}
             <div class="k-partner-slot">
-              <span class="badge align-self-start" style="background: rgba(0, 112, 248, 0.28); color: #DCE7F5; font-size: 0.65rem;">{{ p.resolved_domain_label }}</span>
+              <span class="badge align-self-start"
+                style="background: rgba(200, 155, 44, 0.28); color: #E8D8B9; font-size: 0.65rem;">{{ p.resolved_domain_label }}</span>
               <div class="d-flex align-items-center gap-2">
                 {% if p.logo_image %}
-                <img src="{{ p.logo_image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async" style="height: 28px; max-width: 96px; object-fit: contain; background: #FFF; padding: 2px 6px; border-radius: 6px;">
+                <img src="{{ p.logo_image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async"
+                  style="height: 28px; max-width: 96px; object-fit: contain; background: #FFF; padding: 2px 6px; border-radius: 6px;">
                 {% elif p.local_logo_url %}
-                <img src="{{ p.local_logo_url }}" alt="{{ p.name }} logo" loading="lazy" decoding="async" style="height: 28px; min-width: 28px; max-width: 68px; object-fit: contain; background: #FFF; padding: 3px 5px; border-radius: 7px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                <img src="{{ p.local_logo_url }}" alt="{{ p.name }} logo" loading="lazy" decoding="async"
+                  style="height: 28px; min-width: 28px; max-width: 68px; object-fit: contain; background: #FFF; padding: 3px 5px; border-radius: 7px;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                 <span class="k-partner-emblem" style="display: none; background: {{ p.brand_color }};">{{ p.initials }}</span>
                 {% elif p.website_domain %}
-                <img src="https://www.google.com/s2/favicons?domain={{ p.website_domain }}&amp;sz=128" alt="{{ p.name }} logo" loading="lazy" decoding="async" style="width: 28px; height: 28px; border-radius: 7px; object-fit: contain; background: #FFF; padding: 2px;" onload="if(this.naturalWidth<=16){this.style.display='none';this.nextElementSibling.style.display='inline-flex';}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                <img src="https://www.google.com/s2/favicons?domain={{ p.website_domain }}&amp;sz=128"
+                  alt="{{ p.name }} logo" loading="lazy" decoding="async"
+                  style="width: 28px; height: 28px; border-radius: 7px; object-fit: contain; background: #FFF; padding: 2px;"
+                  onload="if(this.naturalWidth<=16){this.style.display='none';this.nextElementSibling.style.display='inline-flex';}"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                 <span class="k-partner-emblem" style="display: none; background: {{ p.brand_color }};">{{ p.initials }}</span>
                 {% else %}
                 <span class="k-partner-emblem" style="background: {{ p.brand_color }};">{{ p.initials }}</span>
@@ -203,15 +249,22 @@
             {% endfor %}
             {% for p in partners %}
             <div class="k-partner-slot" aria-hidden="true">
-              <span class="badge align-self-start" style="background: rgba(0, 112, 248, 0.28); color: #DCE7F5; font-size: 0.65rem;">{{ p.resolved_domain_label }}</span>
+              <span class="badge align-self-start"
+                style="background: rgba(200, 155, 44, 0.28); color: #E8D8B9; font-size: 0.65rem;">{{ p.resolved_domain_label }}</span>
               <div class="d-flex align-items-center gap-2">
                 {% if p.logo_image %}
-                <img src="{{ p.logo_image.url }}" alt="" style="height: 28px; max-width: 96px; object-fit: contain; background: #FFF; padding: 2px 6px; border-radius: 6px;">
+                <img src="{{ p.logo_image.url }}" alt=""
+                  style="height: 28px; max-width: 96px; object-fit: contain; background: #FFF; padding: 2px 6px; border-radius: 6px;">
                 {% elif p.local_logo_url %}
-                <img src="{{ p.local_logo_url }}" alt="" style="height: 28px; min-width: 28px; max-width: 68px; object-fit: contain; background: #FFF; padding: 3px 5px; border-radius: 7px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                <img src="{{ p.local_logo_url }}" alt=""
+                  style="height: 28px; min-width: 28px; max-width: 68px; object-fit: contain; background: #FFF; padding: 3px 5px; border-radius: 7px;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                 <span class="k-partner-emblem" style="display: none; background: {{ p.brand_color }};">{{ p.initials }}</span>
                 {% elif p.website_domain %}
-                <img src="https://www.google.com/s2/favicons?domain={{ p.website_domain }}&amp;sz=128" alt="" style="width: 28px; height: 28px; border-radius: 7px; object-fit: contain; background: #FFF; padding: 2px;" onload="if(this.naturalWidth<=16){this.style.display='none';this.nextElementSibling.style.display='inline-flex';}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                <img src="https://www.google.com/s2/favicons?domain={{ p.website_domain }}&amp;sz=128" alt=""
+                  style="width: 28px; height: 28px; border-radius: 7px; object-fit: contain; background: #FFF; padding: 2px;"
+                  onload="if(this.naturalWidth<=16){this.style.display='none';this.nextElementSibling.style.display='inline-flex';}"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
                 <span class="k-partner-emblem" style="display: none; background: {{ p.brand_color }};">{{ p.initials }}</span>
                 {% else %}
                 <span class="k-partner-emblem" style="background: {{ p.brand_color }};">{{ p.initials }}</span>
@@ -227,17 +280,23 @@
           {% for p in partners|slice:":12" %}
           <div class="k-dark-card k-hscroll-card p-3">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="badge rounded-pill" style="background: rgba(0, 112, 248, 0.22); color: #18B0F8; font-size: 0.68rem;">{{ p.resolved_domain_label }}</span>
+              <span class="badge rounded-pill"
+                style="background: rgba(212, 175, 55, 0.2); color: #E8D8B9; font-size: 0.68rem;">{{ p.resolved_domain_label }}</span>
               {% if p.logo_image %}
-              <img src="{{ p.logo_image.url }}" alt="{{ p.name }}" style="height: 22px; max-width: 68px; object-fit: contain; background: #FFF; padding: 2px 5px; border-radius: 6px;">
+              <img src="{{ p.logo_image.url }}" alt="{{ p.name }}"
+                style="height: 22px; max-width: 68px; object-fit: contain; background: #FFF; padding: 2px 5px; border-radius: 6px;">
               {% elif p.local_logo_url %}
-              <img src="{{ p.local_logo_url }}" alt="{{ p.name }}" style="height: 22px; min-width: 22px; max-width: 56px; object-fit: contain; background: #FFF; padding: 2px 4px; border-radius: 6px;">
+              <img src="{{ p.local_logo_url }}" alt="{{ p.name }}"
+                style="height: 22px; min-width: 22px; max-width: 56px; object-fit: contain; background: #FFF; padding: 2px 4px; border-radius: 6px;">
               {% elif p.website_domain %}
-              <img src="https://www.google.com/s2/favicons?domain={{ p.website_domain }}&amp;sz=128" alt="" style="width: 22px; height: 22px; border-radius: 6px; object-fit: contain; background: #FFF; padding: 2px;" onload="if(this.naturalWidth<=16)this.style.display='none';" onerror="this.style.display='none';">
+              <img src="https://www.google.com/s2/favicons?domain={{ p.website_domain }}&amp;sz=128" alt=""
+                style="width: 22px; height: 22px; border-radius: 6px; object-fit: contain; background: #FFF; padding: 2px;"
+                onload="if(this.naturalWidth<=16)this.style.display='none';" onerror="this.style.display='none';">
               {% endif %}
             </div>
             <div class="h6 fw-bold font-display text-white mb-1">{{ p.name }}</div>
-            <div class="small" style="color: rgba(244, 248, 255, 0.72); font-size: 0.78rem;">Aligned with BLUE ORIGIN skill cohorts &amp; hiring pathways.</div>
+            <div class="small" style="color: rgba(249, 249, 251, 0.65); font-size: 0.78rem;">Aligned with Korlance skill
+              assessments &amp; hiring pathways.</div>
           </div>
           {% endfor %}
         </div>
@@ -245,15 +304,18 @@
 
       <div class="row g-5 align-items-center py-4" data-reveal>
         <div class="col-lg-6">
-          <div class="k-eyebrow mb-3">About BLUE ORIGIN</div>
-          <h2 class="display-5 fw-semibold font-display mb-4 k-word-reveal" style="color: #172B4D; letter-spacing: -0.025em;">
+          <div class="k-eyebrow mb-3">About Korlance</div>
+          <h2 class="display-5 fw-semibold font-display mb-4 k-word-reveal"
+            style="color: #05070A; letter-spacing: -0.025em;">
             Bridging Campus Curiosity and Production Engineering
           </h2>
-          <p class="fs-5 mb-3" style="color: #334155; line-height: 1.75;">
-            BLUE ORIGIN turns theoretical engineering coursework into tangible shipping experience through mentor-led domain cohorts and structured project milestones.
+          <p class="fs-5 mb-3" style="color: #d6cfc3; line-height: 1.75;">
+            Korlance turns theoretical engineering coursework into tangible shipping experience through mentor-led
+            domain cohorts and structured project milestones.
           </p>
-          <p style="color: #334155; line-height: 1.7;">
-            Across {{ domains|length }} technical &amp; management specializations, thousands of learners ship evaluated projects backed by {{ partners|length }}+ industry partners.
+          <p style="color: #64748B; line-height: 1.7;">
+            Across {{ domains|length }} technical &amp; management specializations, thousands of learners ship evaluated
+            projects backed by {{ partners|length }}+ industry partners.
           </p>
         </div>
 
@@ -263,7 +325,7 @@
             <div class="col-sm-6">
               <div class="k-light-card p-4 h-100">
                 <div class="h2 fw-bold font-display mb-1 k-text-gradient tabular-nums">{{ counter.value }}</div>
-                <div class="small fw-semibold" style="color: #334155;">{{ counter.label }}</div>
+                <div class="small fw-semibold" style="color: #d6cfc3;">{{ counter.label }}</div>
               </div>
             </div>
             {% endfor %}
@@ -288,9 +350,10 @@
           <div class="col-sm-6">
             <div class="k-approval-logo-frame">
               {% if slot.has_file %}
-              <img src="{{ slot.static_path }}" alt="Verified Official Approval Logo" style="max-height: 92px; max-width: 100%; object-fit: contain;">
+              <img src="{{ slot.static_path }}" alt="Verified Official Approval Logo"
+                style="max-height: 92px; max-width: 100%; object-fit: contain;">
               {% else %}
-              <div class="font-monospace small fw-semibold" style="color: #002080;">{{ slot.placeholder_label }}</div>
+              <div class="font-monospace small fw-semibold" style="color: #C89B2C;">{{ slot.placeholder_label }}</div>
               {% endif %}
             </div>
           </div>
@@ -309,7 +372,8 @@
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-reveal>
         <div>
           <div class="k-eyebrow mb-3">Featured Core Domains</div>
-          <h2 class="display-5 fw-semibold font-display mb-0 k-word-reveal" style="letter-spacing: -0.025em;">Choose Your Domain World</h2>
+          <h2 class="display-5 fw-semibold font-display mb-0 k-word-reveal" style="letter-spacing: -0.025em;">Choose
+            Your Domain World</h2>
         </div>
         <a href="{% url 'portal:all_domains' %}" class="k-ghost-btn py-2 px-4">
           <span>Explore All Domains ({{ courses|length }})</span>
@@ -319,29 +383,35 @@
 
       <div class="row g-4">
         {% for course in featured_courses %}
-        <div class="col-md-6 col-xl-4 k-domain-grid-item" data-domain-kind="{% if course.domain and not course.domain.is_technical %}management{% else %}technical{% endif %}" data-reveal>
-          <a href="{% url 'portal:course_detail' course.slug %}" class="k-dark-card k-course-card p-4 h-100" data-tilt-card data-shared-course>
+        <div class="col-md-6 col-xl-4 k-domain-grid-item"
+          data-domain-kind="{% if course.domain and not course.domain.is_technical %}management{% else %}technical{% endif %}"
+          data-reveal>
+          <a href="{% url 'portal:course_detail' course.slug %}" class="k-dark-card k-course-card p-4 h-100"
+            data-tilt-card data-shared-course>
             <div>
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <span class="k-course-icon-pill">
                   <i class="fa-solid {{ course.icon_class|default:'fa-cube' }}"></i>
                 </span>
-                <span class="badge rounded-2 px-2 py-1" style="background: rgba(0, 112, 248, 0.18); color: #18B0F8; border: 1px solid rgba(24, 176, 248, 0.35);">
+                <span class="badge rounded-2 px-2 py-1"
+                  style="background: rgba(212, 175, 55, 0.14); color: #E8D8B9; border: 1px solid rgba(232, 216, 185, 0.22);">
                   {{ course.badge_text|default:"Track" }}
                 </span>
               </div>
 
               <h3 class="h5 fw-semibold font-display text-white mb-2">{{ course.title }}</h3>
-              <p class="small mb-3" style="color: rgba(244, 248, 255, 0.78); line-height: 1.6;">{{ course.tagline }}</p>
+              <p class="small mb-3" style="color: rgba(249, 249, 251, 0.72); line-height: 1.6;">{{ course.tagline }}</p>
               <div class="mb-3">
-                <span class="badge rounded-2 px-2 py-1 tabular-nums" style="background: rgba(16, 185, 129, 0.12); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.28); font-size: 0.72rem;">
+                <span class="badge rounded-2 px-2 py-1 tabular-nums"
+                  style="background: rgba(16, 185, 129, 0.12); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.28); font-size: 0.72rem;">
                   <i class="fa-solid fa-users me-1"></i> {{ course.enrolled_count }} Students Enrolled
                 </span>
               </div>
             </div>
 
-            <div class="pt-3 border-top d-flex align-items-center justify-content-between" style="border-color: rgba(220, 231, 245, 0.18) !important;">
-              <span class="small fw-semibold" style="color: #18B0F8;">Explore Curriculum &amp; 3D World</span>
+            <div class="pt-3 border-top d-flex align-items-center justify-content-between"
+              style="border-color: rgba(232, 216, 185, 0.14) !important;">
+              <span class="small fw-semibold" style="color: #E8D8B9;">Explore Curriculum &amp; 3D World</span>
               <i class="fa-solid fa-arrow-right text-white"></i>
             </div>
           </a>
@@ -358,7 +428,7 @@
     </div>
   </section>
 
-  <!-- 7. REVIEWS & FAQ (INK-BLACK #0B0714) -->
+  <!-- 7. REVIEWS & FAQ (INK-BLACK #05070A) -->
   <section id="reviews" class="k-band-dark k-ios-section py-5">
     <div class="container py-5">
       <div class="row g-5">
@@ -376,7 +446,8 @@
                 <i class="fa-solid fa-star"></i>
               </div>
               <p class="small text-white mb-2" style="line-height: 1.7;">"{{ t.quote }}"</p>
-              <div class="small fw-bold" style="color: #18B0F8;">{{ t.name }} <span class="text-white-50 fw-normal">&mdash; {{ t.role }}</span></div>
+              <div class="small fw-bold" style="color: #E8D8B9;">{{ t.name }} <span
+                  class="text-white-50 fw-normal">&mdash; {{ t.role }}</span></div>
             </div>
             {% endfor %}
           </div>
@@ -389,12 +460,16 @@
             {% for f in faqs %}
             <div class="k-dark-card overflow-hidden">
               <h3 class="accordion-header">
-                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %} bg-transparent text-white fw-semibold shadow-none p-4" type="button" data-bs-toggle="collapse" data-bs-target="#faqW{{ forloop.counter }}">
+                <button
+                  class="accordion-button {% if not forloop.first %}collapsed{% endif %} bg-transparent text-white fw-semibold shadow-none p-4"
+                  type="button" data-bs-toggle="collapse" data-bs-target="#faqW{{ forloop.counter }}">
                   {{ f.q }}
                 </button>
               </h3>
-              <div id="faqW{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#korlanceFaq">
-                <div class="accordion-body px-4 pb-4 pt-0 small" style="color: rgba(249, 249, 251, 0.72); line-height: 1.7;">
+              <div id="faqW{{ forloop.counter }}"
+                class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#korlanceFaq">
+                <div class="accordion-body px-4 pb-4 pt-0 small"
+                  style="color: rgba(249, 249, 251, 0.72); line-height: 1.7;">
                   {{ f.a }}
                 </div>
               </div>
@@ -416,13 +491,17 @@
         <div class="row g-5 align-items-start">
           <div class="col-lg-5">
             <div class="k-eyebrow mb-3">Apply Today</div>
-            <h2 class="display-5 fw-semibold font-display mb-3 k-word-reveal" style="color: #172B4D; letter-spacing: -0.02em;">Internship Application</h2>
-            <p style="color: #334155; line-height: 1.75;">
-              Complete the form to reserve your domain counseling slot. Applications save instantly to our database and synchronize with our Google Sheet tracker.
+            <h2 class="display-5 fw-semibold font-display mb-3 k-word-reveal"
+              style="color: #05070A; letter-spacing: -0.02em;">Internship Application</h2>
+            <p style="color: #d6cfc3; line-height: 1.75;">
+              Complete the form to reserve your domain counseling slot. Applications save instantly to our database and
+              synchronize with our Google Sheet tracker.
             </p>
-            <div class="p-4 rounded-3 mt-4" style="background: #F4F8FF; border: 1px solid #DCE7F5;">
-              <div class="fw-semibold mb-1" style="color: #172B4D;">Ready for Immediate Seat Confirmation?</div>
-              <div class="small" style="color: #334155;">Select a course directly from our <a href="{% url 'portal:enroll' %}" class="fw-bold" style="color: #0070F8;">Enrollment Portal</a>.</div>
+            <div class="p-4 rounded-3 mt-4"
+              style="background: rgba(200, 155, 44, 0.05); border: 1px solid rgba(200, 155, 44, 0.16);">
+              <div class="fw-semibold mb-1" style="color: #8A6D1F;">Ready for Immediate Seat Confirmation?</div>
+              <div class="small" style="color: #d6cfc3;">Select a course directly from our <a
+                  href="{% url 'portal:enroll' %}" class="fw-bold" style="color: #C89B2C;">Enrollment Portal</a>.</div>
             </div>
           </div>
 
@@ -501,7 +580,8 @@
               <div id="leadFormSuccess" class="alert alert-success mt-3 d-none py-3 small"></div>
 
               <div class="mt-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <span class="small" style="color: #64748B;"><i class="fa-solid fa-shield-halved me-1"></i> Validated &amp; Spam-Protected</span>
+                <span class="small" style="color: #64748B;"><i class="fa-solid fa-shield-halved me-1"></i> Validated
+                  &amp; Spam-Protected</span>
                 <button type="submit" id="leadSubmitBtn" class="k-cta-btn magnetic-btn">
                   <i class="fa-solid fa-paper-plane"></i> Submit Application
                 </button>
@@ -516,28 +596,30 @@
   <!-- Morph Bridge Off-White -> Dark -->
   <div class="k-bridge-to-dark"></div>
 
-  <!-- 10. FOOTER (FOOTER NAVY #001650 WITH LOGO + TAGLINE + SOCIALS) -->
-  <footer class="py-5 border-top" style="position: relative; z-index: 5; background: #001650; color: #FFFFFF; border-color: rgba(24, 176, 248, 0.25) !important;">
+  <!-- 10. FOOTER (DEEP INK-BLACK WITH LOGO + TAGLINE + SOCIALS) -->
+  <footer class="k-band-dark py-5 border-top" style="border-color: rgba(232, 216, 185, 0.16) !important;">
     <div class="container py-3">
       <div class="row g-4 align-items-center justify-content-between">
         <div class="col-md-6">
           <div class="d-flex align-items-center gap-3 mb-2">
-            <span class="bg-white rounded-3 px-2 py-1 d-inline-block">
-              <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="height: 28px; width: auto; display: block;">
-            </span>
+            <span class="d-inline-flex align-items-center gap-2"><span class="position-relative d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;" aria-hidden="true"><span style="position:absolute;top:2px;left:50%;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;left:3px;width:7px;height:7px;background:#d4af37;transform:rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;right:3px;width:7px;height:7px;background:#fbbf24;transform:rotate(45deg);border-radius:1.5px;"></span></span><span class="fw-bold text-white" style="font-size:1.05rem;letter-spacing:0.06em;line-height:1;">BLUE <span style="color:#d4af37;">ORIGIN</span></span></span>
           </div>
-          <div class="fw-bold font-display text-uppercase" style="letter-spacing: 0.16em; font-size: 0.78rem; color: #18B0F8;">
+          <div class="fw-bold font-display text-uppercase"
+            style="letter-spacing: 0.16em; font-size: 0.78rem; color: #E8D8B9;">
             BUILD TODAY. LEAD TOMORROW.
           </div>
         </div>
 
-        <div class="col-md-6 text-md-end small" style="color: rgba(244, 248, 255, 0.8);">
+        <div class="col-md-6 text-md-end small" style="color: rgba(249, 249, 251, 0.72);">
           <div class="mb-2 d-flex flex-wrap justify-content-md-end gap-3">
-            <a href="mailto:blueoriginhr@gmail.com" class="text-decoration-none text-white-50">blueoriginhr@gmail.com</a>
-            <a href="{% url 'portal:enroll' %}" class="text-decoration-none" style="color: #18B0F8;">Enroll</a>
-            <a href="[LINKEDIN_URL_PLACEHOLDER]" class="text-decoration-none text-white-50"><i class="fa-brands fa-linkedin"></i></a>
-            <a href="[INSTAGRAM_URL_PLACEHOLDER]" class="text-decoration-none text-white-50"><i class="fa-brands fa-instagram"></i></a>
-            <a href="[GITHUB_URL_PLACEHOLDER]" class="text-decoration-none text-white-50"><i class="fa-brands fa-github"></i></a>
+            <a href="mailto:korlancehr@gmail.com" class="text-decoration-none text-white-50">korlancehr@gmail.com</a>
+            <a href="{% url 'portal:enroll' %}" class="text-decoration-none" style="color: #E8D8B9;">Enroll</a>
+            <a href="[LINKEDIN_URL_PLACEHOLDER]" class="text-decoration-none text-white-50"><i
+                class="fa-brands fa-linkedin"></i></a>
+            <a href="[INSTAGRAM_URL_PLACEHOLDER]" class="text-decoration-none text-white-50"><i
+                class="fa-brands fa-instagram"></i></a>
+            <a href="[GITHUB_URL_PLACEHOLDER]" class="text-decoration-none text-white-50"><i
+                class="fa-brands fa-github"></i></a>
           </div>
           <div>&copy; {% now "Y" %} {{ COMPANY_NAME }}. All rights reserved.</div>
         </div>
@@ -551,9 +633,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="/static/js/korlance_hero3d.js?v=7.0" defer></script>
-  <script src="/static/js/korlance_async_mail.js?v=7.0" defer></script>
-  <script src="/static/js/korlance_transitions.js?v=7.0" defer></script>
+  <script src="/static/js/korlance_hero3d.js?v=bo3" defer></script>
+  <script src="/static/js/korlance_async_mail.js?v=5.0" defer></script>
+  <script src="/static/js/korlance_transitions.js?v=bo4" defer></script>
 
   <script>
     (function () {
@@ -609,5 +691,244 @@
       });
     })();
   </script>
+  <!-- Subtle cinematic scroll vignette transition from Hero -> lower pages (replaces harsh border ring) -->
+  <div id="heroPortalZoom" aria-hidden="true"
+    style="position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0; background: linear-gradient(180deg, rgba(5,7,10,0.45) 0%, rgba(5,7,10,0.88) 72%, #05070a 100%); will-change: opacity;"></div>
+
+  <!-- Synced Video Choreography:
+       1. 0.0s -> 2.2s : Pure video, NO text.
+       2. >= 2.2s (after bag throw): First text ("One Living Career Universe...") enters RIGHT -> LEFT as particle dust.
+       3. >= 6.8s (after he sits at desk): Second block (info card + CTA buttons) smoothly fades in.
+       4. Scroll down: Portal zoom transition into lower pages, then regular scrolling. -->
+  <script>
+    (function () {
+      const video = document.getElementById('worldBgVideo');
+      const hero = document.getElementById('hero');
+      const eyebrow = document.getElementById('heroEyebrow');
+      const h1 = document.getElementById('heroHeadline');
+      const canvas = document.getElementById('heroParticleCanvas');
+      const deskBlock = document.getElementById('heroDeskBlock');
+      const portalRing = document.getElementById('heroPortalZoom');
+      if (!video || !h1 || !canvas) return;
+
+      // Always run the explicitly requested choreography synced at 60fps via RAF
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { showAllImmediate(); return; }
+
+      // High-specificity rules so no external CSS/JS can reveal text early
+      if (!document.getElementById('boChoreographyStyles')) {
+        const st = document.createElement('style');
+        st.id = 'boChoreographyStyles';
+        st.textContent = `
+          #heroEyebrow.bo-wait, #heroHeadline.bo-wait, #heroDeskBlock.bo-wait { opacity: 0 !important; }
+          #heroEyebrow.bo-show, #heroHeadline.bo-show, #heroDeskBlock.bo-show { opacity: 1 !important; }
+        `;
+        document.head.appendChild(st);
+      }
+
+      const BAG_THROW_SEC = 2.2;
+      const DESK_SIT_SEC = 8.4;
+      const ASSEMBLE_MS = 1650;
+      let particles = [];
+      let textState = 'hidden'; // hidden | assembling | shown
+      let deskShown = false;
+      let animStart = 0;
+      let rafId = 0;
+
+      let fontsReady = !(document.fonts && document.fonts.ready);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { fontsReady = true; });
+      }
+
+      function sampleHeadlineParticles() {
+        const rect = h1.getBoundingClientRect();
+        const w = Math.max(240, Math.ceil(rect.width + 36));
+        const h = Math.max(100, Math.ceil(rect.height + 36));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext('2d');
+        if (!octx) return [];
+
+        const cs = window.getComputedStyle(h1);
+        const fontSize = parseFloat(cs.fontSize) || 52;
+        const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.06;
+        // Clean geometric grotesque font matching the uploaded reference image
+        octx.font = `${cs.fontWeight || 600} ${fontSize}px "DM Sans", "Space Grotesk", sans-serif`;
+        octx.fillStyle = '#e8d8b9';
+        octx.textBaseline = 'top';
+
+        const words = h1.innerText.trim().split(/\s+/);
+        const maxWidth = rect.width;
+        const lines = [];
+        let cur = '';
+        for (const word of words) {
+          const test = cur ? cur + ' ' + word : word;
+          if (octx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = word;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+
+        lines.forEach((line, idx) => {
+          octx.fillText(line, 12, 18 + idx * lineHeight);
+        });
+
+        const data = octx.getImageData(0, 0, w, h).data;
+        // Lightweight particle count for silky 60fps with zero stutter
+        const step = window.innerWidth < 768 ? 7 : 6;
+        const pts = [];
+
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            if (data[(y * w + x) * 4 + 3] > 120) {
+              // Enter strictly RIGHT -> LEFT as warm champagne-gold & ivory dust
+              const rightOffset = 150 + Math.random() * 210;
+              const yJitter = (Math.random() - 0.5) * 65;
+              const roll = Math.random();
+              const color = roll < 0.42 ? '#f3e6c2' : roll < 0.78 ? '#d4af37' : '#e8d8b9';
+              pts.push({
+                tx: x,
+                ty: y,
+                sx: x + rightOffset,
+                sy: y + yJitter,
+                delay: (1 - x / w) * 0.22 + Math.random() * 0.12,
+                size: 2.2 + Math.random() * 1.4,
+                color,
+              });
+            }
+          }
+        }
+        return pts;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function drawParticles(now) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        ctx.clearRect(0, 0, w, h);
+
+        const rawT = Math.min(1, (now - animStart) / ASSEMBLE_MS);
+        // Smoothly crossfade solid champagne-gold text IN while dust finishes settling (zero jump!)
+        const solidReveal = Math.max(0, Math.min(1, (rawT - 0.52) / 0.42));
+        const dustFade = 1 - Math.max(0, Math.min(1, (rawT - 0.65) / 0.35));
+        if (solidReveal > 0) {
+          h1.classList.remove('bo-wait');
+          h1.style.opacity = solidReveal.toFixed(3);
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const span = Math.max(0.2, 1 - p.delay);
+          const local = Math.max(0, Math.min(1, (rawT - p.delay) / span));
+          const e = easeOutCubic(local);
+          const x = p.sx + (p.tx - p.sx) * e;
+          const y = p.sy + (p.ty - p.sy) * e;
+          ctx.globalAlpha = (0.15 + 0.85 * e) * dustFade;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(x, y, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+
+        if (rawT < 1 && textState === 'assembling') {
+          rafId = requestAnimationFrame(drawParticles);
+        } else if (textState === 'assembling') {
+          textState = 'shown';
+          h1.style.opacity = '1';
+          h1.classList.add('bo-show');
+          canvas.style.opacity = '0';
+          ctx.clearRect(0, 0, w, h);
+        }
+      }
+
+      function resetAll() {
+        cancelAnimationFrame(rafId);
+        textState = 'hidden';
+        deskShown = false;
+        if (eyebrow) { eyebrow.classList.add('bo-wait'); eyebrow.classList.remove('bo-show'); eyebrow.style.transform = 'translateX(36px)'; }
+        h1.classList.add('bo-wait'); h1.classList.remove('bo-show');
+        canvas.style.opacity = '0';
+        if (deskBlock) { deskBlock.classList.add('bo-wait'); deskBlock.classList.remove('bo-show'); deskBlock.style.transform = 'translateY(24px)'; }
+      }
+
+      function showAllImmediate() {
+        if (eyebrow) { eyebrow.classList.remove('bo-wait'); eyebrow.classList.add('bo-show'); eyebrow.style.transform = 'translateX(0)'; }
+        h1.classList.remove('bo-wait'); h1.classList.add('bo-show');
+        canvas.style.opacity = '0';
+        if (deskBlock) { deskBlock.classList.remove('bo-wait'); deskBlock.classList.add('bo-show'); deskBlock.style.transform = 'translateY(0)'; }
+      }
+
+      function startFirstText() {
+        if (textState !== 'hidden') return;
+        if (!fontsReady) return;
+        if (eyebrow) { eyebrow.classList.remove('bo-wait'); eyebrow.classList.add('bo-show'); eyebrow.style.transform = 'translateX(0)'; }
+        particles = sampleHeadlineParticles();
+        if (!particles.length) {
+          h1.classList.remove('bo-wait'); h1.classList.add('bo-show');
+          textState = 'shown';
+          return;
+        }
+        textState = 'assembling';
+        animStart = performance.now();
+        canvas.style.opacity = '1';
+        rafId = requestAnimationFrame(drawParticles);
+      }
+
+      function showSecondBlock() {
+        if (deskShown) return;
+        deskShown = true;
+        if (deskBlock) { deskBlock.classList.remove('bo-wait'); deskBlock.classList.add('bo-show'); deskBlock.style.transform = 'translateY(0)'; }
+      }
+
+      // Start completely clean with zero text
+      resetAll();
+
+      // 60fps precise sync with video playback loop
+      function pollVideo() {
+        const t = video.currentTime || 0;
+        if (t < 1.0 && (textState !== 'hidden' || deskShown)) {
+          resetAll();
+        } else {
+          if (t >= BAG_THROW_SEC && textState === 'hidden') startFirstText();
+          if (t >= DESK_SIT_SEC && !deskShown) showSecondBlock();
+        }
+        requestAnimationFrame(pollVideo);
+      }
+      requestAnimationFrame(pollVideo);
+
+      // Smooth Framer/Apple-style depth transition exiting Hero -> lower pages
+      if (hero && portalRing) {
+        const heroInner = hero.querySelector('.container');
+        window.addEventListener('scroll', function () {
+          const heroH = hero.offsetHeight || window.innerHeight;
+          const y = window.scrollY || 0;
+          const p = Math.max(0, Math.min(1, y / (heroH * 0.9)));
+          const eased = p * p * (3 - 2 * p);
+
+          video.style.transform = `translateZ(0) scale(${(1 + eased * 0.08).toFixed(4)})`;
+          video.style.opacity = (1 - eased * 0.55).toFixed(3);
+          portalRing.style.opacity = (eased * 0.95).toFixed(3);
+
+          if (heroInner) {
+            heroInner.style.transform = `translate3d(0, ${(eased * -42).toFixed(1)}px, 0)`;
+            heroInner.style.opacity = (1 - eased * 0.9).toFixed(3);
+          }
+        }, { passive: true });
+      }
+    })();
+  </script>
 </body>
+
 </html>

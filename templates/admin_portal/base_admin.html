@@ -24,6 +24,7 @@
   <!-- BLUE ORIGIN Styles -->
   <link rel="stylesheet" href="/static/css/korlance.css?v=7.0">
   <link rel="stylesheet" href="/static/css/korlance_admin.css?v=1.1">
+  <link rel="stylesheet" href="/static/css/blue_origin_theme.css?v=2.6">
   {% block extra_css %}{% endblock %}
   {% block extra_head %}{% endblock %}
 </head>
@@ -48,7 +49,7 @@
     <!-- Sidebar -->
     <aside class="admin-sidebar" id="adminSidebar">
       <div class="admin-sidebar-header d-flex align-items-center justify-content-between">
-        <img src="/static/images/korlance_logo_light.png" alt="{{ COMPANY_NAME }}" style="max-height: 36px; width: auto;">
+        <a href="{% url 'admin_dashboard:dashboard' %}" class="text-decoration-none d-inline-flex align-items-center gap-2"><span class="position-relative d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px;" aria-hidden="true"><span style="position:absolute; top:2px; left:50%; width:7px; height:7px; background:#fff; transform:translateX(-50%) rotate(45deg); border-radius:1.5px;"></span><span style="position:absolute; bottom:3px; left:3px; width:7px; height:7px; background:#d4af37; transform:rotate(45deg); border-radius:1.5px;"></span><span style="position:absolute; bottom:3px; right:3px; width:7px; height:7px; background:#fbbf24; transform:rotate(45deg); border-radius:1.5px;"></span></span><span class="fw-bold text-white" style="font-size: 0.98rem; letter-spacing: 0.06em;">BLUE <span style="color:#d4af37;">ORIGIN</span></span></a>
         <button type="button" class="btn btn-sm btn-outline-light d-lg-none" id="sidebarCloseBtn" title="Close Menu">
           <i class="fa-solid fa-arrow-left"></i>
         </button>
@@ -158,7 +159,7 @@
 
       <!-- Mobile Header with Sidebar Toggle Arrow/Button -->
       <div class="admin-mobile-header d-lg-none d-flex align-items-center justify-content-between p-2 mb-3 rounded"
-        style="background: #001650; color: #F8FAFC; border: 1px solid #002080;">
+        style="background: #0F172A; color: #F8FAFC; border: 1px solid #1E293B;">
         <button type="button" class="btn btn-sm text-white border-0" id="sidebarToggleBtn" title="Open Navigation Menu">
           <i class="fa-solid fa-bars fa-lg"></i>
         </button>
@@ -365,7 +366,7 @@
   </div>
 
   <script src="/static/js/korlance_async_mail.js?v=5.1"></script>
-  <script src="/static/js/korlance_transitions.js?v=5.0"></script>
+  <script src="/static/js/korlance_transitions.js?v=bo4"></script>
   <script>
     (function () {
       var POLL_URL = "{% url 'admin_dashboard:api_pending_approvals' %}";

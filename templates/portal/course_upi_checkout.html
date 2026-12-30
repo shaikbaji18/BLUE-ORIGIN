@@ -27,7 +27,7 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .pg-left {
-    background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+    background: linear-gradient(160deg, #0f172a 0%, #0B0F14 55%, #131922 100%);
     color: #f8fafc;
     padding: clamp(22px, 4vw, 34px) clamp(18px, 3vw, 28px);
     display: flex;
@@ -75,7 +75,7 @@
   .pg-method-btn {
     border: 1px solid #e2e8f0;
     background: #f8fafc;
-    color: #334155;
+    color: #d6cfc3;
     border-radius: 8px;
     padding: 8px 12px;
     min-height: 38px;
@@ -158,7 +158,7 @@
     border: 1px solid #e2e8f0;
     font-size: 0.74rem;
     font-weight: 600;
-    color: #334155;
+    color: #d6cfc3;
   }
   .pg-upi-bar {
     display: flex;
@@ -274,7 +274,7 @@
 
 <div class="pg-init-overlay" id="pgInitOverlay">
   <div class="spinner-border text-info mb-3" style="width: 2.6rem; height: 2.6rem;" role="status"></div>
-  <div class="fw-bold fs-5 mb-1">BLUE ORIGIN PVT LTD</div>
+  <div class="fw-bold fs-5 mb-1">KORLANCE PVT LTD</div>
   <div class="small text-white-50">Securing your enrollment checkout...</div>
 </div>
 
@@ -285,7 +285,7 @@
       <div>
         <div class="pg-brand-badge mb-4">
           <i class="fa-solid fa-shield-check text-info"></i>
-          <span>BLUE ORIGIN PVT LTD</span>
+          <span>KORLANCE PVT LTD</span>
         </div>
 
         <div class="small text-uppercase text-white-50 fw-semibold mb-1">Payable Now</div>
@@ -433,7 +433,7 @@
 
         <div class="mb-3 d-lg-none">
           <div class="d-grid gap-2 mb-2">
-            <a href="{{ qr_data_uri }}" download="BLUE_ORIGIN_UPI_QR.png" class="btn btn-primary btn-lg fw-bold" style="background: #2563eb; border-color: #2563eb;">
+            <a href="{{ qr_data_uri }}" download="KORLANCE_UPI_QR.png" class="btn btn-primary btn-lg fw-bold" style="background: #2563eb; border-color: #2563eb;">
               <i class="fa-solid fa-download me-2"></i>Save QR to Gallery &amp; Scan (₹{{ upi_amount }})
             </a>
           </div>
@@ -553,7 +553,7 @@
     <div class="pg-coin-stage"><div class="pg-coin-3d"><i class="fa-solid fa-check"></i></div></div>
     <h4 class="fw-bold text-success mb-1" id="pgSuccessTitle">Enrollment Confirmed!</h4>
     <p class="text-muted small mb-3">
-      We received <strong>₹{{ upi_amount }}</strong> for <strong>BLUE ORIGIN PVT LTD</strong>.<br>
+      We received <strong>₹{{ upi_amount }}</strong> for <strong>KORLANCE PVT LTD</strong>.<br>
       <span id="pgSuccessUtr" class="font-monospace text-dark"></span>
     </p>
     <div class="alert alert-success py-2 small fw-semibold mb-3">

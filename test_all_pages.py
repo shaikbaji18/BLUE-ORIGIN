@@ -47,7 +47,8 @@ def test_all():
     # Verify BLUE ORIGIN brand, palette & 3D hooks appear on /homepage/
     home_html = c.get('/homepage/').content.decode('utf-8', errors='ignore')
     assert 'BLUE ORIGIN PRIVATE LIMITED' in home_html, 'Missing BLUE ORIGIN brand on homepage!'
-    assert '#001650' in home_html, 'Missing Footer Navy #001650 on homepage!'
+    assert 'blue_origin_theme.css' in home_html, 'Missing BLUE ORIGIN theme CSS on homepage!'
+    assert 'korlance_vision.mp4' in home_html, 'Missing hero video on homepage!'
     assert 'korlance_hero3d.js' in home_html and 'korlance_transitions.js' in home_html
 
     s = Student.objects.first()

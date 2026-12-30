@@ -9,7 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/css/korlance_3d.css?v=6.0">
+  <link rel="stylesheet" href="/static/css/korlance_3d.css?v=bo3">
+  <link rel="stylesheet" href="/static/css/blue_origin_theme.css?v=2.6">
 </head>
 <body class="korlance-world-body">
 
@@ -24,7 +25,7 @@
 
   <!-- Dedicated Single Pause/Play Button -->
   <div class="k-ios-player-pill">
-    <button type="button" id="bgMotionToggleBtn" class="btn btn-sm rounded-circle text-white d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: linear-gradient(135deg, #002080, #18B0F8); border: 1px solid rgba(220, 231, 245, 0.55);" aria-label="Pause 3D motion" title="Pause / Play 3D animation">
+    <button type="button" id="bgMotionToggleBtn" class="btn btn-sm rounded-circle text-white d-inline-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: linear-gradient(135deg, #8A6D1F, #D4AF37); border: 1px solid rgba(232, 216, 185, 0.55);" aria-label="Pause 3D motion" title="Pause / Play 3D animation">
       <i class="fa-solid fa-pause"></i>
     </button>
   </div>
@@ -33,9 +34,7 @@
   <header class="k-world-header">
     <div class="d-flex align-items-center justify-content-between gap-2">
       <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-3 text-decoration-none">
-        <span class="bg-white rounded-3 px-2 py-1 d-inline-block shadow-sm">
-          <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="height: 30px; width: auto; display: block;">
-        </span>
+        <span class="d-inline-flex align-items-center gap-2"><span class="position-relative d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;" aria-hidden="true"><span style="position:absolute;top:2px;left:50%;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;left:3px;width:7px;height:7px;background:#d4af37;transform:rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;right:3px;width:7px;height:7px;background:#fbbf24;transform:rotate(45deg);border-radius:1.5px;"></span></span><span class="fw-bold text-white" style="font-size:1.05rem;letter-spacing:0.06em;line-height:1;">BLUE <span style="color:#d4af37;">ORIGIN</span></span></span>
       </a>
       <div class="d-flex align-items-center gap-2">
         <a href="{% url 'home' %}" class="k-ghost-btn py-2 px-3" style="font-size: 0.82rem;">
@@ -52,10 +51,10 @@
     <div class="container">
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
         <div>
-          <div class="k-eyebrow mb-3" style="background: rgba(0, 112, 248, 0.22); border: 1px solid rgba(220, 231, 245, 0.32); color: #DCE7F5;">
+          <div class="k-eyebrow mb-3" style="background: rgba(200, 155, 44, 0.22); border: 1px solid rgba(232, 216, 185, 0.32); color: #E8D8B9;">
             All {{ courses|length }} Specialization Domains
           </div>
-          <h1 class="display-4 fw-bold font-display mb-2 text-white">Explore All Blue Origin Domains</h1>
+          <h1 class="display-4 fw-bold font-display mb-2 text-white">Explore All Korlance Domains</h1>
           <p class="mb-0" style="color: rgba(249, 249, 251, 0.74);">
             Browse technical and growth cohorts across our complete domain ecosystem.
           </p>
@@ -63,7 +62,7 @@
 
         <div class="d-flex flex-wrap align-items-center gap-2">
           <div class="input-group" style="max-width: 240px;">
-            <span class="input-group-text border-0" style="background: rgba(19, 12, 36, 0.88); color: #DCE7F5;">
+            <span class="input-group-text border-0" style="background: rgba(19, 12, 36, 0.88); color: #E8D8B9;">
               <i class="fa-solid fa-search"></i>
             </span>
             <input type="text" id="allDomainsSearchInput" class="form-control k-dark-input py-2" placeholder="Search domain...">
@@ -83,7 +82,7 @@
                 <span class="k-course-icon-pill">
                   <i class="fa-solid {{ course.icon_class|default:'fa-cube' }}"></i>
                 </span>
-                <span class="badge rounded-pill px-3 py-1" style="background: rgba(24, 176, 248, 0.16); color: #DCE7F5; border: 1px solid rgba(220, 231, 245, 0.3);">
+                <span class="badge rounded-pill px-3 py-1" style="background: rgba(212, 175, 55, 0.16); color: #E8D8B9; border: 1px solid rgba(232, 216, 185, 0.3);">
                   {{ course.badge_text|default:"Track" }}
                 </span>
               </div>
@@ -97,8 +96,8 @@
               </div>
             </div>
 
-            <div class="pt-3 border-top d-flex align-items-center justify-content-between" style="border-color: rgba(220, 231, 245, 0.16) !important;">
-              <span class="small fw-bold" style="color: #DCE7F5;">Explore Curriculum &amp; 3D World</span>
+            <div class="pt-3 border-top d-flex align-items-center justify-content-between" style="border-color: rgba(232, 216, 185, 0.16) !important;">
+              <span class="small fw-bold" style="color: #E8D8B9;">Explore Curriculum &amp; 3D World</span>
               <i class="fa-solid fa-arrow-right text-white"></i>
             </div>
           </a>
@@ -113,8 +112,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="/static/js/korlance_hero3d.js?v=5.0" defer></script>
-  <script src="/static/js/korlance_transitions.js?v=5.0" defer></script>
+  <script src="/static/js/korlance_hero3d.js?v=bo3" defer></script>
+  <script src="/static/js/korlance_transitions.js?v=bo4" defer></script>
   <script>
     (function () {
       const searchInput = document.getElementById('allDomainsSearchInput');

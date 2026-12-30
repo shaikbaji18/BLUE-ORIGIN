@@ -1,48 +1,49 @@
 /* ============================================================================
-   BLUE ORIGIN Admin Portal Stylesheet (Deep Navy & Electric Blue SaaS Theme)
+   KORLANCE Admin Portal Stylesheet (Slate & Cobalt SaaS Theme)
    Strictly scoped to body.korlance-admin-shell and body.admin-login-body
+   so public portal & student examination views keep their brand palette.
    ============================================================================ */
 
 body.korlance-admin-shell,
 body.admin-login-body {
-  /* Dedicated SaaS Admin Tokens matching BLUE ORIGIN 10-Color Palette */
-  --adm-sidebar-bg: #001650;
-  --adm-sidebar-hover: #002080;
-  --adm-sidebar-border: rgba(24, 176, 248, 0.22);
-  --adm-bg: #F4F8FF;
+  /* Dedicated SaaS Admin Tokens */
+  --adm-sidebar-bg: #0F172A;
+  --adm-sidebar-hover: #1E293B;
+  --adm-sidebar-border: #1E293B;
+  --adm-bg: #F8FAFC;
   --adm-surface: #FFFFFF;
-  --adm-surface-subtle: #F4F8FF;
-  --adm-border: #DCE7F5;
-  --adm-border-strong: #CBD9ED;
-  --adm-accent: #0070F8;
-  --adm-accent-hover: #0056D6;
-  --adm-accent-soft: #F4F8FF;
-  --adm-text: #172B4D;
-  --adm-text-muted: #334155;
+  --adm-surface-subtle: #F1F5F9;
+  --adm-border: #E2E8F0;
+  --adm-border-strong: #CBD5E1;
+  --adm-accent: #2563EB;
+  --adm-accent-hover: #1D4ED8;
+  --adm-accent-soft: #EFF6FF;
+  --adm-text: #0F172A;
+  --adm-text-muted: #64748B;
   --adm-success: #059669;
   --adm-warning: #D97706;
   --adm-danger: #DC2626;
-  --adm-info: #18B0F8;
+  --adm-info: #0284C7;
 
-  /* Map inherited korlance.css custom properties cleanly to BLUE ORIGIN */
-  --primary-purple: #002080;
-  --deep-purple: #001650;
-  --accent-lavender: #18B0F8;
-  --light-lavender: #F4F8FF;
-  --bg-color: #FFFFFF;
+  /* Map inherited korlance.css custom properties cleanly to Slate & Cobalt */
+  --primary-purple: #2563EB;
+  --deep-purple: #1D4ED8;
+  --accent-lavender: #3B82F6;
+  --light-lavender: #EFF6FF;
+  --bg-color: #F8FAFC;
   --card-bg: #FFFFFF;
-  --main-text: #172B4D;
-  --secondary-text: #334155;
-  --border-color: #DCE7F5;
-  --shadow-sm: 0 1px 2px rgba(0, 32, 128, 0.05);
-  --shadow-md: 0 4px 12px rgba(0, 32, 128, 0.08);
-  --shadow-lg: 0 12px 28px rgba(0, 32, 128, 0.12);
+  --main-text: #0F172A;
+  --secondary-text: #64748B;
+  --border-color: #E2E8F0;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.1);
 
   /* Align Bootstrap 5 primary tokens */
-  --bs-primary: #0070F8;
-  --bs-primary-rgb: 0, 112, 248;
-  --bs-link-color: #0070F8;
-  --bs-link-hover-color: #0056D6;
+  --bs-primary: #2563EB;
+  --bs-primary-rgb: 37, 99, 235;
+  --bs-link-color: #2563EB;
+  --bs-link-hover-color: #1D4ED8;
 
   background-color: var(--adm-bg);
   color: var(--adm-text);

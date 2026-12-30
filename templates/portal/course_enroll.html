@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/static/css/korlance_3d.css?v=6.0">
+  <link rel="stylesheet" href="/static/css/korlance_3d.css?v=bo3">
   <style>
     /* Minimal, Eye-Catching Custom Searchable Dropdown (Zero Duration Shown) */
     .k-program-dropdown {
@@ -21,20 +21,20 @@
       padding: 0.95rem 1.15rem;
       border-radius: 12px;
       background: rgba(19, 12, 36, 0.92);
-      border: 1px solid rgba(220, 231, 245, 0.26);
-      color: #FFFFFF;
+      border: 1px solid rgba(232, 216, 185, 0.26);
+      color: #F9F9FB;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(0, 22, 80, 0.42);
+      box-shadow: 0 10px 26px rgba(5, 7, 10, 0.42);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
     .k-program-trigger:hover, .k-program-trigger.is-open {
-      border-color: #18B0F8;
+      border-color: #D4AF37;
       background: rgba(27, 17, 50, 0.96);
-      box-shadow: 0 0 0 3px rgba(24, 176, 248, 0.22), 0 14px 32px rgba(0, 22, 80, 0.5);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22), 0 14px 32px rgba(5, 7, 10, 0.5);
     }
     .k-program-trigger .k-caret {
       transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
@@ -50,7 +50,7 @@
       z-index: 50;
       border-radius: 14px;
       background: rgba(13, 8, 26, 0.98);
-      border: 1px solid rgba(220, 231, 245, 0.24);
+      border: 1px solid rgba(232, 216, 185, 0.24);
       box-shadow: 0 22px 54px rgba(3, 1, 10, 0.8);
       backdrop-filter: blur(22px);
       padding: 0.75rem;
@@ -74,7 +74,7 @@
       padding-right: 4px;
     }
     .k-program-list::-webkit-scrollbar { width: 5px; }
-    .k-program-list::-webkit-scrollbar-thumb { background: rgba(24, 176, 248, 0.55); border-radius: 999px; }
+    .k-program-list::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.55); border-radius: 999px; }
     .k-program-option {
       width: 100%;
       text-align: left;
@@ -91,22 +91,23 @@
       transition: background 0.16s ease, border-color 0.16s ease;
     }
     .k-program-option:hover {
-      background: rgba(24, 176, 248, 0.16);
+      background: rgba(212, 175, 55, 0.16);
       color: #FFFFFF;
     }
     .k-program-option.is-selected {
-      background: rgba(0, 112, 248, 0.28);
-      border-color: rgba(220, 231, 245, 0.42);
+      background: rgba(200, 155, 44, 0.28);
+      border-color: rgba(232, 216, 185, 0.42);
       color: #FFFFFF;
     }
   </style>
+  <link rel="stylesheet" href="/static/css/blue_origin_theme.css?v=2.6">
 </head>
 <body class="korlance-world-body">
   <canvas id="worldCanvas" aria-hidden="true"></canvas>
   <div class="k-world-rays"></div>
   <div class="k-grain-overlay"></div>
   <div class="k-ios-player-pill d-none d-md-inline-flex">
-    <button type="button" id="bgMotionToggleBtn" class="btn btn-sm rounded-circle text-white d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: #0070F8; border: 1px solid rgba(220, 231, 245, 0.35);" aria-label="Pause background 3D motion">
+    <button type="button" id="bgMotionToggleBtn" class="btn btn-sm rounded-circle text-white d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; background: #C89B2C; border: 1px solid rgba(232, 216, 185, 0.35);" aria-label="Pause background 3D motion">
       <i class="fa-solid fa-pause"></i>
     </button>
   </div>
@@ -115,9 +116,7 @@
   <header class="k-world-header">
     <div class="d-flex align-items-center justify-content-between">
       <a href="{% url 'home' %}" class="d-inline-flex align-items-center gap-3 text-decoration-none">
-        <span class="bg-white rounded-3 px-2 py-1 d-inline-flex align-items-center">
-          <img src="{{ LOGO_PNG }}" alt="{{ COMPANY_NAME }}" style="height: 28px; object-fit: contain;">
-        </span>
+        <span class="d-inline-flex align-items-center gap-2"><span class="position-relative d-inline-flex align-items-center justify-content-center" style="width:24px;height:24px;" aria-hidden="true"><span style="position:absolute;top:2px;left:50%;width:7px;height:7px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;left:3px;width:7px;height:7px;background:#d4af37;transform:rotate(45deg);border-radius:1.5px;"></span><span style="position:absolute;bottom:3px;right:3px;width:7px;height:7px;background:#fbbf24;transform:rotate(45deg);border-radius:1.5px;"></span></span><span class="fw-bold text-white" style="font-size:1.05rem;letter-spacing:0.06em;line-height:1;">BLUE <span style="color:#d4af37;">ORIGIN</span></span></span>
       </a>
       <a href="{% url 'home' %}" class="k-ghost-btn py-2 px-3" style="font-size: 0.85rem;">
         <i class="fa-solid fa-arrow-left"></i> Back to Home
@@ -127,7 +126,7 @@
 
   <main class="container py-5 position-relative" style="z-index: 5; padding-top: 7.5rem !important; max-width: 860px;">
     <div class="text-center mb-4">
-      <div class="k-eyebrow mb-3" style="background: rgba(0, 112, 248, 0.22); border: 1px solid rgba(220, 231, 245, 0.35); color: #DCE7F5;">Program Enrollment Request</div>
+      <div class="k-eyebrow mb-3" style="background: rgba(200, 155, 44, 0.22); border: 1px solid rgba(232, 216, 185, 0.35); color: #E8D8B9;">Program Enrollment Request</div>
       <h1 class="display-5 fw-bold font-display k-text-gradient mb-2">Enroll in Your Program</h1>
       <p style="color: rgba(249, 249, 251, 0.72);">Select Program &rarr; Student Details &rarr; Submit Request (Online Payments Opening Soon)</p>
     </div>
@@ -135,7 +134,7 @@
     <div class="k-dark-card p-4 p-md-5">
       <!-- 1. Minimal Eye-Catching Searchable Program Dropdown (No Duration Mentioned) -->
       <div class="mb-4">
-        <label class="form-label small fw-bold text-uppercase mb-2" style="color: #DCE7F5; letter-spacing: 0.1em;">
+        <label class="form-label small fw-bold text-uppercase mb-2" style="color: #E8D8B9; letter-spacing: 0.1em;">
           1. Choose Program / Domain
         </label>
         <div class="k-program-dropdown" id="programDropdownWrap">
@@ -148,12 +147,12 @@
                 <div class="fw-bold text-white text-truncate" id="triggerCourseTitle" style="font-size: 1.02rem;">
                   {% if selected_course %}{{ selected_course.title }}{% else %}Select a Program{% endif %}
                 </div>
-                <div class="small text-truncate" id="triggerCourseTagline" style="color: #DCE7F5; font-size: 0.78rem;">
+                <div class="small text-truncate" id="triggerCourseTagline" style="color: #E8D8B9; font-size: 0.78rem;">
                   {% if selected_course %}{{ selected_course.badge_text|default:"Industry Track" }}{% endif %}
                 </div>
               </div>
             </div>
-            <i class="fa-solid fa-chevron-down k-caret" style="color: #DCE7F5;"></i>
+            <i class="fa-solid fa-chevron-down k-caret" style="color: #E8D8B9;"></i>
           </button>
 
           <div id="courseDropdownMenu" class="k-program-menu">
@@ -169,10 +168,10 @@
                 data-course-original-price="{{ course.original_price|floatformat:0|default:'7999' }}"
                 data-course-price="{{ course.price|floatformat:0 }}">
                 <div class="d-flex align-items-center gap-2 text-truncate">
-                  <i class="fa-solid {{ course.icon_class|default:'fa-cube' }}" style="color: #DCE7F5; width: 18px;"></i>
+                  <i class="fa-solid {{ course.icon_class|default:'fa-cube' }}" style="color: #E8D8B9; width: 18px;"></i>
                   <span class="fw-semibold text-truncate">{{ course.title }}</span>
                 </div>
-                <span class="badge rounded-pill flex-shrink-0" style="background: rgba(24, 176, 248, 0.22); color: #DCE7F5; font-size: 0.68rem;">{{ course.badge_text|default:"Track" }}</span>
+                <span class="badge rounded-pill flex-shrink-0" style="background: rgba(212, 175, 55, 0.22); color: #E8D8B9; font-size: 0.68rem;">{{ course.badge_text|default:"Track" }}</span>
               </button>
               {% endfor %}
             </div>
@@ -181,32 +180,32 @@
       </div>
 
       <!-- Checkout Summary Box (Actual Price ₹7,999 + Variation by Requirements & College Collaborations) -->
-      <div class="p-3 px-4 rounded-4 mb-4" style="background: linear-gradient(135deg, rgba(0, 32, 128, 0.45), rgba(0, 112, 248, 0.28)); border: 1px solid rgba(220, 231, 245, 0.35);">
+      <div class="p-3 px-4 rounded-4 mb-4" style="background: linear-gradient(135deg, rgba(138, 109, 31, 0.45), rgba(200, 155, 44, 0.28)); border: 1px solid rgba(232, 216, 185, 0.35);">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
           <div>
-            <div class="small" style="color: #DCE7F5;">Checkout Program</div>
+            <div class="small" style="color: #E8D8B9;">Checkout Program</div>
             <div class="fw-bold text-white fs-5" id="summaryCourseTitle">{% if selected_course %}{{ selected_course.title }}{% endif %}</div>
           </div>
           <div class="text-md-end">
-            <div class="small" style="color: #DCE7F5;">
+            <div class="small" style="color: #E8D8B9;">
               Actual Fee: <span class="text-decoration-line-through text-white-50 fw-semibold" id="summaryActualPrice">&#8377;{% if selected_course %}{{ selected_course.original_price|floatformat:0|default:"7999" }}{% else %}7999{% endif %}</span>
               &bull; Payable Program Fee
             </div>
             <div class="h3 fw-bold text-success font-display mb-0" id="summaryCoursePrice">&#8377;{% if selected_course %}{{ selected_course.price|floatformat:0 }}{% endif %}</div>
           </div>
         </div>
-        <div class="small mt-2 pt-2 border-top" style="border-color: rgba(220, 231, 245, 0.2) !important; color: rgba(249, 249, 251, 0.78); font-size: 0.78rem;">
-          <i class="fa-solid fa-circle-info me-1" style="color: #DCE7F5;"></i>
+        <div class="small mt-2 pt-2 border-top" style="border-color: rgba(232, 216, 185, 0.2) !important; color: rgba(249, 249, 251, 0.78); font-size: 0.78rem;">
+          <i class="fa-solid fa-circle-info me-1" style="color: #E8D8B9;"></i>
           Actual internship price is <strong>&#8377;7,999</strong> (varies depending on program requirements and college collaborations).
-          <strong>50%</strong> is paid by BLUE ORIGIN Pvt Ltd and <strong>50%</strong> is your refundable payable share; the remaining balance is debited in your <strong>first month's stipend (&#8377;15,000/-)</strong>.
+          <strong>50%</strong> is paid by KORLANCE Pvt Ltd and <strong>50%</strong> is your refundable payable share; the remaining balance is debited in your <strong>first month's stipend (&#8377;15,000/-)</strong>.
           Get a <strong>PPO (Pre-Placement Offer) with our 32+ collaborated companies</strong> and receive <strong>direct referrals from those companies</strong>.
           Official <strong>Offer Letter</strong> is issued after payment and slot completion.
-          <a href="mailto:{{ support_email }}?subject=Blue Origin%20Payment%20%26%20Tools%20Query" class="text-white text-decoration-underline ms-1">Have doubts? Raise a query anytime</a>.
+          <a href="mailto:{{ support_email }}?subject=Korlance%20Payment%20%26%20Tools%20Query" class="text-white text-decoration-underline ms-1">Have doubts? Raise a query anytime</a>.
         </div>
       </div>
 
       <!-- Domain Enterprise Paid Tools (5 Shown + All 10 Expandable, Synced with Dropdown) -->
-      <div class="p-3 px-4 rounded-3 mb-4" style="background: rgba(15, 10, 30, 0.75); border: 1px solid rgba(220, 231, 245, 0.22);">
+      <div class="p-3 px-4 rounded-3 mb-4" style="background: rgba(15, 10, 30, 0.75); border: 1px solid rgba(232, 216, 185, 0.22);">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
           <div>
             <div class="fw-semibold text-white small">Trending Market Enterprise Paid Tools (<span id="toolsDomainLabel">{{ selected_tools.domain_short }}</span>)</div>
@@ -219,7 +218,7 @@
         <div class="table-responsive mb-2">
           <table class="table table-dark table-sm align-middle mb-0" style="font-size: 0.78rem; --bs-table-bg: transparent;">
             <thead>
-              <tr class="text-white-50 border-bottom" style="border-color: rgba(196,181,253,0.18) !important;">
+              <tr class="text-white-50 border-bottom" style="border-color: rgba(232,216,185,0.18) !important;">
                 <th>Tool</th>
                 <th>Enterprise Usage</th>
                 <th class="text-end">Monthly</th>
@@ -232,13 +231,13 @@
                 <td class="fw-semibold text-white">{{ t.name }}</td>
                 <td class="text-white-50">{{ t.use_case }}</td>
                 <td class="text-end">&#8377;{{ t.monthly_inr }}</td>
-                <td class="text-end" style="color: #DCE7F5;">&#8377;{{ t.yearly_inr }}</td>
+                <td class="text-end" style="color: #E8D8B9;">&#8377;{{ t.yearly_inr }}</td>
               </tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top" style="border-color: rgba(220, 231, 245, 0.14) !important;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top" style="border-color: rgba(232, 216, 185, 0.14) !important;">
           <button type="button" class="btn btn-sm btn-outline-light py-1 px-2" style="font-size: 0.74rem;" data-bs-toggle="collapse" data-bs-target="#enrollAll10ToolsCollapse">
             View All 10 Domain Paid Tools
           </button>
@@ -257,7 +256,7 @@
                   <td>{{ t.index }}. {{ t.name }}</td>
                   <td class="text-white-50">{{ t.use_case }}</td>
                   <td class="text-end">&#8377;{{ t.monthly_inr }}/mo</td>
-                  <td class="text-end" style="color: #DCE7F5;">&#8377;{{ t.yearly_inr }}/yr</td>
+                  <td class="text-end" style="color: #E8D8B9;">&#8377;{{ t.yearly_inr }}/yr</td>
                 </tr>
                 {% endfor %}
               </tbody>
@@ -305,7 +304,7 @@
           </div>
         </div>
 
-        <div class="mt-3 p-3 rounded-3 small" style="background: rgba(0, 112, 248, 0.16); border: 1px solid rgba(220, 231, 245, 0.28); color: #DCE7F5;">
+        <div class="mt-3 p-3 rounded-3 small" style="background: rgba(200, 155, 44, 0.16); border: 1px solid rgba(232, 216, 185, 0.28); color: #F3E6C2;">
           <i class="fa-solid fa-circle-info me-1"></i>
           <strong>Online Payments Opening Soon:</strong> We will accept direct payments on this enrollment page in the future. Submit your details below to register your interest — our admissions team will email your official offer &amp; payment link directly after evaluation.
         </div>
@@ -347,7 +346,7 @@
             const c1 = document.createElement('td'); c1.className = 'fw-semibold text-white'; c1.textContent = t.name;
             const c2 = document.createElement('td'); c2.className = 'text-white-50'; c2.textContent = t.use_case;
             const c3 = document.createElement('td'); c3.className = 'text-end'; c3.textContent = `\u20B9${t.monthly_inr}`;
-            const c4 = document.createElement('td'); c4.className = 'text-end'; c4.style.color = '#DCE7F5'; c4.textContent = `\u20B9${t.yearly_inr}`;
+            const c4 = document.createElement('td'); c4.className = 'text-end'; c4.style.color = '#E8D8B9'; c4.textContent = `\u20B9${t.yearly_inr}`;
             tr.append(c1, c2, c3, c4);
             tbody5.appendChild(tr);
           });
@@ -359,7 +358,7 @@
             const c1 = document.createElement('td'); c1.textContent = `${t.index}. ${t.name}`;
             const c2 = document.createElement('td'); c2.className = 'text-white-50'; c2.textContent = t.use_case;
             const c3 = document.createElement('td'); c3.className = 'text-end'; c3.textContent = `\u20B9${t.monthly_inr}/mo`;
-            const c4 = document.createElement('td'); c4.className = 'text-end'; c4.style.color = '#DCE7F5'; c4.textContent = `\u20B9${t.yearly_inr}/yr`;
+            const c4 = document.createElement('td'); c4.className = 'text-end'; c4.style.color = '#E8D8B9'; c4.textContent = `\u20B9${t.yearly_inr}/yr`;
             tr.append(c1, c2, c3, c4);
             tbody10.appendChild(tr);
           });
@@ -368,9 +367,9 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-  <script src="/static/js/korlance_hero3d.js?v=5.0" defer></script>
+  <script src="/static/js/korlance_hero3d.js?v=bo3" defer></script>
   <script src="/static/js/korlance_async_mail.js?v=5.0"></script>
-  <script src="/static/js/korlance_transitions.js?v=5.0"></script>
+  <script src="/static/js/korlance_transitions.js?v=bo4"></script>
   <script>
     (function () {
       const wrap = document.getElementById('programDropdownWrap');
@@ -466,8 +465,8 @@
             return;
           }
 
-          if (window.Blue OriginFlyPlane) window.Blue OriginFlyPlane(payBtn);
-          if (window.Blue OriginToast) window.Blue OriginToast('Enrollment Saved', data.message, 'success');
+          if (window.KorlanceFlyPlane) window.KorlanceFlyPlane(payBtn);
+          if (window.KorlanceToast) window.KorlanceToast('Enrollment Saved', data.message, 'success');
           okBox.textContent = '';
           const titleDiv = document.createElement('div');
           titleDiv.className = 'fw-bold mb-1';
@@ -475,7 +474,7 @@
           titleDiv.appendChild(document.createTextNode(String(data.message || '')));
           const subDiv = document.createElement('div');
           subDiv.className = 'small opacity-75';
-          subDiv.textContent = 'We will accept direct payments on this page in the future. Meanwhile, check your email for official updates from BLUE ORIGIN.';
+          subDiv.textContent = 'We will accept direct payments on this page in the future. Meanwhile, check your email for official updates from KORLANCE.';
           okBox.append(titleDiv, subDiv);
           okBox.classList.remove('d-none');
           form.reset();

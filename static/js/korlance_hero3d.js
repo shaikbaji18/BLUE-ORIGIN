@@ -134,30 +134,8 @@
       r: 80 + (i % 7) * 52,
       y: ((i % 19) - 9) * 34,
       s: 1.4 + (i % 4) * 0.9,
-      c: ['#18B0F8', '#0070F8', '#DCE7F5', '#FFFFFF'][i % 4],
+      c: ['#D4AF37', '#E8D8B9', '#C89B2C', '#D4AF37'][i % 4],
     }));
-
-    // Offscreen Particle-Text coordinates for BLUE ORIGIN (Canvas2D fallback)
-    const ptCanvas = document.createElement('canvas');
-    ptCanvas.width = 460;
-    ptCanvas.height = 96;
-    const ptCtx = ptCanvas.getContext('2d');
-    const pt2d = [];
-    if (ptCtx) {
-      ptCtx.fillStyle = '#FFFFFF';
-      ptCtx.font = '800 56px "Space Grotesk", Arial, sans-serif';
-      ptCtx.textAlign = 'center';
-      ptCtx.textBaseline = 'middle';
-      ptCtx.fillText('BLUE ORIGIN', 230, 48);
-      const data = ptCtx.getImageData(0, 0, 460, 96).data;
-      for (let py = 0; py < 96; py += 4) {
-        for (let px = 0; px < 460; px += 4) {
-          if (data[(py * 460 + px) * 4 + 3] > 140) {
-            pt2d.push({ ox: px - 230, oy: py - 48, ph: (px + py) * 0.05 });
-          }
-        }
-      }
-    }
 
     let t = 0;
     let pointerX = 0, pointerY = 0;
@@ -177,24 +155,23 @@
       const cx = (w >= 992 ? w * 0.68 : w * 0.5) + pointerX * 0.45;
       const cy = h * 0.5 + pointerY * 0.45 - Math.min(window.scrollY * 0.08, 120);
 
-      // Ambient radial Electric-Blue & Sky-Blue portal glow
+      // Ambient radial violet nebula glow
       const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.min(w, h) * 0.55);
-      grad.addColorStop(0, 'rgba(24, 176, 248, 0.34)');
-      grad.addColorStop(0.45, 'rgba(0, 112, 248, 0.24)');
-      grad.addColorStop(1, 'rgba(0, 22, 80, 0)');
+      grad.addColorStop(0, 'rgba(212, 175, 55, 0.34)');
+      grad.addColorStop(0.45, 'rgba(138, 109, 31, 0.22)');
+      grad.addColorStop(1, 'rgba(5, 7, 10, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Concentric Portal Zoom rings + Orbital rings
-      [0.7, 1, 1.38, 1.72].forEach((mult, idx) => {
-        const portalPulse = 1 + ((t * 0.28 + idx * 0.25) % 0.45) * 0.12;
+      // Rotating 3D wireframe orbital rings
+      [1, 1.38, 1.72].forEach((mult, idx) => {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(t * (idx % 2 === 0 ? 0.38 : -0.26) + idx);
-        ctx.scale(portalPulse, (0.48 + Math.sin(t * 0.7 + idx) * 0.14) * portalPulse);
+        ctx.scale(1, 0.44 + Math.sin(t * 0.7 + idx) * 0.14);
         ctx.beginPath();
         ctx.arc(0, 0, Math.min(w, h) * 0.18 * mult, 0, Math.PI * 2);
-        ctx.strokeStyle = idx % 2 === 0 ? 'rgba(24, 176, 248, 0.52)' : 'rgba(220, 231, 245, 0.44)';
+        ctx.strokeStyle = idx === 1 ? 'rgba(232, 216, 185, 0.42)' : 'rgba(212, 175, 55, 0.5)';
         ctx.lineWidth = 1.6;
         ctx.stroke();
         ctx.restore();
@@ -216,7 +193,7 @@
         const p = 3.2 / (3.2 - z2 * 0.65);
         return [cx + x1 * scaleR * p, cy + y2 * scaleR * p];
       });
-      ctx.strokeStyle = 'rgba(24, 176, 248, 0.68)';
+      ctx.strokeStyle = 'rgba(232, 216, 185, 0.65)';
       ctx.lineWidth = 1.4;
       for (let i = 0; i < proj.length; i++) {
         for (let j = i + 1; j < proj.length; j++) {
@@ -225,21 +202,6 @@
           ctx.lineTo(proj[j][0], proj[j][1]);
           ctx.stroke();
         }
-      }
-
-      // Glowing 2D Particle Text "BLUE ORIGIN" hovering above orbital core
-      if (pt2d.length) {
-        const ptScale = Math.min(1, w / 980);
-        const ptCy = cy - scaleR * 1.15;
-        ctx.fillStyle = '#18B0F8';
-        ctx.globalAlpha = 0.78;
-        for (let i = 0; i < pt2d.length; i++) {
-          const p = pt2d[i];
-          const px = cx + p.ox * ptScale + Math.sin(t * 1.8 + p.ph) * 1.4;
-          const py = ptCy + p.oy * ptScale + Math.cos(t * 1.4 + p.ph) * 1.4;
-          ctx.fillRect(px, py, 2, 2);
-        }
-        ctx.globalAlpha = 1;
       }
 
       // Orbiting star particles
@@ -302,22 +264,19 @@
 
     worldStarted = true;
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x001650, 0.020);
+    scene.fog = new THREE.FogExp2(0x0B0714, 0.022);
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 140);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight, false);
 
-    scene.add(new THREE.AmbientLight(0xDCE7F5, 0.95));
-    const keyLight = new THREE.PointLight(0x18B0F8, 4.6, 48);
+    scene.add(new THREE.AmbientLight(0xE8D8B9, 0.9));
+    const keyLight = new THREE.PointLight(0xD4AF37, 4.4, 44);
     keyLight.position.set(6, 5, 10);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x0070F8, 4.4, 48);
+    const rimLight = new THREE.PointLight(0x8A6D1F, 4.6, 44);
     rimLight.position.set(-7, -4, 6);
     scene.add(rimLight);
-    const deepLight = new THREE.PointLight(0x002080, 3.8, 48);
-    deepLight.position.set(0, 6, -4);
-    scene.add(deepLight);
 
     const focalRig = new THREE.Group();
     focalRig.position.set(window.innerWidth >= 992 ? 2.4 : 0, 0.1, 7.5);
@@ -326,11 +285,11 @@
     const coreMesh = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1.78, 1),
       new THREE.MeshStandardMaterial({
-        color: 0x0070F8,
-        emissive: 0x002080,
-        emissiveIntensity: 0.82,
-        roughness: 0.18,
-        metalness: 0.82,
+        color: 0xC89B2C,
+        emissive: 0x8A6D1F,
+        emissiveIntensity: 0.78,
+        roughness: 0.2,
+        metalness: 0.8,
         flatShading: true,
       })
     );
@@ -339,25 +298,25 @@
     const knotMesh = new THREE.Mesh(
       new THREE.TorusKnotGeometry(2.42, 0.24, 110, 18),
       new THREE.MeshBasicMaterial({
-        color: 0x18B0F8,
+        color: 0xE8D8B9,
         wireframe: true,
         transparent: true,
-        opacity: 0.38,
+        opacity: 0.36,
       })
     );
     focalRig.add(knotMesh);
 
     const ring1 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.25, 0.028, 12, 96),
-      new THREE.MeshBasicMaterial({ color: 0x18B0F8, transparent: true, opacity: 0.68 })
+      new THREE.TorusGeometry(3.25, 0.025, 12, 96),
+      new THREE.MeshBasicMaterial({ color: 0xD4AF37, transparent: true, opacity: 0.62 })
     );
     ring1.rotation.x = Math.PI / 2.6;
     ring1.rotation.y = 0.45;
     focalRig.add(ring1);
 
     const ring2 = new THREE.Mesh(
-      new THREE.TorusGeometry(3.85, 0.022, 12, 96),
-      new THREE.MeshBasicMaterial({ color: 0x0070F8, transparent: true, opacity: 0.52 })
+      new THREE.TorusGeometry(3.85, 0.02, 12, 96),
+      new THREE.MeshBasicMaterial({ color: 0xE8D8B9, transparent: true, opacity: 0.44 })
     );
     ring2.rotation.x = Math.PI / 3.5;
     ring2.rotation.y = -0.65;
@@ -366,10 +325,10 @@
     const diamondGroup = new THREE.Group();
     const diamondGeo = new THREE.OctahedronGeometry(0.18, 0);
     const diamondMat = new THREE.MeshStandardMaterial({
-      color: 0xDCE7F5,
-      emissive: 0x18B0F8,
-      emissiveIntensity: 0.88,
-      roughness: 0.14,
+      color: 0xE8D8B9,
+      emissive: 0xD4AF37,
+      emissiveIntensity: 0.85,
+      roughness: 0.15,
     });
     for (let i = 0; i < 28; i++) {
       const shard = new THREE.Mesh(diamondGeo, diamondMat);
@@ -381,63 +340,6 @@
     }
     focalRig.add(diamondGroup);
 
-    // 3D Particle Text ("BLUE ORIGIN") rendered in WebGL particle space above orbital core
-    const ptCanvas = document.createElement('canvas');
-    ptCanvas.width = 560;
-    ptCanvas.height = 112;
-    const ptCtx = ptCanvas.getContext('2d');
-    const particleTextPts = [];
-    if (ptCtx) {
-      ptCtx.fillStyle = '#FFFFFF';
-      ptCtx.font = '800 64px "Space Grotesk", Arial, sans-serif';
-      ptCtx.textAlign = 'center';
-      ptCtx.textBaseline = 'middle';
-      ptCtx.fillText('BLUE ORIGIN', 280, 56);
-      const imgData = ptCtx.getImageData(0, 0, 560, 112).data;
-      for (let py = 0; py < 112; py += 3) {
-        for (let px = 0; px < 560; px += 3) {
-          if (imgData[(py * 560 + px) * 4 + 3] > 140) {
-            particleTextPts.push({
-              x: (px - 280) * 0.0155,
-              y: (56 - py) * 0.0155,
-              z: (Math.random() - 0.5) * 0.28,
-            });
-          }
-        }
-      }
-    }
-    let particleTextPoints = null;
-    if (particleTextPts.length) {
-      const ptPos = new Float32Array(particleTextPts.length * 3);
-      const ptCol = new Float32Array(particleTextPts.length * 3);
-      const cSky = new THREE.Color(0x18B0F8);
-      const cElec = new THREE.Color(0x0070F8);
-      const cWhite = new THREE.Color(0xFFFFFF);
-      particleTextPts.forEach((p, idx) => {
-        ptPos[idx * 3] = p.x;
-        ptPos[idx * 3 + 1] = p.y;
-        ptPos[idx * 3 + 2] = p.z;
-        const mixC = idx % 3 === 0 ? cWhite : (p.x < 0 ? cElec : cSky);
-        ptCol[idx * 3] = mixC.r;
-        ptCol[idx * 3 + 1] = mixC.g;
-        ptCol[idx * 3 + 2] = mixC.b;
-      });
-      const ptGeo = new THREE.BufferGeometry();
-      ptGeo.setAttribute('position', new THREE.BufferAttribute(ptPos, 3));
-      ptGeo.setAttribute('color', new THREE.BufferAttribute(ptCol, 3));
-      const ptMat = new THREE.PointsMaterial({
-        size: 0.095,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.92,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      particleTextPoints = new THREE.Points(ptGeo, ptMat);
-      particleTextPoints.position.set(0, 2.75, 0.4);
-      focalRig.add(particleTextPoints);
-    }
-
     const cameraPath = new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0.25, 16.5),
       new THREE.Vector3(1.6, 0.7, 9.5),
@@ -446,36 +348,15 @@
       new THREE.Vector3(0, 0.1, -11.5),
     ]);
 
-    // Concentric 3D Portal Zoom Rings distributed along the camera flight tunnel
-    const portalTunnelGroup = new THREE.Group();
-    const portalColors = [0x002080, 0x0070F8, 0x18B0F8];
-    const portalRings = [];
-    for (let i = 0; i < 10; i++) {
-      const pt = cameraPath.getPointAt(0.08 + i * 0.095);
-      const pMesh = new THREE.Mesh(
-        new THREE.TorusGeometry(4.6 + (i % 3) * 0.65, 0.032, 12, 96),
-        new THREE.MeshBasicMaterial({
-          color: portalColors[i % portalColors.length],
-          transparent: true,
-          opacity: 0.42,
-        })
-      );
-      pMesh.position.copy(pt);
-      pMesh.lookAt(pt.x * 0.35, pt.y * 0.35, pt.z - 6);
-      portalTunnelGroup.add(pMesh);
-      portalRings.push(pMesh);
-    }
-    scene.add(portalTunnelGroup);
-
-    const splatCount = 950;
+    const splatCount = 900;
     const positions = new Float32Array(splatCount * 3);
     const colors = new Float32Array(splatCount * 3);
     const sizes = new Float32Array(splatCount);
     const palette = [
-      new THREE.Color(0x001650),
-      new THREE.Color(0x002080),
-      new THREE.Color(0x0070F8),
-      new THREE.Color(0x18B0F8),
+      new THREE.Color(0x8A6D1F),
+      new THREE.Color(0xC89B2C),
+      new THREE.Color(0xD4AF37),
+      new THREE.Color(0xE8D8B9),
     ];
 
     for (let i = 0; i < splatCount; i++) {
@@ -563,11 +444,9 @@
       focalRig.position.x = window.innerWidth >= 992 ? 2.4 : 0;
     });
 
-    let introZoom = 5.5;
     function animate(now) {
       const dt = Math.min(0.05, Math.max(0.008, (now - lastTs) / 1000));
       lastTs = now;
-      introZoom *= Math.pow(0.04, dt);
 
       if (!window.__korlanceBgPaused) {
         timeSec = (timeSec + dt) % totalCycle;
@@ -580,15 +459,6 @@
         diamondGroup.rotation.y += 0.0052;
         ring1.rotation.z += 0.006;
         ring2.rotation.z -= 0.0046;
-        if (particleTextPoints) {
-          particleTextPoints.rotation.y = Math.sin(timeSec * 0.75) * 0.14 + pointerX * 0.08;
-          particleTextPoints.position.y = 2.72 + Math.sin(timeSec * 1.3) * 0.09;
-        }
-        portalRings.forEach((pr, idx) => {
-          pr.rotation.z += (idx % 2 === 0 ? 0.004 : -0.0035);
-          const sc = 1 + Math.sin(timeSec * 1.2 + idx * 0.6) * 0.05;
-          pr.scale.set(sc, sc, 1);
-        });
       }
 
       const actIdx = Math.min(2, Math.floor(timeSec / 4.0));
@@ -599,7 +469,7 @@
       camera.position.set(
         camPos.x + pointerX * 0.65,
         camPos.y - pointerY * 0.45,
-        camPos.z + introZoom
+        camPos.z
       );
 
       const targetRigZ = camPos.z - 8.5;

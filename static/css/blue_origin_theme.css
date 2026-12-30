@@ -1,0 +1,622 @@
+/* ==========================================================================
+   BLUE ORIGIN — Unified Color Science & Design System
+   Single source of truth synced to the obsidian studio hero video palette.
+   Load this stylesheet in base.html, base_admin.html, home.html, and any
+   future webpage so colors, typography, contrast, and surfaces stay synced.
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces (sampled from the studio video backdrop & desk shadow) */
+  --bo-bg: #05070a;
+  --bo-bg-elevated: #090d14;
+  --bo-surface: #0d131c;
+  --bo-surface-hover: #131b27;
+  --bo-surface-glass: rgba(11, 16, 23, 0.72);
+
+  /* Hairline Borders */
+  --bo-border: rgba(255, 255, 255, 0.09);
+  --bo-border-strong: rgba(255, 255, 255, 0.16);
+  --bo-border-accent: rgba(212, 175, 55, 0.35);
+
+  /* Typography Ink Hierarchy (WCAG AA/AAA on #05070a – #0d131c) */
+  --bo-text: #faf6ef;
+  --bo-text-secondary: #c9c2b6;
+  --bo-text-muted: #8b857b;
+
+  /* Brand Accents (cyan rim light & warm brass trophy from the video) */
+  --bo-cyan: #d4af37;
+  --bo-cyan-bright: #e8d8b9;
+  --bo-cyan-deep: #c89b2c;
+  --bo-amber: #fbbf24;
+  --bo-amber-soft: #fcd34d;
+
+  /* Semantic Status Colors harmonized for dark obsidian */
+  --bo-success: #34d399;
+  --bo-warning: #fbbf24;
+  --bo-danger: #f87171;
+  --bo-info: #e8d8b9;
+
+  /* Legacy CSS var bridge so older Bootstrap / KORLANCE views auto-sync */
+  --bs-body-bg: var(--bo-bg);
+  --bs-body-color: var(--bo-text);
+  --primary-purple: var(--bo-cyan-deep);
+  --deep-purple: var(--bo-bg);
+  --accent-lavender: var(--bo-cyan);
+  --light-lavender: var(--bo-surface);
+  --bg-color: var(--bo-bg);
+  --main-text: var(--bo-text);
+  --secondary-text: var(--bo-text-secondary);
+}
+
+/* Global Font & Selection */
+html,
+body {
+  background-color: var(--bo-bg);
+  color: var(--bo-text);
+  font-family: "Samsung Sharp Sans", "Space Grotesk", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display, .display-1, .display-2, .display-3, .display-4 {
+  font-family: "Samsung Sharp Sans", "Space Grotesk", "Plus Jakarta Sans", sans-serif !important;
+}
+
+/* Full-screen Responsive Hero Video Framing — Desktop, iPad, iPhone & Android */
+.bo-hero-video {
+  z-index: 1;
+  pointer-events: none;
+  opacity: 1;
+  width: 100vw !important;
+  height: 100dvh !important;
+  object-fit: cover !important;
+  object-position: center 20% !important;
+  background-color: #05070a;
+  filter: contrast(1.07) saturate(1.08) brightness(1.03);
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+@media (max-width: 1024px) {
+  /* iPad & Tablets */
+  .bo-hero-video {
+    object-fit: cover !important;
+    object-position: center 16% !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* iPhone & Android Phones */
+  .bo-hero-video {
+    object-fit: cover !important;
+    object-position: 42% 14% !important;
+  }
+}
+
+/* Fluid Typography & Responsive Hero Spacing (Laptop, Tablet, Mobile, Ultrawide) */
+#hero .display-1 {
+  font-size: clamp(2rem, 5.2vw, 4.4rem) !important;
+  line-height: 1.08 !important;
+}
+
+@media (max-width: 767.98px) {
+  #hero {
+    min-height: 92svh !important;
+    padding: 5.5rem 0 3.5rem !important;
+  }
+  .k-world-header .k-ghost-btn,
+  .k-world-header .k-cta-btn {
+    padding: 0.42rem 0.78rem !important;
+    font-size: 0.76rem !important;
+  }
+  .k-world-header .font-display {
+    font-size: 0.98rem !important;
+  }
+}
+
+::selection {
+  background-color: var(--bo-cyan);
+  color: #05070a;
+}
+
+/* Seamless full-width header (no boxy floating pill border) */
+.k-world-header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  transform: none !important;
+  padding: 1rem 2.25rem !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 50 !important;
+}
+
+.k-world-header>div {
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .k-world-header {
+    padding: 0.75rem 1rem !important;
+  }
+}
+
+.k-world-nav-link {
+  color: rgba(244, 247, 251, 0.8) !important;
+  font-weight: 500 !important;
+  transition: color 0.18s ease !important;
+}
+
+.k-world-nav-link:hover {
+  color: var(--bo-cyan) !important;
+}
+
+/* Shared Dark Surfaces across Public & Admin Pages */
+body.bo-theme-dark .card,
+body.bo-theme-dark .modal-content,
+body.bo-theme-dark .dropdown-menu,
+.k-dark-card,
+.k-light-card,
+.k-course-card {
+  background-color: var(--bo-surface) !important;
+  border: 1px solid var(--bo-border) !important;
+  color: var(--bo-text) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42) !important;
+}
+
+.k-dark-card:hover,
+.k-light-card:hover,
+.k-course-card:hover {
+  border-color: var(--bo-border-accent) !important;
+}
+
+/* Homepage band harmony */
+.k-preloader {
+  background: var(--bo-bg) !important;
+}
+
+.k-band-dark {
+  background: transparent !important;
+}
+
+.k-band-light {
+  background: var(--bo-bg-elevated) !important;
+  color: var(--bo-text) !important;
+}
+
+.k-band-light h1,
+.k-band-light h2,
+.k-band-light h3,
+.k-band-light h4,
+.k-band-light .h4,
+.k-band-light strong {
+  color: var(--bo-text) !important;
+}
+
+.k-band-light p,
+.k-band-light .small,
+.k-band-light .text-muted {
+  color: var(--bo-text-secondary) !important;
+}
+
+.k-bridge-to-light {
+  background: linear-gradient(180deg, rgba(5, 7, 10, 0.08) 0%, var(--bo-bg-elevated) 100%) !important;
+}
+
+.k-bridge-to-dark {
+  background: linear-gradient(180deg, var(--bo-bg-elevated) 0%, var(--bo-bg) 100%) !important;
+}
+
+/* Buttons */
+.k-cta-btn,
+.bo-btn-primary {
+  background: #ffffff !important;
+  color: #05070a !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease !important;
+}
+
+.k-cta-btn:hover,
+.bo-btn-primary:hover {
+  background: var(--bo-cyan) !important;
+  color: #05070a !important;
+  box-shadow: 0 12px 28px rgba(212, 175, 55, 0.3) !important;
+}
+
+.k-ghost-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--bo-text) !important;
+  border: 1px solid var(--bo-border-strong) !important;
+}
+
+.k-ghost-btn:hover {
+  border-color: var(--bo-cyan) !important;
+  color: var(--bo-cyan) !important;
+}
+
+/* Badges & Pills */
+.k-eyebrow {
+  background: rgba(212, 175, 55, 0.11) !important;
+  border: 1px solid rgba(212, 175, 55, 0.28) !important;
+  color: var(--bo-cyan-bright) !important;
+}
+
+.k-text-gradient,
+.k-band-dark .k-text-gradient {
+  background: linear-gradient(90deg, #ffffff 0%, #e8d8b9 65%, #d4af37 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+.k-course-icon-pill,
+.k-band-light .k-course-icon-pill {
+  background: rgba(212, 175, 55, 0.12) !important;
+  color: var(--bo-cyan) !important;
+  border: 1px solid rgba(212, 175, 55, 0.25) !important;
+}
+
+.k-verified-pill {
+  background: rgba(251, 191, 36, 0.14) !important;
+  color: var(--bo-amber-soft) !important;
+  border: 1px solid rgba(251, 191, 36, 0.3) !important;
+}
+
+#bgMotionToggleBtn {
+  background: rgba(5, 7, 10, 0.72) !important;
+  border: 1px solid rgba(212, 175, 55, 0.4) !important;
+  color: var(--bo-cyan) !important;
+}
+
+/* Forms & Inputs (Readable high-contrast on dark theme) */
+body.bo-theme-dark input,
+body.bo-theme-dark select,
+body.bo-theme-dark textarea,
+body.bo-theme-dark .form-control,
+body.bo-theme-dark .form-select {
+  background-color: #070b10 !important;
+  color: var(--bo-text) !important;
+  border-color: var(--bo-border-strong) !important;
+}
+
+body.bo-theme-dark input::placeholder,
+body.bo-theme-dark textarea::placeholder {
+  color: var(--bo-text-muted) !important;
+}
+
+body.bo-theme-dark input:focus,
+body.bo-theme-dark select:focus,
+body.bo-theme-dark textarea:focus,
+body.bo-theme-dark .form-control:focus,
+body.bo-theme-dark .form-select:focus {
+  border-color: var(--bo-cyan) !important;
+  box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.18) !important;
+}
+
+/* Admin Portal Dark Obsidian Chrome */
+body.bo-admin-theme {
+  background-color: var(--bo-bg) !important;
+  color: var(--bo-text) !important;
+}
+
+body.bo-admin-theme .sidebar,
+body.bo-admin-theme aside {
+  background: #070b11 !important;
+  border-right: 1px solid var(--bo-border) !important;
+}
+
+body.bo-admin-theme .nav-link,
+body.bo-admin-theme aside a {
+  color: var(--bo-text-secondary) !important;
+}
+
+body.bo-admin-theme .nav-link.active,
+body.bo-admin-theme .nav-link:hover,
+body.bo-admin-theme aside a.active,
+body.bo-admin-theme aside a:hover {
+  color: var(--bo-cyan) !important;
+  background: rgba(212, 175, 55, 0.08) !important;
+}
+
+body.bo-admin-theme .table {
+  color: var(--bo-text) !important;
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--bo-text);
+  --bs-table-border-color: var(--bo-border);
+  --bs-table-hover-bg: rgba(212, 175, 55, 0.05);
+}
+
+body.bo-admin-theme .card,
+body.bo-admin-theme .bg-white {
+  background-color: var(--bo-surface) !important;
+  color: var(--bo-text) !important;
+  border-color: var(--bo-border) !important;
+}
+
+body.bo-admin-theme .text-dark,
+body.bo-admin-theme .text-body {
+  color: var(--bo-text) !important;
+}
+
+body.bo-admin-theme .text-muted,
+body.bo-admin-theme .text-secondary {
+  color: var(--bo-text-secondary) !important;
+}
+
+body.bo-admin-theme .btn-primary {
+  background-color: var(--bo-cyan-deep) !important;
+  border-color: var(--bo-cyan-deep) !important;
+  color: #05070a !important;
+  font-weight: 600 !important;
+}
+
+body.bo-admin-theme .btn-primary:hover {
+  background-color: var(--bo-cyan) !important;
+  border-color: var(--bo-cyan) !important;
+}
+
+body.bo-admin-theme .form-control,
+body.bo-admin-theme .form-select {
+  background-color: #070b10 !important;
+  color: var(--bo-text) !important;
+  border-color: var(--bo-border-strong) !important;
+}
+
+/* ==========================================================================
+   GLOBAL HIGH-CONTRAST TEXT VISIBILITY (Warm Ivory on Obsidian everywhere)
+   Ensures zero dark-on-dark unreadable text on public, course, student & admin pages.
+   ========================================================================== */
+body,
+main,
+section,
+article,
+.card,
+.k-dark-card,
+.k-light-card,
+.k-course-card,
+.modal-content,
+.table,
+.accordion-body,
+.accordion-button {
+  color: #faf6ef !important;
+}
+
+h1:not(#heroHeadline), h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.card-title,
+label,
+.form-label,
+legend,
+th,
+strong,
+b {
+  color: #faf6ef !important;
+}
+
+p,
+li,
+dd,
+dt,
+td,
+small,
+.small,
+.card-text,
+.text-muted,
+.text-secondary,
+.text-body-secondary,
+.form-text {
+  color: #d6cfc3 !important;
+}
+
+/* Override Bootstrap dark-ink helpers on dark obsidian canvas */
+.text-dark,
+.text-black,
+.text-black-50,
+.text-body,
+.link-dark {
+  color: #faf6ef !important;
+}
+
+/* Exception: keep dark ink inside bright white/gold buttons, badges, and white cards */
+.btn-light,
+.btn-warning,
+.k-cta-btn,
+.k-cta-btn *,
+.bo-btn-primary,
+.bo-btn-primary *,
+.btn-primary,
+.btn-primary *,
+.badge.bg-warning,
+.badge.bg-light,
+.bg-white,
+.bg-white * {
+  color: #05070a !important;
+}
+
+/* Keep light inputs dark-themed with crisp ivory text */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+select,
+textarea,
+.form-control,
+.form-select {
+  background-color: #0a0e14 !important;
+  color: #faf6ef !important;
+  border-color: rgba(232, 216, 185, 0.25) !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+.form-control::placeholder {
+  color: #a8a095 !important;
+}
+
+select option {
+  background-color: #0d131c !important;
+  color: #faf6ef !important;
+}
+
+/* Accordion & dropdown legibility */
+.accordion-item,
+.accordion-button,
+.dropdown-menu {
+  background-color: #0d131c !important;
+  border-color: rgba(232, 216, 185, 0.14) !important;
+}
+
+.dropdown-item {
+  color: #faf6ef !important;
+}
+
+.dropdown-item:hover {
+  background-color: rgba(212, 175, 55, 0.16) !important;
+  color: #f3e6c2 !important;
+}
+
+/* Inline neutral links */
+a:not(.btn):not(.k-cta-btn):not(.k-ghost-btn):not(.bo-btn-primary):not(.nav-link):not(.k-world-nav-link) {
+  color: #e8d8b9;
+}
+
+a:not(.btn):not(.k-cta-btn):not(.k-ghost-btn):not(.bo-btn-primary):not(.nav-link):not(.k-world-nav-link):hover {
+  color: #f3e6c2;
+}
+
+/* Admin portal table & sidebar clarity */
+body.bo-admin-theme .bg-white,
+body.bo-admin-theme .bg-light {
+  background-color: #0d131c !important;
+  color: #faf6ef !important;
+}
+body.bo-admin-theme .bg-white *,
+body.bo-admin-theme .bg-light * {
+  color: inherit !important;
+}
+body.bo-admin-theme .btn-light,
+body.bo-admin-theme .btn-warning,
+body.bo-admin-theme .btn-primary {
+  color: #05070a !important;
+}
+
+/* Ensure hero headline always renders in rich Warm Champagne Gold & Ivory gradient */
+#heroHeadline,
+#heroHeadline.display-1 {
+  background: linear-gradient(108deg, #faf6ef 0%, #f3e6c2 28%, #d4af37 64%, #e8d8b9 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.28)) !important;
+}
+
+/* ==========================================================================
+   iOS-STYLE SILKY PAGE & CARD TRANSITIONS (Apple cubic-bezier(0.32, 0.72, 0, 1))
+   Zero shuttering, GPU-composited only, smooth tactile press & view transitions.
+   ========================================================================== */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: boIosOut 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: boIosIn 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes boIosOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.99);
+  }
+}
+
+@keyframes boIosIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Remove heavy GPU blur repaint lag on cards; replace with smooth iOS lift + tactile press */
+.k-course-card,
+.k-dark-card,
+.k-light-card,
+.card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  will-change: transform, border-color, box-shadow;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 340ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 260ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 340ms cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+.k-course-card:hover,
+.k-dark-card:hover,
+.k-light-card:hover {
+  transform: translate3d(0, -4px, 0) scale(1.008) !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(212, 175, 55, 0.14) !important;
+}
+
+.k-course-card:active,
+.k-dark-card:active,
+.k-light-card:active,
+.k-cta-btn:active,
+.k-ghost-btn:active,
+.bo-btn-primary:active,
+.btn:active {
+  transform: translate3d(0, 0, 0) scale(0.978) !important;
+  transition-duration: 110ms !important;
+}
+
+.k-course-card .fa-arrow-right {
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.k-course-card:hover .fa-arrow-right {
+  transform: translate3d(5px, 0, 0);
+}
+
+/* Smooth arrival animation for every page load */
+body {
+  animation: boIosPageArrive 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+@keyframes boIosPageArrive {
+  from { opacity: 0.01; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   RESTORED FULL GOLD 3D PARTICLE BACKGROUND + INSTANT ZERO-LAG NAVIGATION
+   ========================================================================== */

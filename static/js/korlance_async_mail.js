@@ -28,7 +28,7 @@
         border-radius: 14px;
         color: #F8FAFC;
         background: linear-gradient(135deg, rgba(24, 15, 44, 0.96), rgba(43, 18, 86, 0.96));
-        border: 1px solid rgba(168, 85, 247, 0.45);
+        border: 1px solid rgba(212, 175, 55, 0.45);
         box-shadow: 0 18px 42px rgba(15, 6, 36, 0.45);
         backdrop-filter: blur(12px);
         transform: translateX(24px) scale(0.96);
@@ -62,7 +62,7 @@
         pointer-events: none;
         width: 58px;
         height: 58px;
-        filter: drop-shadow(0 12px 24px rgba(124, 58, 237, 0.55));
+        filter: drop-shadow(0 12px 24px rgba(200, 155, 44, 0.55));
         will-change: transform, opacity;
       }
       @keyframes korlancePlaneLaunch {
@@ -149,12 +149,12 @@
       <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="kPlaneGrad" x1="6" y1="54" x2="58" y2="8" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#A855F7"/>
-            <stop offset="1" stop-color="#38BDF8"/>
+            <stop stop-color="#D4AF37"/>
+            <stop offset="1" stop-color="#E8D8B9"/>
           </linearGradient>
         </defs>
         <path d="M58 6L6 29L25 36L50 15L32 41L46 56L58 6Z" fill="url(#kPlaneGrad)"/>
-        <path d="M25 36V53L34 42" fill="#7C3AED"/>
+        <path d="M25 36V53L34 42" fill="#C89B2C"/>
       </svg>
     `;
     document.body.appendChild(flyer);

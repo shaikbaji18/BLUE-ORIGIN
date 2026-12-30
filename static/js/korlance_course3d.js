@@ -43,17 +43,17 @@
     }
 
     const mat = new THREE.MeshBasicMaterial({
-      color: 0x0070F8,
+      color: 0xD4AF37,
       wireframe: true,
       transparent: true,
-      opacity: 0.54,
+      opacity: 0.48,
     });
     const mesh = new THREE.Mesh(geometry, mat);
     scene.add(mesh);
 
     const halo = new THREE.Mesh(
       new THREE.TorusGeometry(2.35, 0.025, 12, 96),
-      new THREE.MeshBasicMaterial({ color: 0x18B0F8, transparent: true, opacity: 0.58 })
+      new THREE.MeshBasicMaterial({ color: 0xE8D8B9, transparent: true, opacity: 0.5 })
     );
     halo.rotation.x = Math.PI / 3;
     scene.add(halo);
